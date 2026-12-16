@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "israel-companies-kyb-api",
-  "title": "Israel Corporate KYB Suite: Companies (ח.פ.), Nonprofits & Contractors",
+  "title": "Israel KYB Suite: Companies (ח.פ.), Nonprofits & Contractors",
   "description": "Unified Israeli KYB & Registry API via data.gov.il: Companies Registrar (רשם החברות / חברה מפרה), Registered Nonprofits / Amutot (רשם העמותות + אישור ניהול תקין), and Licensed Contractors (פנקס הקבלנים) with daily onlyNew monitoring and strict zero-PII normalization.",
   "version": "2.0",
   "meta": {
