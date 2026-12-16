@@ -153,4 +153,42 @@ describe('eu-ctis-clinical-trials', () => {
     expect(matchesCtisFilters(t, { countries: ['Germany'] })).toBe(false);
     expect(matchesCtisFilters(t, { decisionDateFrom: '2026-12-20' })).toBe(false);
   });
+
+  it('skips HTTP 400 invalid ctNumber unbilled and pre-filters countries before /retrieve enrichment', async () => {
+    const mockErrFetch: typeof fetch = async () => new Response('CT number invalid', { status: 400 });
+    const invalidOut = await searchCtisTrialsDetailed({ ctNumbers: ['BAD-CT-ID'] }, mockErrFetch);
+    expect(invalidOut.items).toHaveLength(0);
+    expect(invalidOut.skippedNotFoundCount).toBe(1);
+
+    const calledUrls: string[] = [];
+    const filterFetch: typeof fetch = async (inputUrl) => {
+      const url = String(inputUrl);
+      calledUrls.push(url);
+      if (url.endsWith('/search')) {
+        return new Response(
+          JSON.stringify({
+            data: [
+              { ctNumber: '2026-000001-00-00', ctStatus: 2, trialCountries: ['Spain:2'], decisionDateOverall: '15/12/2026' },
+              { ctNumber: '2026-000002-00-00', ctStatus: 2, trialCountries: ['Germany:2'], decisionDateOverall: '15/12/2026' },
+            ],
+            pagination: { nextPage: false },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response(
+        JSON.stringify({ ctNumber: '2026-000002-00-00', ctStatus: 2 }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    };
+
+    const filtered = await searchCtisTrialsDetailed(
+      { countries: ['Germany'], includeFullDetails: true, maxResults: 5 },
+      filterFetch,
+    );
+    expect(filtered.items).toHaveLength(1);
+    expect(filtered.items[0].ctNumber).toBe('2026-000002-00-00');
+    expect(calledUrls.some((u) => u.includes('2026-000001-00-00'))).toBe(false);
+    expect(calledUrls.some((u) => u.includes('2026-000002-00-00'))).toBe(true);
+  });
 });

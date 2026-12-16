@@ -357,28 +357,47 @@ async function postSearchWithRetry(
 async function fetchRetrieveDetail(
   ctNumber: string,
   fetchImpl: typeof fetch,
+  retries = 2,
 ): Promise<Record<string, unknown> | null> {
-  const res = await fetchImpl(`${CTIS_RETRIEVE_BASE}/${encodeURIComponent(ctNumber)}`, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-      'User-Agent': USER_AGENT,
-    },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) {
-    throw new Error(`EU CTIS retrieve error for ${ctNumber}: HTTP ${res.status}`);
+  let lastError: Error | undefined;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetchImpl(`${CTIS_RETRIEVE_BASE}/${encodeURIComponent(ctNumber)}`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': USER_AGENT,
+        },
+        signal: AbortSignal.timeout(15_000),
+      });
+      // Malformed / non-existent CT numbers return HTTP 400/404 cleanly without crashing runs
+      if (res.status === 400 || res.status === 404) {
+        return null;
+      }
+      if (res.status === 429 || res.status >= 500) {
+        throw new Error(`EU CTIS retrieve returned HTTP ${res.status}`);
+      }
+      if (!res.ok) {
+        throw new Error(`EU CTIS retrieve error for ${ctNumber}: HTTP ${res.status}`);
+      }
+      const ct = res.headers.get('content-type') ?? '';
+      if (ct.includes('text/html')) {
+        throw new Error('BLOCKED: EU CTIS retrieve returned HTML shell instead of JSON.');
+      }
+      const json = (await res.json()) as Record<string, unknown>;
+      // CTIS quirk: unknown valid-format ctNumber returns HTTP 200 {}
+      if (!json || typeof json !== 'object' || Object.keys(json).length === 0 || !json.ctNumber) {
+        return null;
+      }
+      return json;
+    } catch (err) {
+      lastError = err as Error;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
+      }
+    }
   }
-  const ct = res.headers.get('content-type') ?? '';
-  if (ct.includes('text/html')) {
-    throw new Error('BLOCKED: EU CTIS retrieve returned HTML shell instead of JSON.');
-  }
-  const json = (await res.json()) as Record<string, unknown>;
-  // CTIS quirk: unknown ctNumber returns HTTP 200 {}
-  if (!json || typeof json !== 'object' || Object.keys(json).length === 0 || !json.ctNumber) {
-    return null;
-  }
-  return json;
+  throw lastError ?? new Error(`Unknown EU CTIS retrieve error for ${ctNumber}`);
 }
 
 export async function searchCtisTrialsDetailed(
@@ -461,10 +480,22 @@ export async function searchCtisTrialsDetailed(
 
     for (const row of rows) {
       fetchedRawCount++;
-      let detail: Record<string, unknown> | null = null;
       const ctNum = cleanStr(row.ctNumber);
       if (!ctNum || seen.has(ctNum)) continue;
 
+      // Pre-filter countries & decisionDate on search metadata before slow /retrieve/{ctNumber} calls
+      const preliminary = normalizeCtisTrial(row, null);
+      if (!preliminary) continue;
+      if (!matchesCtisFilters(preliminary, { ...input, condition: undefined })) {
+        filteredOutCount++;
+        continue;
+      }
+      if (!includeDetails && !matchesCtisFilters(preliminary, input)) {
+        filteredOutCount++;
+        continue;
+      }
+
+      let detail: Record<string, unknown> | null = null;
       if (includeDetails) {
         try {
           detail = await fetchRetrieveDetail(ctNum, fetchImpl);
@@ -474,7 +505,7 @@ export async function searchCtisTrialsDetailed(
         }
       }
 
-      const normalized = normalizeCtisTrial(row, detail);
+      const normalized = detail ? normalizeCtisTrial(row, detail) : preliminary;
       if (!normalized) continue;
       if (!matchesCtisFilters(normalized, input)) {
         filteredOutCount++;

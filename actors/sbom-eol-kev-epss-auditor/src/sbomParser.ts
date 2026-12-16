@@ -28,8 +28,13 @@ const EOL_PRODUCT_ALIASES: Record<string, string> = {
   nginx: 'nginx',
   openssl: 'openssl',
   react: 'react',
+  '@angular/core': 'angular',
+  angular: 'angular',
   next: 'nextjs',
   nextjs: 'nextjs',
+  nuxt: 'nuxt',
+  svelte: 'svelte',
+  vue: 'vue',
   go: 'go',
   golang: 'go',
   ruby: 'ruby',
@@ -39,25 +44,72 @@ const EOL_PRODUCT_ALIASES: Record<string, string> = {
   ubuntu: 'ubuntu',
   debian: 'debian',
   alpine: 'alpine',
+  rhel: 'rhel',
+  centos: 'centos',
+  almalinux: 'almalinux',
+  'rocky-linux': 'rocky-linux',
   kubernetes: 'kubernetes',
   django: 'django',
   rails: 'rails',
   'spring-boot': 'spring-boot',
-  angular: 'angular',
-  vue: 'vue',
+  'spring-framework': 'spring-framework',
+  tomcat: 'tomcat',
+  apache: 'apache',
+  httpd: 'apache',
+  laravel: 'laravel',
+  symfony: 'symfony',
+  bootstrap: 'bootstrap',
+  jquery: 'jquery',
+  electron: 'electron',
+  elixir: 'elixir',
+  erlang: 'erlang',
+  rust: 'rust',
+  'docker-engine': 'docker-engine',
+  istio: 'istio',
+  envoy: 'envoy',
+  haproxy: 'haproxy',
+  kafka: 'kafka',
+  elasticsearch: 'elasticsearch',
+  opensearch: 'opensearch',
+  rabbitmq: 'rabbitmq',
+  grafana: 'grafana',
+  prometheus: 'prometheus',
+  jenkins: 'jenkins',
+  gitlab: 'gitlab',
+  wordpress: 'wordpress',
+  drupal: 'drupal',
+  magento: 'magento',
+  curl: 'curl',
+  sqlite: 'sqlite',
+  mssql: 'mssql',
   mysql: 'mysql',
   mariadb: 'mariadb',
   mongodb: 'mongodb',
   dotnet: 'dotnet',
+  quarkus: 'quarkus',
+  keycloak: 'keycloak',
+  terraform: 'terraform',
+  ansible: 'ansible',
+  flask: 'flask',
+  express: 'express',
 };
 
 export function parsePurl(purl: string): { ecosystem: string | null; name: string; version: string | null } | null {
-  const m = purl.trim().match(/^pkg:([^/]+)\/([^@#?]+)(?:@([^?#]+))?/i);
+  const withoutSuffix = purl.trim().replace(/[?#].*$/, '');
+  const m = withoutSuffix.match(/^pkg:([^/]+)\/(.+)$/i);
   if (!m) return null;
+
   const rawType = m[1].toLowerCase();
-  const rawName = decodeURIComponent(m[2]);
-  const name = rawType === 'maven' && rawName.includes('/') ? rawName.replace('/', ':') : rawName;
-  const version = m[3] ? decodeURIComponent(m[3]) : null;
+  const rest = m[2];
+  const lastSlash = rest.lastIndexOf('/');
+  const atIdx = rest.indexOf('@', lastSlash >= 0 ? lastSlash : 1);
+
+  const rawPath = atIdx > 0 ? rest.slice(0, atIdx) : rest;
+  const rawVer = atIdx > 0 ? rest.slice(atIdx + 1) : '';
+  const decodedName = decodeURIComponent(rawPath);
+  const name = rawType === 'maven' && decodedName.includes('/') ? decodedName.replace('/', ':') : decodedName;
+  const version = rawVer ? decodeURIComponent(rawVer) : null;
+
   return {
     ecosystem: PURL_ECOSYSTEM_MAP[rawType] ?? null,
     name,
@@ -84,6 +136,7 @@ export function parseInputComponents(params: {
 
   const pushComp = (c: {
     name?: unknown;
+    group?: unknown;
     version?: unknown;
     ecosystem?: unknown;
     product?: unknown;
@@ -93,7 +146,16 @@ export function parseInputComponents(params: {
     const purlStr = typeof c.purl === 'string' && c.purl.trim() ? c.purl.trim() : null;
     const purlParsed = purlStr ? parsePurl(purlStr) : null;
 
-    const rawName = typeof c.name === 'string' && c.name.trim() ? c.name.trim() : purlParsed?.name ?? '';
+    const rawGroup = typeof c.group === 'string' && c.group.trim() ? c.group.trim() : '';
+    const baseName = typeof c.name === 'string' && c.name.trim() ? c.name.trim() : '';
+    const combinedGroupName =
+      rawGroup && baseName && !baseName.includes('/') && !baseName.includes(':')
+        ? purlParsed?.ecosystem === 'Maven'
+          ? `${rawGroup}:${baseName}`
+          : `${rawGroup}/${baseName}`
+        : baseName;
+
+    const rawName = purlParsed?.name || combinedGroupName;
     const version =
       typeof c.version === 'string' && c.version.trim()
         ? c.version.trim().replace(/^v/i, '')
@@ -149,16 +211,16 @@ export function parseInputComponents(params: {
 
   if (sbomObj && typeof sbomObj === 'object' && !Array.isArray(sbomObj)) {
     const rec = sbomObj as Record<string, unknown>;
-    // CycloneDX
+    // CycloneDX (never pass c.name as explicit product so unknown npm/Maven libs do not hit EOL 404s)
     if (Array.isArray(rec.components)) {
       for (const comp of rec.components) {
         if (comp && typeof comp === 'object') {
           const c = comp as Record<string, unknown>;
           pushComp({
             name: c.name,
+            group: c.group,
             version: c.version,
             purl: c.purl,
-            product: c.name,
           });
         }
       }
@@ -176,7 +238,6 @@ export function parseInputComponents(params: {
             name: p.name,
             version: p.versionInfo,
             purl: purlRef?.referenceLocator,
-            product: p.name,
           });
         }
       }

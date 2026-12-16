@@ -1,5 +1,5 @@
 import { Actor, ActorInputError, log } from 'apify';
-import { safeCharge } from './billing.js';
+import { getRemainingChargeableCount, safeCharge } from './billing.js';
 import { classifyIp } from './cidr.js';
 import { loadCidrIndex } from './feeds.js';
 import type { IpCheckInputItem, IpLookupInput } from './types.js';
@@ -22,9 +22,10 @@ try {
   }
 
   const inputObj: IpLookupInput = rawInput ?? {};
-  const hasExplicitIps = Array.isArray(inputObj.ips) && inputObj.ips.length > 0;
-  const hasExplicitChecks = Array.isArray(inputObj.checks) && inputObj.checks.length > 0;
-  const isZeroArgCall = !hadExplicitInput || (!hasExplicitIps && !hasExplicitChecks);
+  const hasExplicitIpsKey = 'ips' in inputObj && inputObj.ips !== undefined;
+  const hasExplicitChecksKey = 'checks' in inputObj && inputObj.checks !== undefined;
+  const hasTargetKey = hasExplicitIpsKey || hasExplicitChecksKey;
+  const isZeroArgCall = !hadExplicitInput || !hasTargetKey;
 
   const itemsToClassify: IpCheckInputItem[] = [];
   if (isZeroArgCall) {
@@ -59,7 +60,22 @@ try {
   const batchSize = 100;
 
   for (let i = 0; i < results.length; i += batchSize) {
-    const batch = results.slice(i, i + batchSize);
+    let remaining = getRemainingChargeableCount('ip-classified');
+    const slice = results.slice(i, i + batchSize);
+    const batch: typeof results = [];
+    for (const r of slice) {
+      if (r.isValidIp) {
+        if (remaining <= 0) {
+          break;
+        }
+        remaining--;
+        batch.push(r);
+      } else {
+        batch.push(r);
+      }
+    }
+    if (batch.length === 0) break;
+
     await Actor.pushData(batch);
 
     const validInBatch = batch.filter((r) => r.isValidIp).length;
@@ -69,10 +85,13 @@ try {
 
     if (validInBatch > 0) {
       const chargeRes = await safeCharge('ip-classified', validInBatch);
-      chargedCount += validInBatch;
+      chargedCount += chargeRes.chargedCount;
       if (chargeRes.limitReached) {
         break;
       }
+    }
+    if (batch.length < slice.length) {
+      break;
     }
   }
 

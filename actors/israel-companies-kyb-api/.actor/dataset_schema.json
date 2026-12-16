@@ -18,7 +18,7 @@
       "country": { "type": ["string", "null"], "title": "Country" },
       "companyDetails": { "type": ["object", "null"], "title": "Companies Registrar Details" },
       "amutaDetails": { "type": ["object", "null"], "title": "Amutot (Nonprofit) Details" },
-      "contractorDetails": { "type": ["object", "null"], "title": "Licensed Contractor Details" },
+      "contractorDetails": { "type": ["object", "null"], "title": "Licensed Contractor Details & Branches" },
       "changeType": { "type": "string", "title": "Delta Change Type" }
     }
   },

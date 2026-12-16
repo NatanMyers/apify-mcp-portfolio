@@ -14,7 +14,15 @@ function pad9(val: string): string {
 function cleanDate8(d?: string): string {
   const digits = (d ?? '').replace(/\D/g, '');
   if (digits.length >= 8) return digits.slice(0, 8);
-  return '20261216';
+  return new Date().toISOString().slice(0, 10).replace(/-/g, '');
+}
+
+function escapeEdifact(val: string): string {
+  return val
+    .replace(/\?/g, '??')
+    .replace(/'/g, "?'")
+    .replace(/\+/g, '?+')
+    .replace(/:/g, '?:');
 }
 
 export function generateEdiDocument(params: {
@@ -45,23 +53,27 @@ export function generateEdiDocument(params: {
       txSet === 'ORDERS' ? 'ORDERS:D:96A:UN' : txSet === 'DESADV' ? 'DESADV:D:96A:UN' : 'INVOIC:D:96A:UN';
     const bgmCode = txSet === 'ORDERS' ? '220' : txSet === 'DESADV' ? '351' : '380';
 
-    bodySegments.push(`UNH+${txCtrl}+${msgVersion}`);
-    bodySegments.push(`BGM+${bgmCode}+${docNum}+9`);
+    bodySegments.push(`UNH+${escapeEdifact(txCtrl)}+${msgVersion}`);
+    bodySegments.push(`BGM+${bgmCode}+${escapeEdifact(docNum)}+9`);
     bodySegments.push(`DTM+137:${docDate}:102`);
     if (p.buyerId || p.buyerName) {
-      bodySegments.push(`NAD+BY+${p.buyerId ?? 'BUYER'}::92++${p.buyerName ?? 'Buyer Org'}`);
+      bodySegments.push(
+        `NAD+BY+${escapeEdifact(p.buyerId ?? 'BUYER')}::92++${escapeEdifact(p.buyerName ?? 'Buyer Org')}`,
+      );
     }
     if (p.sellerId || p.sellerName) {
-      bodySegments.push(`NAD+SU+${p.sellerId ?? 'SELLER'}::92++${p.sellerName ?? 'Seller Org'}`);
+      bodySegments.push(
+        `NAD+SU+${escapeEdifact(p.sellerId ?? 'SELLER')}::92++${escapeEdifact(p.sellerName ?? 'Seller Org')}`,
+      );
     }
     if (p.currency) {
-      bodySegments.push(`CUX+2:${p.currency}:9`);
+      bodySegments.push(`CUX+2:${escapeEdifact(p.currency)}:9`);
     }
 
     items.forEach((it, idx) => {
       const lineNo = String(it.lineNumber ?? idx + 1);
-      bodySegments.push(`LIN+${lineNo}++${it.sku ?? it.gtin ?? `SKU-${lineNo}`}:SA`);
-      bodySegments.push(`QTY+21:${it.quantity}:${it.unit ?? 'PCE'}`);
+      bodySegments.push(`LIN+${lineNo}++${escapeEdifact(it.sku ?? it.gtin ?? `SKU-${lineNo}`)}:SA`);
+      bodySegments.push(`QTY+21:${it.quantity}:${escapeEdifact(it.unit ?? 'PCE')}`);
       if (typeof it.unitPrice === 'number') {
         bodySegments.push(`PRI+AAA:${it.unitPrice.toFixed(2)}`);
       }
@@ -73,15 +85,15 @@ export function generateEdiDocument(params: {
     bodySegments.push(`CNT+2:${items.length}`);
 
     const untCount = bodySegments.length + 1;
-    bodySegments.push(`UNT+${untCount}+${txCtrl}`);
+    bodySegments.push(`UNT+${untCount}+${escapeEdifact(txCtrl)}`);
 
-    const allLines = [
-      `UNA:+.? '`,
-      `UNB+UNOC:3+${sender}:14+${receiver}:14+${docDate.slice(2)}:1200+${icn}`,
+    const bodyLines = [
+      `UNB+UNOC:3+${escapeEdifact(sender)}:14+${escapeEdifact(receiver)}:14+${docDate.slice(2)}:1200+${icn}`,
       ...bodySegments,
       `UNZ+1+${icn}`,
     ];
-    const ediText = allLines.join("'\n") + "'";
+    // UNA service string advice is exact 9 bytes ending in "'" (no trailing "'" appended)
+    const ediText = `UNA:+.? '\n${bodyLines.join("'\n")}'`;
     const validated = parseAndValidateEdifact({
       rawText: ediText,
       name: params.name,

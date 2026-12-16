@@ -108,7 +108,7 @@ export function autoFixGeoJson(params: {
   let obj: unknown = params.input;
   if (typeof params.input === 'string') {
     try {
-      obj = JSON.parse(params.input);
+      obj = JSON.parse(params.input.replace(/^\uFEFF/, ''));
     } catch {
       return { fixedGeoJson: null, validationAfterFix: null };
     }
@@ -141,8 +141,11 @@ export function autoFixGeoJson(params: {
     const fixedProps: Record<string, unknown> = {};
 
     for (const [k, v] of Object.entries(rawProps)) {
-      if (k.toLowerCase() === 'geometry') continue;
-      const canonical = CANONICAL_PROP_MAP.get(k.toLowerCase()) ?? k;
+      const canonical = CANONICAL_PROP_MAP.get(k.toLowerCase());
+      if (!canonical) {
+        // Drop non-TRACES extra property keys (only ProducerName, ProducerCountry, ProductionPlace, Area are mapped)
+        continue;
+      }
       if (canonical === 'ProducerCountry' && typeof v === 'string') {
         fixedProps.ProducerCountry = v.trim().toUpperCase();
       } else if (canonical === 'Area') {

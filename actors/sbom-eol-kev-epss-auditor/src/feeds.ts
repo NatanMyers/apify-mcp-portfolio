@@ -53,24 +53,26 @@ export async function fetchEolProducts(
   const unique = [...new Set(productSlugs.filter(Boolean))];
   const map = new Map<string, EolReleaseRaw[]>();
 
-  await Promise.all(
-    unique.map(async (slug) => {
-      try {
-        const res = await fetchImpl(`${ENDOFLIFE_V1_BASE}/${encodeURIComponent(slug)}`, {
-          headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
-          signal: AbortSignal.timeout(10_000),
-        });
-        if (res.status === 404) return;
-        if (!res.ok) return;
-        const json = (await res.json()) as { result?: { releases?: EolReleaseRaw[] } };
-        if (Array.isArray(json.result?.releases)) {
-          map.set(slug, json.result.releases);
+  const concurrency = 6;
+  for (let i = 0; i < unique.length; i += concurrency) {
+    await Promise.all(
+      unique.slice(i, i + concurrency).map(async (slug) => {
+        try {
+          const res = await fetchImpl(`${ENDOFLIFE_V1_BASE}/${encodeURIComponent(slug)}`, {
+            headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (res.status === 404 || !res.ok) return;
+          const json = (await res.json()) as { result?: { releases?: EolReleaseRaw[] } };
+          if (Array.isArray(json.result?.releases)) {
+            map.set(slug, json.result.releases);
+          }
+        } catch {
+          // Non-fatal: component simply has eolProductMatched = null
         }
-      } catch {
-        // Non-fatal: component simply has eolProductMatched = null
-      }
-    }),
-  );
+      }),
+    );
+  }
 
   return map;
 }
@@ -135,6 +137,22 @@ export function matchEolCycle(
   };
 }
 
+export function buildOsvQueryBody(comp: ParsedComponent): Record<string, unknown> | null {
+  if (!comp.billable || !comp.version) return null;
+  if (comp.purl) {
+    const purlWithoutSuffix = comp.purl.replace(/[?#].*$/, '');
+    const lastSlash = purlWithoutSuffix.lastIndexOf('/');
+    const hasEmbeddedVersion = purlWithoutSuffix.indexOf('@', lastSlash >= 0 ? lastSlash : 1) > 0;
+    return hasEmbeddedVersion
+      ? { package: { purl: comp.purl } }
+      : { version: comp.version, package: { purl: comp.purl } };
+  }
+  if (comp.ecosystem) {
+    return { version: comp.version, package: { name: comp.name, ecosystem: comp.ecosystem } };
+  }
+  return null;
+}
+
 export async function queryOsvBatch(
   components: ParsedComponent[],
   fetchImpl: typeof fetch = fetch,
@@ -143,14 +161,9 @@ export async function queryOsvBatch(
   const queryable: Array<{ index: number; body: Record<string, unknown> }> = [];
 
   components.forEach((comp, idx) => {
-    if (!comp.billable || !comp.version) return;
-    if (comp.purl) {
-      queryable.push({ index: idx, body: { version: comp.version, package: { purl: comp.purl } } });
-    } else if (comp.ecosystem) {
-      queryable.push({
-        index: idx,
-        body: { version: comp.version, package: { name: comp.name, ecosystem: comp.ecosystem } },
-      });
+    const body = buildOsvQueryBody(comp);
+    if (body) {
+      queryable.push({ index: idx, body });
     }
   });
 

@@ -1,5 +1,5 @@
 import { Actor, ActorInputError, log } from 'apify';
-import { safeCharge } from './billing.js';
+import { getRemainingChargeableCount, safeCharge } from './billing.js';
 import { searchCtisTrialsDetailed } from './client.js';
 import { applyCtisDeltaFilter, loadPriorState, persistDeltaState } from './state.js';
 import type { CtisInput } from './types.js';
@@ -64,12 +64,19 @@ try {
   let charged = 0;
   const batchSize = 25;
   for (let i = 0; i < delta.emitted.length; i += batchSize) {
-    const batch = delta.emitted.slice(i, i + batchSize);
+    const remaining = getRemainingChargeableCount('trial-record');
+    if (remaining <= 0) {
+      log.warning('Max total charge limit reached before next EU CTIS batch. Stopping.');
+      break;
+    }
+    const batch = delta.emitted.slice(i, Math.min(i + batchSize, i + remaining));
+    if (batch.length === 0) break;
+
     await Actor.pushData(batch);
     pushed += batch.length;
 
     const chargeRes = await safeCharge('trial-record', batch.length);
-    charged += batch.length;
+    charged += chargeRes.chargedCount;
     if (chargeRes.limitReached) {
       break;
     }

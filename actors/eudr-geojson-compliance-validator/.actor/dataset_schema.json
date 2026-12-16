@@ -23,7 +23,12 @@
       "scopeStatus": { "type": ["string", "null"], "title": "Annex I Status" },
       "commodity": { "type": ["string", "null"], "title": "EUDR Commodity" },
       "applicableFrom": { "type": ["string", "null"], "title": "Applicable Date" },
+      "operatorRole": { "type": ["string", "null"], "title": "Supply-Chain Role" },
+      "submissionType": { "type": ["string", "null"], "title": "TRACES Submission Type" },
       "ddsRequired": { "type": ["boolean", "null"], "title": "DDS Required" },
+      "geolocationOptionalPostalAddressAllowed": { "type": ["boolean", "null"], "title": "Postal Address Allowed" },
+      "candidateSubheadings": { "type": ["array", "null"], "title": "Matching Annex I Subheadings" },
+      "informationSystemNotes": { "type": ["array", "null"], "title": "Impl. Reg. 2026/1565 Notes" },
       "verdictReason": { "type": ["string", "null"], "title": "Legal Verdict / Notes" }
     }
   },
@@ -40,6 +45,7 @@
           "fixedIsValid",
           "cnCode",
           "scopeStatus",
+          "submissionType",
           "applicableFrom",
           "verdictReason"
         ]
@@ -55,6 +61,7 @@
           "fixedIsValid": { "label": "Fixed Valid", "format": "boolean" },
           "cnCode": { "label": "CN Code", "format": "text" },
           "scopeStatus": { "label": "Annex I Status", "format": "text" },
+          "submissionType": { "label": "Submission Type", "format": "text" },
           "applicableFrom": { "label": "Effective Date", "format": "text" },
           "verdictReason": { "label": "Verdict", "format": "text" }
         }

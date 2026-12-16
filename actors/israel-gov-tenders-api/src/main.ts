@@ -1,5 +1,5 @@
 import { Actor, ActorInputError, log } from 'apify';
-import { safeCharge } from './billing.js';
+import { getRemainingChargeableCount, safeCharge } from './billing.js';
 import { searchIsraeliTendersDetailed } from './client.js';
 import { applyTenderDeltaFilter, loadPriorState, persistDeltaState } from './state.js';
 import type { TenderSearchInput } from './types.js';
@@ -62,12 +62,19 @@ try {
   let chargedCount = 0;
   const batchSize = 25;
   for (let i = 0; i < delta.emitted.length; i += batchSize) {
-    const batch = delta.emitted.slice(i, i + batchSize);
+    const remaining = getRemainingChargeableCount('tender-record');
+    if (remaining <= 0) {
+      log.warning('Max total charge limit reached before next tender batch. Stopping.');
+      break;
+    }
+    const batch = delta.emitted.slice(i, Math.min(i + batchSize, i + remaining));
+    if (batch.length === 0) break;
+
     await Actor.pushData(batch);
     pushedCount += batch.length;
 
     const recordCharge = await safeCharge('tender-record', batch.length);
-    chargedCount += batch.length;
+    chargedCount += recordCharge.chargedCount;
     if (recordCharge.limitReached) {
       break;
     }

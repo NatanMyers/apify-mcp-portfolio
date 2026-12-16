@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { loadCisaKevMap, matchEolCycle } from '../src/feeds.js';
+import { buildOsvQueryBody, loadCisaKevMap, matchEolCycle } from '../src/feeds.js';
 import { parseInputComponents, parsePurl } from '../src/sbomParser.js';
 import { computePriorityAndTier } from '../src/scorer.js';
 
 describe('sbom-eol-kev-epss-auditor', () => {
-  it('parses CycloneDX, SPDX, and PURL strings cleanly', () => {
+  it('parses CycloneDX, SPDX, and PURL strings cleanly (including scoped npm and Maven)', () => {
     expect(parsePurl('pkg:npm/lodash@4.17.20')).toEqual({
       ecosystem: 'npm',
       name: 'lodash',
       version: '4.17.20',
+    });
+    expect(parsePurl('pkg:npm/%40angular/core@16.2.0')).toEqual({
+      ecosystem: 'npm',
+      name: '@angular/core',
+      version: '16.2.0',
+    });
+    expect(parsePurl('pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1')).toEqual({
+      ecosystem: 'Maven',
+      name: 'org.apache.logging.log4j:log4j-core',
+      version: '2.14.1',
     });
 
     const cdx = parseInputComponents({
@@ -17,12 +27,16 @@ describe('sbom-eol-kev-epss-auditor', () => {
         components: [
           { name: 'lodash', version: '4.17.20', purl: 'pkg:npm/lodash@4.17.20' },
           { name: 'nodejs', version: '18.19.0' },
+          { group: '@angular', name: 'core', version: '16.2.0', purl: 'pkg:npm/%40angular/core@16.2.0' },
         ],
       },
     });
-    expect(cdx).toHaveLength(2);
+    expect(cdx).toHaveLength(3);
     expect(cdx[0].ecosystem).toBe('npm');
+    expect(cdx[0].eolProduct).toBeNull(); // Regular library does not hit endoflife.date 404
     expect(cdx[1].eolProduct).toBe('nodejs');
+    expect(cdx[2].eolProduct).toBe('angular');
+    expect(buildOsvQueryBody(cdx[0])).toEqual({ package: { purl: 'pkg:npm/lodash@4.17.20' } });
 
     const spdx = parseInputComponents({
       sbom: {
@@ -37,6 +51,7 @@ describe('sbom-eol-kev-epss-auditor', () => {
       },
     });
     expect(spdx[0].ecosystem).toBe('PyPI');
+    expect(spdx[0].eolProduct).toBeNull();
   });
 
   it('matches endoflife.date cycles and computes CRITICAL triage for KEV + EOL', () => {

@@ -198,6 +198,12 @@ function extractFeatures(obj: unknown): {
   return { kind: 'Invalid', features: [], error: 'GeoJSON root missing valid "type" property.' };
 }
 
+const INFO_SYSTEM_2026_1565_NOTES = [
+  'Impl. Reg. (EU) 2026/1565 (Release 8.2): Each DDS is automatically risk-profiled before reference & verification numbers are released — submit prior to customs clearance.',
+  'Grouping (Art. 8a IR 2024/3084 as amended by 2026/1565): Up to 1,000 statements can be grouped under a single Group Head reference number if plot files exceed 25 MB or 1,000 plots/line.',
+  'Contingency (Art. 15a IR 2026/1565): Use EU-wide contingency numbers when unplanned TRACES outages > 60 minutes are confirmed on the public status page.',
+];
+
 export function validateGeoJsonPayload(params: {
   input: unknown;
   name?: string;
@@ -213,7 +219,8 @@ export function validateGeoJsonPayload(params: {
   let byteSize = 0;
 
   if (typeof params.input === 'string') {
-    byteSize = Buffer.byteLength(params.input, 'utf8');
+    const cleanStrInput = params.input.replace(/^\uFEFF/, '');
+    byteSize = Buffer.byteLength(cleanStrInput, 'utf8');
     if (byteSize > MAX_FILE_BYTES) {
       return {
         recordType: 'geojson-validation',
@@ -225,7 +232,13 @@ export function validateGeoJsonPayload(params: {
         byteSize,
         errorCount: 1,
         warningCount: 0,
-        errors: [{ code: 'FILE_SIZE_EXCEEDS_25MB', severity: 'error', message: `File size ${byteSize} bytes exceeds TRACES 25 MB (26,214,400 bytes) DDS limit.` }],
+        errors: [
+          {
+            code: 'FILE_SIZE_EXCEEDS_25MB',
+            severity: 'error',
+            message: `File size ${byteSize} bytes exceeds TRACES 25 MB (26,214,400 bytes) DDS limit. Under Impl. Reg. (EU) 2026/1565 Art. 8a, split plots across smaller DDS statements and group up to 1,000 under one Group Head reference number.`,
+          },
+        ],
         warnings: [],
         geometryTypes: [],
         countryRiskSummary: [],
@@ -234,11 +247,12 @@ export function validateGeoJsonPayload(params: {
         fixedIsValid: null,
         fixedKvKey: null,
         fixedGeoJson: null,
-        verdictReason: 'Rejected: exceeds TRACES 25 MB file size limit.',
+        informationSystemNotes: INFO_SYSTEM_2026_1565_NOTES,
+        verdictReason: 'Rejected: exceeds TRACES 25 MB file size limit (split & group via Art. 8a).',
       };
     }
     try {
-      parsed = JSON.parse(params.input);
+      parsed = JSON.parse(cleanStrInput);
     } catch (err) {
       return {
         recordType: 'geojson-validation',
@@ -259,6 +273,7 @@ export function validateGeoJsonPayload(params: {
         fixedIsValid: null,
         fixedKvKey: null,
         fixedGeoJson: null,
+        informationSystemNotes: [],
         verdictReason: 'Unparseable JSON syntax (not billed).',
       };
     }
@@ -274,7 +289,7 @@ export function validateGeoJsonPayload(params: {
     errors.push({
       code: 'FILE_SIZE_EXCEEDS_25MB',
       severity: 'error',
-      message: `GeoJSON payload size (${byteSize} bytes) exceeds EC TRACES 25 MB DDS submission limit.`,
+      message: `GeoJSON payload size (${byteSize} bytes) exceeds EC TRACES 25 MB DDS submission limit. Split and group via Impl. Reg. (EU) 2026/1565 Art. 8a.`,
     });
   }
 
@@ -303,6 +318,7 @@ export function validateGeoJsonPayload(params: {
       fixedIsValid: null,
       fixedKvKey: null,
       fixedGeoJson: null,
+      informationSystemNotes: [],
       verdictReason: 'Invalid GeoJSON root object (not billed).',
     };
   }
@@ -319,13 +335,13 @@ export function validateGeoJsonPayload(params: {
     errors.push({
       code: 'EXCEEDS_10000_PLOTS_PER_DDS',
       severity: 'error',
-      message: `GeoJSON has ${features.length} plots, exceeding the TRACES limit of 10,000 production places per DDS.`,
+      message: `GeoJSON has ${features.length} plots, exceeding the TRACES limit of 10,000 production places per DDS. Split into batches and group up to 1,000 DDS under one Group Head (Impl. Reg. (EU) 2026/1565 Art. 8a).`,
     });
   } else if (features.length > 1_000) {
     warnings.push({
       code: 'EXCEEDS_1000_PLOTS_PER_LINE',
       severity: 'warning',
-      message: `GeoJSON has ${features.length} plots, exceeding 1,000 plots per DDS product line (split across DDS lines or commodities).`,
+      message: `GeoJSON has ${features.length} plots, exceeding 1,000 plots per DDS product line (split across DDS lines or group via Impl. Reg. (EU) 2026/1565 Art. 8a).`,
     });
   }
 
@@ -833,6 +849,14 @@ export function validateGeoJsonPayload(params: {
     };
   }
 
+  if (countryCounts.size > 1) {
+    dedupedWarnings.push({
+      code: 'MULTI_COUNTRY_SEPARATE_DECLARATION_WARNING',
+      severity: 'warning',
+      message: `GeoJSON features span ${countryCounts.size} countries (${[...countryCounts.keys()].join(', ')}). Per EC TRACES NT FAQ 7.13, plots for each country of production must be submitted separately.`,
+    });
+  }
+
   const countryRiskSummary: CountryRiskEntry[] = [...countryCounts.entries()].map(([cc, count]) =>
     classifyCountryRisk(cc, count),
   );
@@ -864,6 +888,7 @@ export function validateGeoJsonPayload(params: {
     fixedIsValid: null,
     fixedKvKey: null,
     fixedGeoJson: null,
+    informationSystemNotes: INFO_SYSTEM_2026_1565_NOTES,
     verdictReason,
   };
 }

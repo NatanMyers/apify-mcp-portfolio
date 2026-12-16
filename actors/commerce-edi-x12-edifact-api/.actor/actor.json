@@ -4,6 +4,8 @@
   "title": "B2B EDI X12 & EDIFACT Parser, Validator & Generator",
   "description": "Zero-breakage bidirectional B2B Commerce EDI translator for n8n, Make, and MCP workflows. Parses, validates envelope/segment counts, and generates ANSI X12 (850, 855, 856, 810, 997) and UN/EDIFACT (ORDERS, DESADV, INVOIC) with strict upfront HIPAA/PHI rejection.",
   "version": "1.0",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
   "meta": {
     "templateId": "ts-start"
   },

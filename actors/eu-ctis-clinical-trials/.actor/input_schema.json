@@ -69,7 +69,7 @@
       "editor": "number",
       "minimum": 1,
       "maximum": 250,
-      "default": 25
+      "prefill": 25
     },
     "onlyNewOrChanged": {
       "title": "Delta Mode: Only New or Changed Trials",

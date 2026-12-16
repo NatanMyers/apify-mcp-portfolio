@@ -66,6 +66,14 @@
       "enum": ["medium_or_large", "micro_or_small"],
       "default": "medium_or_large"
     },
+    "operatorRole": {
+      "title": "Supply-Chain Role (Reg. 2025/2650 & Impl. Reg. 2026/1565)",
+      "type": "string",
+      "description": "'operator' files full DDS per shipment/year; 'micro_small_primary_operator' (in low-risk country) files a one-time Simplified Declaration & may use postal address; 'downstream_operator' and 'trader' submit 0 DDS and retain upstream reference numbers.",
+      "editor": "select",
+      "enum": ["operator", "micro_small_primary_operator", "downstream_operator", "trader"],
+      "default": "operator"
+    },
     "establishedBefore20241231": {
       "title": "Established Before 31 Dec 2024 (Micro/Small Rule)",
       "type": "boolean",

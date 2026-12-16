@@ -92,6 +92,28 @@ describe('commerce-edi-x12-edifact-api', () => {
     expect(genOrd.standard).toBe('EDIFACT');
     expect(genOrd.status).toBe('GENERATED');
     expect(genOrd.isValid).toBe(true);
+    expect(genOrd.generatedEdi?.startsWith("UNA:+.? '\nUNB+")).toBe(true);
+    expect(genOrd.generatedEdi).not.toContain("''");
     expect((genOrd.summary as any).documentNumber).toBe('ORD-77');
+
+    // Escaping apostrophes/plus signs in buyerName round-trips cleanly
+    const escapedOrd = generateEdiDocument({
+      name: 'edifact-escaped',
+      includeRawSegments: false,
+      payload: {
+        standard: 'EDIFACT',
+        transactionSet: 'ORDERS',
+        buyerName: "O'Reilly+Sons",
+        items: [{ quantity: 1, unit: 'PCE', sku: 'S1' }],
+      },
+    });
+    expect(escapedOrd.isValid).toBe(true);
+    expect(escapedOrd.generatedEdi).toContain("O?'Reilly?+Sons");
+    expect((escapedOrd.summary as any).parties[0].name).toBe("O'Reilly+Sons");
+
+    // Pipe-delimited and BOM-prefixed HIPAA 837 fragment is blocked upfront
+    const pipeHipaa = processSingleEdiDocument({ ediText: '\uFEFFST|837|0001~BHT|0019~' }, true);
+    expect(pipeHipaa.status).toBe('REJECTED_HIPAA_PHI_BLOCKED');
+    expect(pipeHipaa.billable).toBe(false);
   });
 });

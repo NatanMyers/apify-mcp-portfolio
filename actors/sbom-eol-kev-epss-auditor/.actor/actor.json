@@ -4,6 +4,8 @@
   "title": "SBOM, End-of-Life & CISA KEV/EPSS Vulnerability Prioritizer",
   "description": "Audit CycloneDX/SPDX SBOMs or package inventories by fusing endoflife.date v1, CISA Known Exploited Vulnerabilities (KEV), FIRST EPSS exploit probabilities, and OSV.dev batch vulnerability intelligence into a prioritized EU CRA / SOC 2 triage report.",
   "version": "1.0",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
   "meta": {
     "templateId": "ts-start"
   },

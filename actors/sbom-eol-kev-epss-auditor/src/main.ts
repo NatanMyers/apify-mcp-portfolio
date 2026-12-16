@@ -1,5 +1,5 @@
 import { Actor, ActorInputError, log } from 'apify';
-import { safeCharge } from './billing.js';
+import { getRemainingChargeableCount, safeCharge } from './billing.js';
 import {
   fetchEolProducts,
   fetchFirstEpssScores,
@@ -48,9 +48,11 @@ try {
     sbomData = await res.json();
   }
 
-  const hasExplicit =
-    Boolean(sbomData) || (Array.isArray(inputObj.components) && inputObj.components.length > 0);
-  const isZeroArgCall = !hadExplicitInput || !hasExplicit;
+  const hasExplicitKey =
+    ('sbom' in inputObj && inputObj.sbom !== undefined) ||
+    ('sbomUrl' in inputObj && Boolean(inputObj.sbomUrl?.trim())) ||
+    ('components' in inputObj && inputObj.components !== undefined);
+  const isZeroArgCall = !hadExplicitInput || !hasExplicitKey;
 
   const components = parseInputComponents({
     sbom: sbomData,
@@ -62,9 +64,9 @@ try {
     await Actor.setValue('RUN_SUMMARY', {
       actor: 'sbom-eol-kev-epss-auditor',
       timestamp: new Date().toISOString(),
-      auditedCount: 0,
-      billedCount: 0,
-      unparseableCount: components.length,
+      zeroArgDefaultMode: isZeroArgCall,
+      auditedComponentsBilled: 0,
+      unparseableSkippedCount: components.length,
     });
     await Actor.exit();
   }
@@ -129,11 +131,18 @@ try {
   let billed = 0;
   const batchSize = 25;
   for (let i = 0; i < findings.length; i += batchSize) {
-    const batch = findings.slice(i, i + batchSize);
+    const remaining = getRemainingChargeableCount('component-audited');
+    if (remaining <= 0) {
+      log.warning('Max total charge limit reached before next SBOM batch. Stopping.');
+      break;
+    }
+    const batch = findings.slice(i, Math.min(i + batchSize, i + remaining));
+    if (batch.length === 0) break;
+
     await Actor.pushData(batch);
     pushed += batch.length;
     const chargeRes = await safeCharge('component-audited', batch.length);
-    billed += batch.length;
+    billed += chargeRes.chargedCount;
     if (chargeRes.limitReached) break;
   }
 

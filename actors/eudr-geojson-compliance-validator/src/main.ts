@@ -1,7 +1,7 @@
 import { Actor, ActorInputError, log } from 'apify';
 import { checkAnnex1CnCode } from './annex1Checker.js';
 import { autoFixGeoJson } from './autofix.js';
-import { safeCharge } from './billing.js';
+import { getRemainingChargeableCount, safeCharge } from './billing.js';
 import type { CnCodeInputItem, EudrActorInput, GeoJsonBatchItem } from './types.js';
 import { validateGeoJsonPayload } from './validator.js';
 
@@ -76,12 +76,12 @@ try {
   }
 
   const inputObj: EudrActorInput = rawInput ?? {};
-  const hasAnyTarget =
-    inputObj.geoJson !== undefined ||
-    (Array.isArray(inputObj.geoJsonList) && inputObj.geoJsonList.length > 0) ||
-    (Array.isArray(inputObj.geoJsonUrls) && inputObj.geoJsonUrls.length > 0) ||
-    (Array.isArray(inputObj.cnCodes) && inputObj.cnCodes.length > 0);
-  const isZeroArgCall = !hadExplicitInput || !hasAnyTarget;
+  const hasAnyTargetKey =
+    ('geoJson' in inputObj && inputObj.geoJson !== undefined) ||
+    ('geoJsonList' in inputObj && inputObj.geoJsonList !== undefined) ||
+    ('geoJsonUrls' in inputObj && inputObj.geoJsonUrls !== undefined) ||
+    ('cnCodes' in inputObj && inputObj.cnCodes !== undefined);
+  const isZeroArgCall = !hadExplicitInput || !hasAnyTargetKey;
 
   const geoItems: GeoJsonBatchItem[] = [];
   if (isZeroArgCall) {
@@ -154,7 +154,12 @@ try {
       fallbackCountry: inputObj.producerCountry,
     });
 
-    if (shouldAutoFix && validation.billable) {
+    if (validation.billable && getRemainingChargeableCount('geojson-validated') <= 0) {
+      limitReached = true;
+      break;
+    }
+
+    if (shouldAutoFix && validation.billable && getRemainingChargeableCount('geojson-autofixed') > 0) {
       const { fixedGeoJson, validationAfterFix } = autoFixGeoJson({
         input: item.geoJson,
         name: validation.name,
@@ -178,14 +183,14 @@ try {
 
     if (validation.billable) {
       const r1 = await safeCharge('geojson-validated', 1);
-      validatedCount++;
+      validatedCount += r1.chargedCount;
       if (r1.limitReached) {
         limitReached = true;
         break;
       }
       if (validation.autoFixed) {
         const r2 = await safeCharge('geojson-autofixed', 1);
-        fixedCount++;
+        fixedCount += r2.chargedCount;
         if (r2.limitReached) {
           limitReached = true;
           break;
@@ -201,13 +206,20 @@ try {
     const res = checkAnnex1CnCode({
       item: cnItem,
       defaultOperatorSize: inputObj.operatorSize,
+      defaultOperatorRole: inputObj.operatorRole,
       defaultEstablishedBefore20241231: inputObj.establishedBefore20241231,
       defaultCountry: inputObj.producerCountry,
     });
+
+    if (res.billable && getRemainingChargeableCount('cn-code-checked') <= 0) {
+      limitReached = true;
+      break;
+    }
+
     await Actor.pushData(res);
     if (res.billable) {
       const chargeRes = await safeCharge('cn-code-checked', 1);
-      cnCheckedCount++;
+      cnCheckedCount += chargeRes.chargedCount;
       if (chargeRes.limitReached) {
         limitReached = true;
         break;

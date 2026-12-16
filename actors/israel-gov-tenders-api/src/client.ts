@@ -226,7 +226,18 @@ export async function searchIsraeliTendersDetailed(
 ): Promise<TenderSearchOutcome> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? new Date();
-  const query = (input.query ?? '').trim();
+  const rawQuery = (input.query ?? '').trim();
+  const cleanAwardeeId = input.awardeeEntityId
+    ? input.awardeeEntityId.replace(/\D/g, '').trim() || input.awardeeEntityId.trim()
+    : '';
+  const effectiveQuery =
+    rawQuery ||
+    (input.publisher?.trim() ?? '') ||
+    cleanAwardeeId;
+  const searchQuery =
+    rawQuery && input.publisher?.trim()
+      ? `${rawQuery} ${input.publisher.trim()}`
+      : effectiveQuery;
   const maxResults = Math.min(Math.max(input.maxResults ?? 25, 1), 500);
   const selectedTypes = resolveTenderTypes(input);
 
@@ -249,7 +260,7 @@ export async function searchIsraeliTendersDetailed(
     let offset = 0;
     for (let page = 0; page < maxPagesPerCategory && items.length < maxResults; page++) {
       const url = buildSearchUrl({
-        query,
+        query: searchQuery,
         size: pageSize,
         offset,
         tenderType: category,

@@ -13,6 +13,18 @@ export type TracesVariant = 'auto' | 'TypeI' | 'TypeII';
 
 export type OperatorSize = 'medium_or_large' | 'micro_or_small';
 
+export type OperatorRole =
+  | 'operator'
+  | 'micro_small_primary_operator'
+  | 'downstream_operator'
+  | 'trader';
+
+export type SubmissionType =
+  | 'FULL_DDS'
+  | 'SIMPLIFIED_DECLARATION'
+  | 'NONE_DOWNSTREAM_EXEMPT'
+  | 'NONE_OUT_OF_SCOPE';
+
 export interface CnCodeQueryObject {
   code: string;
   commodity?: EudrCommodity;
@@ -25,6 +37,7 @@ export interface CnCodeQueryObject {
   isCorrespondenceOrMarketing?: boolean;
   isRecoveredPaperOrPulp?: boolean;
   operatorSize?: OperatorSize;
+  operatorRole?: OperatorRole;
   establishedBefore20241231?: boolean;
   producerCountry?: string;
 }
@@ -49,6 +62,7 @@ export interface EudrActorInput {
   stripAltitude?: boolean;
   cnCodes?: CnCodeInputItem[];
   operatorSize?: OperatorSize;
+  operatorRole?: OperatorRole;
   establishedBefore20241231?: boolean;
   producerCountry?: string;
 }
@@ -90,6 +104,7 @@ export interface GeoJsonValidationResult {
   fixedIsValid: boolean | null;
   fixedKvKey: string | null;
   fixedGeoJson: Record<string, unknown> | null;
+  informationSystemNotes: string[];
   verdictReason: string;
 }
 
@@ -101,14 +116,26 @@ export interface CnCodeCheckResult {
   cnCode: string;
   normalizedDigits: string;
   inScope: boolean;
-  scopeStatus: 'IN_SCOPE' | 'ADDED_2027' | 'REMOVED' | 'EXCLUDED' | 'OUT_OF_SCOPE' | 'INVALID_CODE';
+  scopeStatus:
+    | 'IN_SCOPE'
+    | 'ADDED_2027'
+    | 'PARTIAL_HEADING_MATCH'
+    | 'REMOVED'
+    | 'EXCLUDED'
+    | 'OUT_OF_SCOPE'
+    | 'INVALID_CODE';
   commodity: EudrCommodity | null;
   matchedEntryCode: string | null;
   isExCode: boolean;
   applicableFrom: string | null;
+  operatorRole: OperatorRole;
+  submissionType: SubmissionType;
   ddsRequired: boolean;
+  geolocationOptionalPostalAddressAllowed: boolean;
   subjectToEutrNoDeferral: boolean;
   producerCountryRisk: CountryRiskEntry | null;
+  candidateSubheadings: string[];
   exclusionsApplied: string[];
+  informationSystemNotes: string[];
   verdictReason: string;
 }

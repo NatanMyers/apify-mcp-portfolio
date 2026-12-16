@@ -1,0 +1,122 @@
+{
+  "name": "EUDR GeoJSON Supplier Pre-Flight & Auto-Fix Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eudr-preflight",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-in",
+      "name": "Supplier GeoJSON Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/nathanmyers~eudr-geojson-compliance-validator/run-sync-get-dataset-items?memory=256&timeout=60",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.APIFY_TOKEN}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ geojson: $json.body.geojson, cnCodes: $json.body.cnCodes || [], operatorRole: $json.body.operatorRole || 'operator', autoFix: true }) }}",
+        "options": {}
+      },
+      "id": "apify-eudr-validator",
+      "name": "Validate & Auto-Fix EUDR GeoJSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check-valid-or-fixed",
+              "leftValue": "={{ $json.fixedIsValid ?? $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-traces-pass",
+      "name": "TRACES Pre-Flight Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'TRACES_READY', isValid: $json.isValid, fixedIsValid: $json.fixedIsValid, fixedGeojsonUrl: $json.fixedGeojsonUrl, cnCheckSummary: $json.cnCodeResult || null } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "respond-ok",
+      "name": "Return Clean TRACES Payload",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'REQUIRES_SUPPLIER_FIX', errorCount: $json.errorCount, errors: $json.errors, warnings: $json.warnings } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "respond-fail",
+      "name": "Reject with Line-Item Errors",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 380]
+    }
+  ],
+  "connections": {
+    "Supplier GeoJSON Webhook": {
+      "main": [[{ "node": "Validate & Auto-Fix EUDR GeoJSON", "type": "main", "index": 0 }]]
+    },
+    "Validate & Auto-Fix EUDR GeoJSON": {
+      "main": [[{ "node": "TRACES Pre-Flight Passed?", "type": "main", "index": 0 }]]
+    },
+    "TRACES Pre-Flight Passed?": {
+      "main": [
+        [{ "node": "Return Clean TRACES Payload", "type": "main", "index": 0 }],
+        [{ "node": "Reject with Line-Item Errors", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["apify", "eudr", "geojson", "compliance", "traces-nt"]
+}

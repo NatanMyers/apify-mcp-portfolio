@@ -1,5 +1,5 @@
 import { Actor, ActorInputError, log } from 'apify';
-import { safeCharge } from './billing.js';
+import { getRemainingChargeableCount, safeCharge } from './billing.js';
 import { searchIsraeliKybDetailed } from './registry.js';
 import { applyKybDeltaFilter, loadPriorState, persistDeltaState } from './state.js';
 import type { CompaniesRegistryInput } from './types.js';
@@ -64,12 +64,19 @@ try {
   let charged = 0;
   const batchSize = 25;
   for (let i = 0; i < delta.emitted.length; i += batchSize) {
-    const batch = delta.emitted.slice(i, i + batchSize);
+    const remaining = getRemainingChargeableCount('entity-record');
+    if (remaining <= 0) {
+      log.warning('Max total charge limit reached before next KYB batch. Stopping.');
+      break;
+    }
+    const batch = delta.emitted.slice(i, Math.min(i + batchSize, i + remaining));
+    if (batch.length === 0) break;
+
     await Actor.pushData(batch);
     pushed += batch.length;
 
     const recordCharge = await safeCharge('entity-record', batch.length);
-    charged += batch.length;
+    charged += recordCharge.chargedCount;
     if (recordCharge.limitReached) {
       break;
     }

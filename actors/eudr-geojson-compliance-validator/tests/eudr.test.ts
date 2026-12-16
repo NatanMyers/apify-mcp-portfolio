@@ -205,4 +205,52 @@ describe('eudr-geojson-compliance-validator', () => {
     expect(woodenPalletWithGoods.inScope).toBe(false);
     expect(woodenPalletWithGoods.scopeStatus).toBe('EXCLUDED');
   });
+
+  it('supports Implementing Reg. 2026/1565 roles, HS6/4-digit headings, BOM stripping, and multi-country warning', () => {
+    // HS6 trailing-zero lookup: 210111 -> 2101 11 00
+    const hs6Coffee = checkAnnex1CnCode({ item: '210111' });
+    expect(hs6Coffee.inScope).toBe(true);
+    expect(hs6Coffee.scopeStatus).toBe('ADDED_2027');
+    expect(hs6Coffee.applicableFrom).toBe('2027-12-30');
+
+    // 4-digit heading partial match: 3401 -> 3401 11 00 / 3401 20
+    const headingSoap = checkAnnex1CnCode({ item: '3401' });
+    expect(headingSoap.scopeStatus).toBe('PARTIAL_HEADING_MATCH');
+    expect(headingSoap.candidateSubheadings.length).toBeGreaterThanOrEqual(2);
+
+    // Downstream operator / trader does NOT submit DDS
+    const downstream = checkAnnex1CnCode({
+      item: { code: '0901 11 00', operatorRole: 'downstream_operator' },
+    });
+    expect(downstream.ddsRequired).toBe(false);
+    expect(downstream.submissionType).toBe('NONE_DOWNSTREAM_EXEMPT');
+
+    // Micro/small primary operator in low-risk vs standard-risk country
+    const smallLowRisk = checkAnnex1CnCode({
+      item: { code: '4403 11 00', operatorRole: 'micro_small_primary_operator', producerCountry: 'DE' },
+    });
+    expect(smallLowRisk.submissionType).toBe('SIMPLIFIED_DECLARATION');
+    expect(smallLowRisk.geolocationOptionalPostalAddressAllowed).toBe(true);
+
+    const smallStandardRisk = checkAnnex1CnCode({
+      item: { code: '0901 11 00', operatorRole: 'micro_small_primary_operator', producerCountry: 'BR' },
+    });
+    expect(smallStandardRisk.submissionType).toBe('FULL_DDS');
+    expect(smallStandardRisk.ddsRequired).toBe(true);
+
+    // BOM-prefixed GeoJSON + multi-country warning + extra prop removal in autofix
+    const bomGeo = `\uFEFF${JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', properties: { ProducerCountry: 'GH', Area: 2, CustomNote: 'drop' }, geometry: { type: 'Point', coordinates: [-1.62, 6.68] } },
+        { type: 'Feature', properties: { ProducerCountry: 'CI', Area: 2 }, geometry: { type: 'Point', coordinates: [-4.01, 5.34] } },
+      ],
+    })}`;
+    const v = validateGeoJsonPayload({ input: bomGeo });
+    expect(v.warnings.map((w) => w.code)).toContain('MULTI_COUNTRY_SEPARATE_DECLARATION_WARNING');
+    expect(v.informationSystemNotes.some((n) => n.includes('2026/1565'))).toBe(true);
+
+    const fixed = autoFixGeoJson({ input: bomGeo });
+    expect(fixed.validationAfterFix?.warnings.map((w) => w.code)).not.toContain('UNEXPECTED_PROPERTY_KEY');
+  });
 });

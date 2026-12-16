@@ -111,6 +111,18 @@ export function normalizeAmutaRecord(
   };
 }
 
+export function extractContractorBranchSummary(raw: Record<string, unknown>) {
+  return {
+    branchCode: cleanStr(raw['KOD_ANAF']),
+    branchDescription: cleanStr(raw['TEUR_ANAF']),
+    group: cleanStr(raw['KVUTZA']),
+    classificationTier: cleanStr(raw['SIVUG']),
+    classificationDate: cleanStr(raw['TARICH_SUG']),
+    financialScopeLimit: cleanStr(raw['HEKEF']),
+    note: cleanStr(raw['HEARA']),
+  };
+}
+
 /**
  * Normalizes a data.gov.il Licensed Contractors record while strictly stripping
  * MISPAR_TEL, EMAIL, OVDIM, SHEM_REHOV, and MISPAR_BAIT PII fields.
@@ -120,6 +132,7 @@ export function normalizeContractorRecord(raw: Record<string, unknown>): Normali
   const corporateId = cleanStr(raw['MISPAR_YESHUT']);
   const entityNumber = contractorLicense || corporateId || '';
   const recognized = cleanStr(raw['KABLAN_MUKAR']);
+  const primaryBranch = extractContractorBranchSummary(raw);
 
   return {
     registry: 'contractors',
@@ -139,16 +152,30 @@ export function normalizeContractorRecord(raw: Record<string, unknown>): Normali
     contractorDetails: {
       contractorLicenseNumber: contractorLicense,
       corporateEntityNumber: corporateId,
-      branchCode: cleanStr(raw['KOD_ANAF']),
-      branchDescription: cleanStr(raw['TEUR_ANAF']),
-      group: cleanStr(raw['KVUTZA']),
-      classificationTier: cleanStr(raw['SIVUG']),
-      classificationDate: cleanStr(raw['TARICH_SUG']),
-      financialScopeLimit: cleanStr(raw['HEKEF']),
+      branchCode: primaryBranch.branchCode,
+      branchDescription: primaryBranch.branchDescription,
+      group: primaryBranch.group,
+      classificationTier: primaryBranch.classificationTier,
+      classificationDate: primaryBranch.classificationDate,
+      financialScopeLimit: primaryBranch.financialScopeLimit,
       recognizedContractorStatus: recognized,
-      note: cleanStr(raw['HEARA']),
+      note: primaryBranch.note,
+      branches: [primaryBranch],
     },
   };
+}
+
+function mergeContractorBranch(existing: NormalizedIsraeliEntity, raw: Record<string, unknown>): void {
+  if (!existing.contractorDetails) return;
+  const branch = extractContractorBranchSummary(raw);
+  const existingBranches = existing.contractorDetails.branches ?? [];
+  const sig = `${branch.branchCode ?? ''}|${branch.classificationTier ?? ''}|${branch.financialScopeLimit ?? ''}`;
+  const alreadyHas = existingBranches.some(
+    (b) => `${b.branchCode ?? ''}|${b.classificationTier ?? ''}|${b.financialScopeLimit ?? ''}` === sig,
+  );
+  if (!alreadyHas) {
+    existing.contractorDetails.branches = [...existingBranches, branch];
+  }
 }
 
 export function buildDatastoreUrl(params: {
@@ -304,7 +331,7 @@ export async function searchIsraeliKybDetailed(
   const exactNumbers = [...new Set(rawNumbers.map((n) => String(n).replace(/\D/g, '').trim()).filter(Boolean))].slice(0, 200);
 
   const items: NormalizedIsraeliEntity[] = [];
-  const seen = new Set<string>();
+  const seenEntities = new Map<string, NormalizedIsraeliEntity>();
   const includeProperMgmt = input.includeProperManagementCert ?? true;
   const latestFirst = input.latestFirst ?? true;
 
@@ -332,7 +359,7 @@ export async function searchIsraeliKybDetailed(
 
         for (const filters of filterAttempts) {
           if (items.length >= maxResults) break;
-          const url = buildDatastoreUrl({ resourceId, filters, limit: 10, offset: 0 });
+          const url = buildDatastoreUrl({ resourceId, filters, limit: 25, offset: 0 });
           let payload: CkanDatastoreResponse;
           try {
             payload = await fetchDatastoreWithRetry(url, fetchImpl);
@@ -349,7 +376,15 @@ export async function searchIsraeliKybDetailed(
             fetchedRawCount++;
             let normalized = normalizeRecordForRegistry(reg, rec);
             const dedupeKey = `${reg}:${normalized.entityNumber}`;
-            if (!normalized.entityNumber || seen.has(dedupeKey)) continue;
+            if (!normalized.entityNumber) continue;
+
+            const existing = seenEntities.get(dedupeKey);
+            if (existing) {
+              if (reg === 'contractors') {
+                mergeContractorBranch(existing, rec);
+              }
+              continue;
+            }
 
             if (reg === 'amutot' && includeProperMgmt) {
               const pm = await lookupProperManagement(normalized.entityNumber, fetchImpl);
@@ -360,7 +395,7 @@ export async function searchIsraeliKybDetailed(
               filteredOutCount++;
               continue;
             }
-            seen.add(dedupeKey);
+            seenEntities.set(dedupeKey, normalized);
             items.push(normalized);
             if (items.length >= maxResults) break;
           }
@@ -372,7 +407,9 @@ export async function searchIsraeliKybDetailed(
   }
 
   const pageSize = Math.min(100, Math.max(25, maxResults));
-  const hasQuery = Boolean(input.query && input.query.trim().length > 0);
+  const rawQuery = input.query?.trim() ?? '';
+  const cityPushdown = input.city?.trim() ?? '';
+  const effectiveSearchQuery = rawQuery || cityPushdown;
 
   for (const reg of registries) {
     if (items.length >= maxResults) break;
@@ -382,8 +419,8 @@ export async function searchIsraeliKybDetailed(
     for (let page = 0; page < 8 && items.length < maxResults; page++) {
       const url = buildDatastoreUrl({
         resourceId,
-        query: hasQuery ? input.query : undefined,
-        sort: !hasQuery && latestFirst ? '_id desc' : undefined,
+        query: effectiveSearchQuery || undefined,
+        sort: !effectiveSearchQuery && latestFirst ? '_id desc' : undefined,
         limit: pageSize,
         offset,
       });
@@ -407,7 +444,15 @@ export async function searchIsraeliKybDetailed(
         fetchedRawCount++;
         let normalized = normalizeRecordForRegistry(reg, rec);
         const dedupeKey = `${reg}:${normalized.entityNumber}`;
-        if (!normalized.entityNumber || seen.has(dedupeKey)) continue;
+        if (!normalized.entityNumber) continue;
+
+        const existing = seenEntities.get(dedupeKey);
+        if (existing) {
+          if (reg === 'contractors') {
+            mergeContractorBranch(existing, rec);
+          }
+          continue;
+        }
 
         if (!matchesEntityFilters(normalized, input)) {
           filteredOutCount++;
@@ -419,7 +464,7 @@ export async function searchIsraeliKybDetailed(
           normalized = normalizeAmutaRecord(rec, pm);
         }
 
-        seen.add(dedupeKey);
+        seenEntities.set(dedupeKey, normalized);
         items.push(normalized);
         if (items.length >= maxResults) break;
       }

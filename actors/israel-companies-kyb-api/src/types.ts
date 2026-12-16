@@ -42,6 +42,16 @@ export interface AmutaDetails {
   properManagementYear: number | null;
 }
 
+export interface ContractorBranchSummary {
+  branchCode: string | null;
+  branchDescription: string | null;
+  group: string | null;
+  classificationTier: string | null;
+  classificationDate: string | null;
+  financialScopeLimit: string | null;
+  note: string | null;
+}
+
 export interface ContractorDetails {
   contractorLicenseNumber: string;
   corporateEntityNumber: string | null;
@@ -53,6 +63,7 @@ export interface ContractorDetails {
   financialScopeLimit: string | null;
   recognizedContractorStatus: string | null;
   note: string | null;
+  branches?: ContractorBranchSummary[];
 }
 
 export interface NormalizedIsraeliEntity {

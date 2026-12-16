@@ -153,4 +153,34 @@ describe('israel-gov-tenders-api', () => {
     expect(run3.emitted).toHaveLength(0);
     expect(run3.unchangedSkippedCount).toBe(2);
   });
+
+  it('pushes publisher filter into BudgetKey search query when query is empty', async () => {
+    const requestedUrls: string[] = [];
+    const mockFetch: typeof fetch = async (inputUrl) => {
+      requestedUrls.push(String(inputUrl));
+      return new Response(
+        JSON.stringify({
+          search_results: [
+            {
+              source: {
+                publication_id: 9001,
+                tender_type: 'office',
+                page_title: 'Health IT Tender',
+                publisher: 'משרד הבריאות',
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    };
+
+    const out = await searchIsraeliTendersDetailed(
+      { publisher: 'משרד הבריאות', maxResults: 5 },
+      { fetchImpl: mockFetch },
+    );
+    expect(out.items).toHaveLength(1);
+    const parsedUrl = new URL(requestedUrls[0]);
+    expect(parsedUrl.searchParams.get('q')).toBe('משרד הבריאות');
+  });
 });

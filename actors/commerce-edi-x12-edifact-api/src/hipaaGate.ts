@@ -17,20 +17,28 @@ export const HIPAA_X12_FUNCTIONAL_GROUPS = new Set(['HC', 'HP', 'HS', 'HN', 'HI'
 export const HIPAA_X12_VERSION_MARKERS = ['005010X22', '005010X23', '005010X279', '005010X212', '004010X09'];
 
 export function checkHipaaPhiRawText(rawText: string): { blocked: boolean; matchedCode: string | null } {
-  const trimmed = rawText.trim();
+  const trimmed = rawText.replace(/^\uFEFF/, '').trim();
   if (!trimmed) return { blocked: false, matchedCode: null };
 
-  // Detect X12 separator if ISA header is present, otherwise inspect common EDI delimiters
-  const sep = trimmed.startsWith('ISA') && trimmed.length > 4 ? trimmed[3] : '*';
-  const escapedSep = sep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Detect X12 separator if ISA header is present, otherwise match common X12 separators
+  const sepClass =
+    trimmed.startsWith('ISA') && trimmed.length > 4
+      ? trimmed[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      : '[*|^\x1d]';
 
-  const stPattern = new RegExp(`(?:^|[~\\r\\n\\x1c\\x1e])${''}ST${escapedSep}(837|835|270|271|276|277|278|834|275)(?:${escapedSep}|\\b)`, 'i');
+  const stPattern = new RegExp(
+    `(?:^|[~\\r\\n\\x1c\\x1e])${'ST'}${sepClass}(837|835|270|271|276|277|278|834|275)(?:${sepClass}|\\b)`,
+    'i',
+  );
   const stMatch = trimmed.match(stPattern);
   if (stMatch) {
     return { blocked: true, matchedCode: `X12 ST*${stMatch[1]}` };
   }
 
-  const gsPattern = new RegExp(`(?:^|[~\\r\\n\\x1c\\x1e])GS${escapedSep}(HC|HP|HS|HN|HI|BE|HR)${escapedSep}`, 'i');
+  const gsPattern = new RegExp(
+    `(?:^|[~\\r\\n\\x1c\\x1e])GS${sepClass}(HC|HP|HS|HN|HI|BE|HR)${sepClass}`,
+    'i',
+  );
   const gsMatch = trimmed.match(gsPattern);
   if (gsMatch) {
     return { blocked: true, matchedCode: `X12 GS*${gsMatch[1].toUpperCase()}` };

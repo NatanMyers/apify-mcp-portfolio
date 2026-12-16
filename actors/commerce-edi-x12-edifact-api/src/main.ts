@@ -1,5 +1,5 @@
 import { Actor, ActorInputError, log } from 'apify';
-import { safeCharge } from './billing.js';
+import { getRemainingChargeableCount, safeCharge } from './billing.js';
 import { processSingleEdiDocument } from './processor.js';
 import type { EdiDocumentInput, EdiInput } from './types.js';
 
@@ -52,11 +52,11 @@ try {
 
   const inputObj: EdiInput = rawInput ?? {};
   const includeRawSegments = inputObj.includeRawSegments ?? true;
-  const hasExplicitTarget =
-    Boolean(inputObj.ediText) ||
-    Boolean(inputObj.generatePayload) ||
-    (Array.isArray(inputObj.documents) && inputObj.documents.length > 0);
-  const isZeroArgCall = !hadExplicitInput || !hasExplicitTarget;
+  const hasExplicitTargetKey =
+    ('ediText' in inputObj && inputObj.ediText !== undefined) ||
+    ('generatePayload' in inputObj && inputObj.generatePayload !== undefined) ||
+    ('documents' in inputObj && inputObj.documents !== undefined);
+  const isZeroArgCall = !hadExplicitInput || !hasExplicitTargetKey;
 
   const docs: EdiDocumentInput[] = [];
   if (isZeroArgCall) {
@@ -91,6 +91,14 @@ try {
   let unbilledInvalidCount = 0;
 
   for (const res of results) {
+    if (res.billable && res.status !== 'REJECTED_HIPAA_PHI_BLOCKED') {
+      const remaining = getRemainingChargeableCount('edi-interchange');
+      if (remaining <= 0) {
+        log.warning('Max total charge limit reached before next EDI interchange. Stopping.');
+        break;
+      }
+    }
+
     await Actor.pushData(res);
     pushedCount++;
     if (res.status === 'REJECTED_HIPAA_PHI_BLOCKED') {
@@ -99,7 +107,7 @@ try {
       unbilledInvalidCount++;
     } else {
       const chargeRes = await safeCharge('edi-interchange', 1);
-      billedCount++;
+      billedCount += chargeRes.chargedCount;
       if (chargeRes.limitReached) break;
     }
   }

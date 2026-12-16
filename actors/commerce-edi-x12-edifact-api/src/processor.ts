@@ -15,7 +15,7 @@ export function processSingleEdiDocument(
     return generateEdiDocument({ payload: doc.generatePayload, name, includeRawSegments });
   }
 
-  const rawText = (doc.ediText ?? '').trim();
+  const rawText = (doc.ediText ?? '').replace(/^\uFEFF/, '').trim();
   if (!rawText) {
     return {
       name,
@@ -48,7 +48,13 @@ export function processSingleEdiDocument(
   if (rawText.startsWith('UNA') || rawText.startsWith('UNB') || rawText.includes('UNH+')) {
     return parseAndValidateEdifact({ rawText, name, mode, includeRawSegments });
   }
-  if (rawText.startsWith('ISA') || rawText.includes('ST*') || rawText.includes('GS*')) {
+  if (
+    rawText.startsWith('ISA') ||
+    rawText.includes('ST*') ||
+    rawText.includes('GS*') ||
+    rawText.includes('ST|') ||
+    rawText.includes('GS|')
+  ) {
     return parseAndValidateX12({ rawText, name, mode, includeRawSegments });
   }
 

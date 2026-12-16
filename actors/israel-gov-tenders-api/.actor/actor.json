@@ -4,6 +4,8 @@
   "title": "Israel Gov Tenders, Exemptions & Contracts (מכרזים ופטורים)",
   "description": "Monitor and search Israeli government tenders (מכרזים ממשלתיים), central procurement, sole-source exemptions (פטור ממכרז), contract award volumes, and winning suppliers (ח.פ.) with stateful onlyNew delta alerts and zero-PII JSON output.",
   "version": "2.0",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
   "meta": {
     "templateId": "ts-start"
   },

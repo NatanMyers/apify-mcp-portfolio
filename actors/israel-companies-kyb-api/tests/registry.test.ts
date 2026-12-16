@@ -147,4 +147,34 @@ describe('israel-companies-kyb-api', () => {
     expect(matchesEntityFilters(company, { excludeViolating: true })).toBe(false);
     expect(matchesEntityFilters(company, { city: 'חיפה' })).toBe(false);
   });
+
+  it('pushes city into CKAN query and aggregates multiple contractor branch rows into branches[]', async () => {
+    const requestedUrls: string[] = [];
+    const mockFetch: typeof fetch = async (inputUrl) => {
+      requestedUrls.push(String(inputUrl));
+      return new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            records: [
+              { MISPAR_KABLAN: '23503', MISPAR_YESHUT: '510000100', SHEM_YESHUT: 'קבלן א', SHEM_YISHUV: 'תל אביב -יפו', KOD_ANAF: '131', TEUR_ANAF: 'שיפוצים', SIVUG: '1', HEKEF: '500' },
+              { MISPAR_KABLAN: '23503', MISPAR_YESHUT: '510000100', SHEM_YESHUT: 'קבלן א', SHEM_YISHUV: 'תל אביב -יפו', KOD_ANAF: '135', TEUR_ANAF: 'אינסטלציה', SIVUG: '2', HEKEF: '1500' },
+            ],
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    };
+
+    const out = await searchIsraeliKybDetailed(
+      { registries: ['contractors'], city: 'תל אביב', maxResults: 10 },
+      mockFetch,
+    );
+    const parsedUrl = new URL(requestedUrls[0]);
+    expect(parsedUrl.searchParams.get('q')).toBe('תל אביב');
+    expect(parsedUrl.searchParams.get('sort')).toBeNull();
+    expect(out.items).toHaveLength(1);
+    expect(out.items[0].contractorDetails?.branches).toHaveLength(2);
+    expect(out.items[0].contractorDetails?.branches?.map((b) => b.branchCode)).toEqual(['131', '135']);
+  });
 });
