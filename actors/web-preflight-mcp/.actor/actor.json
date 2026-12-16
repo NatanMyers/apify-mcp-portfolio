@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "web-preflight-mcp",
+  "title": "Website Preflight Audit & Tech/Privacy/MCP Inspector",
+  "description": "Fast pure-HTTP website pre-flight analyzer for AI agents and automation workflows: detects CMS/tech stack, tracking pixels, consent & accessibility static signals, robots.txt/llms.txt readiness, and pricing mentions.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}

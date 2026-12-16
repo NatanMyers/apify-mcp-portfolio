@@ -1,0 +1,12 @@
+{
+  "actor-start": {
+    "eventTitle": "Actor run started",
+    "eventDescription": "Flat base fee when the Actor run starts.",
+    "eventPriceUsd": 0.001
+  },
+  "url-audited": {
+    "eventTitle": "URL audited",
+    "eventDescription": "Charged per public website URL analyzed.",
+    "eventPriceUsd": 0.005
+  }
+}

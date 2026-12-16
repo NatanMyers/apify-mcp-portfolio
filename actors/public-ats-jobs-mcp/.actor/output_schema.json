@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Public ATS Jobs Output",
+  "properties": {
+    "jobs": {
+      "type": "string",
+      "title": "Normalized ATS Jobs",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+name: Actor Portfolio Health Check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies across all actors
+        run: npm run install:all
+
+      - name: Typecheck all actors
+        run: npm run typecheck:all
+
+      - name: Build all actors
+        run: npm run build:all
+
+      - name: Run unit tests across all actors
+        run: npm run test:all
+
+      - name: Run live upstream smoke tests
+        run: npm run smoke:all

@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "il-gov-tenders-mcp",
+  "title": "Israel Government Tenders & Exemptions (Open Data / MCP)",
+  "description": "Search live Israeli government tenders, central procurement tenders, and exemption notices via BudgetKey Open Data with strict zero-PII normalization and native MCP tool support.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}

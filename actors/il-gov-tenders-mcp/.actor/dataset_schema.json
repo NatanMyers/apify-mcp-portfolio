@@ -1,0 +1,55 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "publicationId": { "type": ["integer", "string", "null"] },
+    "tenderId": { "type": ["string", "null"] },
+    "tenderType": { "type": "string" },
+    "tenderTypeHe": { "type": ["string", "null"] },
+    "pageTitle": { "type": "string" },
+    "description": { "type": ["string", "null"] },
+    "publisher": { "type": ["string", "null"] },
+    "publisherUnit": { "type": ["string", "null"] },
+    "subjects": { "type": "array" },
+    "volume": { "type": ["number", "null"] },
+    "currency": { "type": ["string", "null"] },
+    "status": { "type": ["string", "null"] },
+    "decision": { "type": ["string", "null"] },
+    "publicationDate": { "type": ["string", "null"] },
+    "claimDate": { "type": ["string", "null"] },
+    "startDate": { "type": ["string", "null"] },
+    "endDate": { "type": ["string", "null"] },
+    "sourceUrl": { "type": ["string", "null"] },
+    "budgetKeyUrl": { "type": ["string", "null"] },
+    "awardees": { "type": "array" }
+  },
+  "views": {
+    "overview": {
+      "title": "Tenders Overview",
+      "transformation": {
+        "fields": [
+          "publicationId",
+          "tenderType",
+          "publisher",
+          "pageTitle",
+          "claimDate",
+          "volume",
+          "status",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "publicationId": { "label": "Publication ID", "format": "text" },
+          "tenderType": { "label": "Type", "format": "text" },
+          "publisher": { "label": "Publisher", "format": "text" },
+          "pageTitle": { "label": "Title", "format": "text" },
+          "claimDate": { "label": "Deadline", "format": "text" },
+          "volume": { "label": "Volume (ILS)", "format": "number" },
+          "status": { "label": "Status", "format": "text" },
+          "sourceUrl": { "label": "Official Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

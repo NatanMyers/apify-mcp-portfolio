@@ -1,0 +1,10 @@
+node_modules/
+dist/
+storage/
+apify_storage/
+.env
+.env.*
+*.log
+coverage/
+.DS_Store
+Thumbs.db

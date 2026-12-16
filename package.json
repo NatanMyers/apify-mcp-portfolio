@@ -1,0 +1,14 @@
+{
+  "name": "apify-mcp-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portfolio of TOS-compliant, zero-PII, pure-HTTP Apify Actors exposed as native MCP tools with Pay-Per-Event billing.",
+  "scripts": {
+    "install:all": "node scripts/run-all.mjs install",
+    "typecheck:all": "node scripts/run-all.mjs typecheck",
+    "build:all": "node scripts/run-all.mjs build",
+    "test:all": "node scripts/run-all.mjs test",
+    "smoke:all": "node scripts/smoke-all.mjs"
+  }
+}

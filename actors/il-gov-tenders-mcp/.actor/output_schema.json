@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Israel Government Tenders Output",
+  "properties": {
+    "tenders": {
+      "type": "string",
+      "title": "Normalized Tender Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

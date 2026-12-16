@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "public-ats-jobs-mcp",
+  "title": "Public ATS Jobs Aggregator (Greenhouse, Lever, Ashby / MCP)",
+  "description": "Fast pure-HTTP job aggregator querying official public JSON APIs of Greenhouse, Lever, and Ashby job boards with auto-detection, keyword/remote filtering, and native MCP tool support.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Israel Government Tenders Search Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Search Query (Hebrew or English)",
+      "type": "string",
+      "description": "Optional keywords to search across Israeli government tenders (e.g. 'ענן', 'סייבר', 'תוכנה', 'בינוי', '2026'). Leave empty to browse latest tenders.",
+      "editor": "textfield",
+      "default": "",
+      "prefill": "תוכנה"
+    },
+    "tenderTypes": {
+      "title": "Tender Categories",
+      "type": "array",
+      "description": "Filter by procurement category: 'office' (משרדי), 'central' (מכרז מרכזי), or 'exemptions' (פטור ממכרז).",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["office", "central", "exemptions"]
+      },
+      "default": ["office", "central"],
+      "prefill": ["office", "central"]
+    },
+    "publisher": {
+      "title": "Publisher / Ministry Filter",
+      "type": "string",
+      "description": "Optional substring filter for the publishing ministry or government body (e.g. 'משרד האוצר', 'משרד הבריאות').",
+      "editor": "textfield"
+    },
+    "activeOnly": {
+      "title": "Open Deadlines Only",
+      "type": "boolean",
+      "description": "If true, returns only tenders whose submission deadline (claimDate) or endDate is today or in the future.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "publishedSince": {
+      "title": "Published Since (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional minimum publication date in ISO format YYYY-MM-DD (e.g. '2026-01-01').",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "minVolumeIls": {
+      "title": "Minimum Contract Volume (ILS)",
+      "type": "number",
+      "description": "Optional minimum reported contract/exemption volume in ILS (₪).",
+      "editor": "number",
+      "minimum": 0
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of normalized tender records to return (1-500).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25
+    }
+  }
+}

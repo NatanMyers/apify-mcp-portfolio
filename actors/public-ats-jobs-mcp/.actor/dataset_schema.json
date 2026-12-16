@@ -1,0 +1,46 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "ats": { "type": "string" },
+    "companySlug": { "type": "string" },
+    "jobId": { "type": "string" },
+    "title": { "type": "string" },
+    "department": { "type": ["string", "null"] },
+    "team": { "type": ["string", "null"] },
+    "location": { "type": ["string", "null"] },
+    "isRemote": { "type": "boolean" },
+    "employmentType": { "type": ["string", "null"] },
+    "publishedAt": { "type": ["string", "null"] },
+    "updatedAt": { "type": ["string", "null"] },
+    "applyUrl": { "type": "string" },
+    "descriptionSnippet": { "type": ["string", "null"] }
+  },
+  "views": {
+    "overview": {
+      "title": "Jobs Overview",
+      "transformation": {
+        "fields": [
+          "ats",
+          "companySlug",
+          "title",
+          "department",
+          "location",
+          "isRemote",
+          "applyUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "ats": { "label": "ATS", "format": "text" },
+          "companySlug": { "label": "Company", "format": "text" },
+          "title": { "label": "Role", "format": "text" },
+          "department": { "label": "Department", "format": "text" },
+          "location": { "label": "Location", "format": "text" },
+          "isRemote": { "label": "Remote", "format": "boolean" },
+          "applyUrl": { "label": "Apply Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

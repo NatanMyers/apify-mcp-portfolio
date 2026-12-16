@@ -1,0 +1,49 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "inputUrl": { "type": "string" },
+    "finalUrl": { "type": "string" },
+    "statusCode": { "type": "integer" },
+    "responseTimeMs": { "type": "integer" },
+    "redirectCount": { "type": "integer" },
+    "title": { "type": ["string", "null"] },
+    "metaDescription": { "type": ["string", "null"] },
+    "canonical": { "type": ["string", "null"] },
+    "lang": { "type": ["string", "null"] },
+    "dir": { "type": ["string", "null"] },
+    "detectedTech": { "type": "array" },
+    "jsonLdTypes": { "type": "array" },
+    "securityHeaders": { "type": "object" },
+    "tracking": { "type": ["object", "null"] },
+    "accessibility": { "type": ["object", "null"] },
+    "robots": { "type": ["object", "null"] },
+    "pricingMentions": { "type": "array" },
+    "error": { "type": ["string", "null"] }
+  },
+  "views": {
+    "overview": {
+      "title": "Preflight Overview",
+      "transformation": {
+        "fields": [
+          "finalUrl",
+          "statusCode",
+          "responseTimeMs",
+          "title",
+          "detectedTech",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "finalUrl": { "label": "URL", "format": "link" },
+          "statusCode": { "label": "HTTP", "format": "number" },
+          "responseTimeMs": { "label": "Latency (ms)", "format": "number" },
+          "title": { "label": "Title", "format": "text" },
+          "detectedTech": { "label": "Tech Stack", "format": "array" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}
