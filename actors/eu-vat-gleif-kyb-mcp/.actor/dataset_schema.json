@@ -1,0 +1,50 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "checkType": { "type": "string", "title": "Check Type" },
+      "query": { "type": "string", "title": "Query" },
+      "isValid": { "type": "boolean", "title": "Is Valid" },
+      "legalName": { "type": ["string", "null"], "title": "Legal Name" },
+      "countryCode": { "type": ["string", "null"], "title": "Country Code" },
+      "registrationId": { "type": ["string", "null"], "title": "VAT / LEI ID" },
+      "status": { "type": ["string", "null"], "title": "Entity Status" },
+      "jurisdiction": { "type": ["string", "null"], "title": "Jurisdiction" },
+      "address": { "type": ["string", "null"], "title": "Registered Address" },
+      "checkedAt": { "type": "string", "title": "Checked At" },
+      "error": { "type": ["string", "null"], "title": "Error" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "KYB Checks Overview",
+      "transformation": {
+        "fields": [
+          "checkType",
+          "query",
+          "isValid",
+          "legalName",
+          "countryCode",
+          "registrationId",
+          "status",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "checkType": { "label": "Source", "format": "text" },
+          "query": { "label": "Query", "format": "text" },
+          "isValid": { "label": "Valid", "format": "boolean" },
+          "legalName": { "label": "Legal Name", "format": "text" },
+          "countryCode": { "label": "Country", "format": "text" },
+          "registrationId": { "label": "ID", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

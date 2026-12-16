@@ -1,0 +1,46 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "domain": { "type": "string", "title": "Domain" },
+      "aRecords": { "type": "array", "title": "A Records", "items": { "type": "string" } },
+      "aaaaRecords": { "type": "array", "title": "AAAA Records", "items": { "type": "string" } },
+      "nsRecords": { "type": "array", "title": "NS Records", "items": { "type": "string" } },
+      "mxRecords": { "type": "array", "title": "MX Records" },
+      "emailProvider": { "type": ["string", "null"], "title": "Inferred Email Provider" },
+      "spfRecord": { "type": ["string", "null"], "title": "SPF Record" },
+      "hasSpf": { "type": "boolean", "title": "Has SPF" },
+      "dmarcRecord": { "type": ["string", "null"], "title": "DMARC Record" },
+      "dmarcPolicy": { "type": ["string", "null"], "title": "DMARC Policy" },
+      "tls": { "type": ["object", "null"], "title": "TLS Certificate" },
+      "rdap": { "type": ["object", "null"], "title": "RDAP Metadata" },
+      "error": { "type": ["string", "null"], "title": "Error" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Domain Intel Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "emailProvider",
+          "hasSpf",
+          "dmarcPolicy",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "emailProvider": { "label": "Email Provider", "format": "text" },
+          "hasSpf": { "label": "SPF", "format": "boolean" },
+          "dmarcPolicy": { "label": "DMARC Policy", "format": "text" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

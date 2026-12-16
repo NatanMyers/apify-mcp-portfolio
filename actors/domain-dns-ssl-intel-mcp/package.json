@@ -1,0 +1,23 @@
+{
+  "name": "domain-dns-ssl-intel-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pure-Node DNS, Email Auth (MX/SPF/DMARC), TLS Certificate & Zero-PII RDAP Intel MCP Actor.",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "node dist/main.js",
+    "dev": "tsx src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "apify": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

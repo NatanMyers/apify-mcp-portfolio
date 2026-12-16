@@ -1,0 +1,47 @@
+{
+  "title": "US SEC EDGAR Filings Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "tickers": {
+      "title": "Stock Tickers",
+      "type": "array",
+      "description": "List of US-listed ticker symbols (e.g. ['AAPL', 'NVDA', 'MNDY']). Max 25 per run.",
+      "editor": "stringList",
+      "maxItems": 25,
+      "default": ["AAPL"],
+      "prefill": ["AAPL"]
+    },
+    "forms": {
+      "title": "SEC Form Types",
+      "type": "array",
+      "description": "Filter by SEC form types (e.g. 10-K, 10-Q, 8-K, 20-F, 6-K, S-1, 4). Leave empty for all forms.",
+      "editor": "stringList",
+      "default": ["10-K", "10-Q", "8-K"]
+    },
+    "filedSince": {
+      "title": "Filed Since (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional minimum filing date in ISO format YYYY-MM-DD (e.g. '2025-01-01').",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "includeFinancialHighlights": {
+      "title": "Include XBRL Financial Highlights",
+      "type": "boolean",
+      "description": "If true, fetches latest official XBRL US-GAAP metrics (Revenues, Net Income, Assets, Cash, Diluted EPS) and attaches them to the most recent filing per ticker.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "maxFilingsPerTicker": {
+      "title": "Max Filings Per Ticker",
+      "type": "integer",
+      "description": "Maximum number of matching filings to return per ticker (1-100).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 10
+    }
+  },
+  "required": ["tickers"]
+}

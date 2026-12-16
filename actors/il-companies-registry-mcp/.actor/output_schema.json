@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Israel Companies Registry Output",
+  "properties": {
+    "companies": {
+      "type": "string",
+      "title": "Normalized Israeli Company Records",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "US SEC EDGAR Filings Output",
+  "properties": {
+    "filings": {
+      "type": "string",
+      "title": "Normalized SEC Filings",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

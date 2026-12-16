@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "EU VAT & GLEIF KYB Output",
+  "properties": {
+    "checks": {
+      "type": "string",
+      "title": "KYB Verification Results",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Domain DNS, SSL & RDAP Intel Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Public Domains",
+      "type": "array",
+      "description": "List of public domain names or URLs (max 100 per run, e.g. ['example.com', 'apify.com']). Private/local hosts are blocked.",
+      "editor": "stringList",
+      "maxItems": 100,
+      "default": ["example.com"],
+      "prefill": ["example.com"]
+    },
+    "checkDnsAndEmailAuth": {
+      "title": "Check DNS, MX, SPF & DMARC",
+      "type": "boolean",
+      "description": "Resolve A, AAAA, NS, MX records, infer email provider, and inspect SPF/DMARC TXT records.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "checkTlsCertificate": {
+      "title": "Check Live TLS Certificate",
+      "type": "boolean",
+      "description": "Inspect TLS certificate issuer, subject, validity dates, days until expiry, and SAN count on port 443.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "checkRdap": {
+      "title": "Check RDAP Registration Metadata",
+      "type": "boolean",
+      "description": "Query public RDAP for registrar name, domain statuses, registration/expiration dates (strictly excludes personal registrant PII).",
+      "editor": "checkbox",
+      "default": true
+    },
+    "timeoutMs": {
+      "title": "Network Timeout (ms)",
+      "type": "integer",
+      "description": "Timeout per check in milliseconds (2000-20000).",
+      "editor": "number",
+      "minimum": 2000,
+      "maximum": 20000,
+      "default": 8000
+    }
+  },
+  "required": ["domains"]
+}

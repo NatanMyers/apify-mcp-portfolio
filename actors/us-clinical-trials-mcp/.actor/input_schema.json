@@ -1,0 +1,61 @@
+{
+  "title": "ClinicalTrials & openFDA Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Data Mode",
+      "type": "string",
+      "description": "Select 'clinical-trials' (ClinicalTrials.gov v2) or 'fda-recalls' (openFDA Drug Enforcement).",
+      "editor": "select",
+      "enum": ["clinical-trials", "fda-recalls"],
+      "default": "clinical-trials"
+    },
+    "condition": {
+      "title": "Medical Condition / Disease",
+      "type": "string",
+      "description": "Condition query for clinical-trials mode (e.g. 'diabetes', 'oncology', 'alzheimer').",
+      "editor": "textfield",
+      "prefill": "diabetes"
+    },
+    "intervention": {
+      "title": "Drug / Intervention",
+      "type": "string",
+      "description": "Optional drug, biologic, or device name (e.g. 'semaglutide', 'pembrolizumab').",
+      "editor": "textfield"
+    },
+    "sponsor": {
+      "title": "Sponsor / Organization",
+      "type": "string",
+      "description": "Optional sponsor organization name (e.g. 'Pfizer', 'Novartis').",
+      "editor": "textfield"
+    },
+    "statuses": {
+      "title": "Recruitment Statuses",
+      "type": "array",
+      "description": "Optional ClinicalTrials.gov status filters (e.g. RECRUITING, ACTIVE_NOT_RECRUITING, COMPLETED).",
+      "editor": "stringList"
+    },
+    "phases": {
+      "title": "Trial Phases",
+      "type": "array",
+      "description": "Optional phase filter (e.g. PHASE1, PHASE2, PHASE3, PHASE4).",
+      "editor": "stringList"
+    },
+    "recallQuery": {
+      "title": "FDA Recall Search (fda-recalls mode)",
+      "type": "string",
+      "description": "Optional keyword for openFDA drug recalls (e.g. 'contamination', 'Class I', 'recall').",
+      "editor": "textfield"
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum normalized records to return (1-250).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 250,
+      "default": 25
+    }
+  }
+}

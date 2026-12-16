@@ -1,0 +1,49 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ticker": { "type": "string", "title": "Ticker" },
+      "cik": { "type": "string", "title": "CIK" },
+      "companyName": { "type": "string", "title": "Company Name" },
+      "sic": { "type": ["string", "null"], "title": "SIC" },
+      "sicDescription": { "type": ["string", "null"], "title": "Industry (SIC)" },
+      "exchanges": { "type": "array", "title": "Exchanges", "items": { "type": "string" } },
+      "form": { "type": "string", "title": "Form" },
+      "filingDate": { "type": "string", "title": "Filing Date" },
+      "reportDate": { "type": ["string", "null"], "title": "Report Date" },
+      "accessionNumber": { "type": "string", "title": "Accession Number" },
+      "primaryDocument": { "type": ["string", "null"], "title": "Primary Document" },
+      "primaryDocDescription": { "type": ["string", "null"], "title": "Document Description" },
+      "filingUrl": { "type": "string", "title": "SEC Filing URL" },
+      "financialHighlights": { "type": ["object", "null"], "title": "XBRL Financial Highlights" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "SEC Filings Overview",
+      "transformation": {
+        "fields": [
+          "ticker",
+          "companyName",
+          "form",
+          "filingDate",
+          "reportDate",
+          "filingUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "ticker": { "label": "Ticker", "format": "text" },
+          "companyName": { "label": "Company", "format": "text" },
+          "form": { "label": "Form", "format": "text" },
+          "filingDate": { "label": "Filed", "format": "text" },
+          "reportDate": { "label": "Period", "format": "text" },
+          "filingUrl": { "label": "EDGAR URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

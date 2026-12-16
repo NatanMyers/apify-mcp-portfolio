@@ -3,7 +3,16 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const rootDir = resolve(import.meta.dirname, '..');
-const actors = ['il-gov-tenders-mcp', 'web-preflight-mcp', 'public-ats-jobs-mcp'];
+const actors = [
+  'il-gov-tenders-mcp',
+  'web-preflight-mcp',
+  'public-ats-jobs-mcp',
+  'il-companies-registry-mcp',
+  'us-sec-filings-mcp',
+  'eu-vat-gleif-kyb-mcp',
+  'us-clinical-trials-mcp',
+  'domain-dns-ssl-intel-mcp',
+];
 const command = process.argv[2];
 
 const commands = {

@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Domain Intel Output",
+  "properties": {
+    "reports": {
+      "type": "string",
+      "title": "Domain Intel Reports",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

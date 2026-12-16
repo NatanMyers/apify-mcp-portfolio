@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "ClinicalTrials & openFDA Output",
+  "properties": {
+    "records": {
+      "type": "string",
+      "title": "Normalized Clinical / Regulatory Records",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

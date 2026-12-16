@@ -1,0 +1,51 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string", "title": "Record Type" },
+      "recordId": { "type": "string", "title": "NCT / Recall ID" },
+      "title": { "type": "string", "title": "Title / Product" },
+      "status": { "type": ["string", "null"], "title": "Status / Classification" },
+      "sponsorOrFirm": { "type": ["string", "null"], "title": "Sponsor / Recalling Firm" },
+      "phases": { "type": "array", "title": "Phases", "items": { "type": "string" } },
+      "conditions": { "type": "array", "title": "Conditions", "items": { "type": "string" } },
+      "interventions": { "type": "array", "title": "Interventions", "items": { "type": "string" } },
+      "countries": { "type": "array", "title": "Countries", "items": { "type": "string" } },
+      "enrollmentCount": { "type": ["integer", "null"], "title": "Enrollment" },
+      "startDate": { "type": ["string", "null"], "title": "Start / Initiation Date" },
+      "completionOrReportDate": { "type": ["string", "null"], "title": "Completion / Report Date" },
+      "reasonOrSummary": { "type": ["string", "null"], "title": "Summary / Recall Reason" },
+      "sourceUrl": { "type": ["string", "null"], "title": "Official URL" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Studies & Recalls Overview",
+      "transformation": {
+        "fields": [
+          "recordType",
+          "recordId",
+          "title",
+          "status",
+          "sponsorOrFirm",
+          "startDate",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordType": { "label": "Source", "format": "text" },
+          "recordId": { "label": "ID", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "sponsorOrFirm": { "label": "Organization", "format": "text" },
+          "startDate": { "label": "Date", "format": "text" },
+          "sourceUrl": { "label": "Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

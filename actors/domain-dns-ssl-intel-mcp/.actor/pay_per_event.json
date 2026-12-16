@@ -1,0 +1,12 @@
+{
+  "actor-start": {
+    "eventTitle": "Actor run started",
+    "eventDescription": "Flat base fee when the Actor run starts.",
+    "eventPriceUsd": 0.001
+  },
+  "domain-checked": {
+    "eventTitle": "Domain checked",
+    "eventDescription": "Charged per domain analyzed for DNS, email auth, TLS, and RDAP.",
+    "eventPriceUsd": 0.004
+  }
+}

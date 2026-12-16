@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "domain-dns-ssl-intel-mcp",
+  "title": "Domain DNS, Email Auth (SPF/DMARC/MX), SSL & RDAP Intel (MCP)",
+  "description": "Inspect public domains for DNS records, email provider & SPF/DMARC posture, live TLS certificate expiration/SAN count, and zero-PII RDAP registrar/dates via native MCP.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}

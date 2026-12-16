@@ -68,6 +68,73 @@ const smokeSpecs = [
       }
     },
   },
+  {
+    name: 'il-companies-registry-mcp',
+    input: {
+      companyNumbers: ['510000011'],
+      maxResults: 3,
+    },
+    validate(items) {
+      if (items.length < 1 || items[0].companyNumber !== '510000011') {
+        throw new Error('Expected live Israeli company record 510000011.');
+      }
+    },
+  },
+  {
+    name: 'us-sec-filings-mcp',
+    input: {
+      tickers: ['AAPL'],
+      forms: ['10-K', '10-Q'],
+      maxFilingsPerTicker: 3,
+    },
+    validate(items) {
+      if (items.length < 1 || !items[0].filingUrl) {
+        throw new Error('Expected at least 1 live AAPL SEC filing with filingUrl.');
+      }
+    },
+  },
+  {
+    name: 'eu-vat-gleif-kyb-mcp',
+    input: {
+      vatNumbers: ['IE6388047V'],
+      companyNames: ['Apple'],
+      maxLeiPerName: 1,
+    },
+    validate(items) {
+      const hasVat = items.some((i) => i.checkType === 'eu-vat' && i.isValid === true);
+      const hasLei = items.some((i) => i.checkType === 'gleif-lei' && Boolean(i.registrationId));
+      if (!hasVat || !hasLei) {
+        throw new Error('Expected both valid EU VAT and GLEIF LEI records.');
+      }
+    },
+  },
+  {
+    name: 'us-clinical-trials-mcp',
+    input: {
+      mode: 'clinical-trials',
+      condition: 'diabetes',
+      maxResults: 3,
+    },
+    validate(items) {
+      if (items.length < 1 || !String(items[0].recordId).startsWith('NCT')) {
+        throw new Error('Expected at least 1 live NCT clinical trial record.');
+      }
+    },
+  },
+  {
+    name: 'domain-dns-ssl-intel-mcp',
+    input: {
+      domains: ['example.com'],
+      checkDnsAndEmailAuth: true,
+      checkTlsCertificate: true,
+      checkRdap: true,
+    },
+    validate(items) {
+      if (items.length !== 1 || !items[0].tls || !items[0].rdap) {
+        throw new Error('Expected valid DNS/TLS/RDAP domain report for example.com.');
+      }
+    },
+  },
 ];
 
 for (const spec of smokeSpecs) {

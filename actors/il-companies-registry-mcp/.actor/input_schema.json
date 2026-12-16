@@ -1,0 +1,51 @@
+{
+  "title": "Israel Companies Registry Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Company Name or Keyword Search",
+      "type": "string",
+      "description": "Hebrew or English keyword to search across the Israeli Companies Registrar (e.g. 'טכנולוגיה', 'בנק'). Optional if companyNumbers is provided.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "companyNumbers": {
+      "title": "Exact Company Numbers (ח.פ.)",
+      "type": "array",
+      "description": "List of 9-digit Israeli company registration numbers (ח.פ.) for exact KYB batch verification (e.g. ['510000011']).",
+      "editor": "stringList",
+      "maxItems": 200,
+      "prefill": ["510000011"]
+    },
+    "activeOnly": {
+      "title": "Active Companies Only",
+      "type": "boolean",
+      "description": "If true, returns only companies whose official status is 'פעילה' (Active).",
+      "editor": "checkbox",
+      "default": false
+    },
+    "excludeViolating": {
+      "title": "Exclude Violating Companies (חברה מפרה)",
+      "type": "boolean",
+      "description": "If true, excludes companies flagged as 'מפרה' by the Israeli Registrar of Companies.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "city": {
+      "title": "City Filter",
+      "type": "string",
+      "description": "Optional substring filter on registered Hebrew city name (e.g. 'תל אביב', 'חיפה', 'ירושלים').",
+      "editor": "textfield"
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of company records to return (1-500).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25
+    }
+  }
+}
