@@ -34,15 +34,22 @@ This file provides complete context for any fresh Cloud Antigravity session or w
   ```
 
 ## 3. Pivoted 7-Actor Portfolio Inventory (2026-12-16)
-| # | Slug / Folder (`actors/<slug>`) | Apify ID | Primary Event & Price | Status |
-|---|---|---|---|---|
-| 1 | `israel-gov-tenders-api` | `LGrCOsjRK8Z8gGcU0` | `tender-record` `$0.006` (`$6/1k`) | **Live Upgrade Pending Deploy** |
-| 2 | `israel-companies-kyb-api` | `SxU2Yg0XWTK0pdHjz` | `entity-record` `$0.004` (`$4/1k`) | **Live Upgrade Pending Deploy** |
-| 3 | `eudr-geojson-compliance-validator` | `tJS3iEpmw3fIQtkHf` | `geojson-validated` `$0.015`, `geojson-autofixed` `$0.010`, `cn-code-checked` `$0.005` | **Live Wave 1 Pending Deploy** |
-| 4 | `cloud-ai-crawler-ip-lookup` | `YPoevft0OcgrT6m0h` | `ip-classified` `$0.003` (`$3/1k`) | **Live Wave 1 Pending Deploy** |
-| 5 | `eu-ctis-clinical-trials` | `GA8Xf9WU559SmncmK` | `trial-record` `$0.007` (`$7/1k`) | **Live Wave 1 Pending Deploy** |
-| 6 | `commerce-edi-x12-edifact-api` | `fgHpmXVHa3T5Q72f9` | `edi-interchange` `$0.008` (`$8/1k`) | **Wave 2 Built (Publish after 24h cap reset)** |
-| 7 | `sbom-eol-kev-epss-auditor` | `XU5It4kEyP2TNHmFb` | `component-audited` `$0.006` (`$6/1k`) | **Wave 2 Built (Publish after 24h cap reset)** |
+| # | Slug / Store URL (`actors/<slug>`) | Apify ID | Build & Cloud `{}` Run (`256 MB`) | Primary Event & Price | Status |
+|---|---|---|---|---|---|
+| 1 | [`israel-gov-tenders-api`](https://apify.com/nathanmyers/israel-gov-tenders-api) | `LGrCOsjRK8Z8gGcU0` | `0.0.3` · `2.6s` (`25` items) | `tender-record` `$0.006` (`$6/1k`) | **Live on Store (3 Task Examples)** |
+| 2 | [`israel-companies-kyb-api`](https://apify.com/nathanmyers/israel-companies-kyb-api) | `SxU2Yg0XWTK0pdHjz` | `0.0.2` · `2.7s` (`25` items) | `entity-record` `$0.004` (`$4/1k`) | **Live on Store (3 Task Examples)** |
+| 3 | [`eudr-geojson-compliance-validator`](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) | `tJS3iEpmw3fIQtkHf` | `0.0.3` · `2.7s` (`5` items) | `geojson-validated` `$0.015`, `geojson-autofixed` `$0.010`, `cn-code-checked` `$0.005` | **Live on Store (3 Task Examples)** |
+| 4 | [`cloud-ai-crawler-ip-lookup`](https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup) | `YPoevft0OcgrT6m0h` | `0.0.3` · `6.1s` (`3` items) | `ip-classified` `$0.003` (`$3/1k`) | **Live on Store (3 Task Examples)** |
+| 5 | [`eu-ctis-clinical-trials`](https://apify.com/nathanmyers/eu-ctis-clinical-trials) | `GA8Xf9WU559SmncmK` | `0.0.2` · `3.3s` (`25` items) | `trial-record` `$0.007` (`$7/1k`) | **Live on Store (3 Task Examples)** |
+| 6 | [`commerce-edi-x12-edifact-api`](https://apify.com/nathanmyers/commerce-edi-x12-edifact-api) | `fgHpmXVHa3T5Q72f9` | `0.0.2` · `2.1s` (`2` items) | `edi-interchange` `$0.008` (`$8/1k`) | **Built & Verified Private — Publish after 24h cap reset** |
+| 7 | [`sbom-eol-kev-epss-auditor`](https://apify.com/nathanmyers/sbom-eol-kev-epss-auditor) | `XU5It4kEyP2TNHmFb` | `0.0.2` · `3.2s` (`3` items) | `component-audited` `$0.006` (`$6/1k`) | **Built & Verified Private — Publish after 24h cap reset** |
+
+*Published Wave-1 Task Examples (`15/15` verified `isPublic: true`):*
+- `israel-gov-tenders-api`: `il-tenders-cyber-cloud-monitor`, `il-sole-source-exemptions-over-1m-ils`, `il-ministry-of-health-active-tenders`
+- `israel-companies-kyb-api`: `il-daily-new-company-incorporations`, `il-amutot-proper-management-kyb`, `il-licensed-contractors-registry-lookup`
+- `eudr-geojson-compliance-validator`: `eudr-coffee-cocoa-geojson-preflight`, `eudr-amended-annex1-cn-sku-screener`, `eudr-brazil-soy-cattle-country-risk-check`
+- `cloud-ai-crawler-ip-lookup`: `verify-openai-perplexity-googlebot-crawlers`, `bulk-cloud-cdn-ip-attribution`, `soc-siem-bot-defense-ip-triage`
+- `eu-ctis-clinical-trials`: `eu-ctis-sponsor-pipeline-monitor`, `eu-ctis-authorised-oncology-trials`, `eu-ctis-germany-france-trial-tracker`
 
 *(Deleted red-ocean Actors: `web-preflight-mcp`, `public-ats-jobs-mcp`, `us-sec-filings-mcp`, `eu-vat-gleif-kyb-mcp` [`MFqdtIE0xawAPNCQl`], `us-clinical-trials-mcp`, `domain-dns-ssl-intel-mcp`.)*
 
@@ -52,7 +59,7 @@ This file provides complete context for any fresh Cloud Antigravity session or w
 3. **Never Import `src/main.ts` in Vitest Tests:** `main.ts` executes top-level `await Actor.init() / Actor.exit()`, causing `process.exit(0)` inside Vitest; extract pure logic into helper modules (e.g. `processor.ts`).
 4. **Local Smoke Storage Env Vars (`crawlee@4.0.1` / `apify@4.0.0`):** Local runs read `CRAWLEE_STORAGE_DIR` and `CRAWLEE_PURGE_ON_START=0`.
 5. **PPE Pricing Update via API (`PUT /v2/acts/:id`):** Must keep prior `pricingInfos` entries and include `createdAt` + `startedAt` on each pricing record (`apify-actor-start` `$0.00005` + custom events).
-6. **Daily Publication Cap:** Apify enforces **5 new Store publications per 24h** (`HTTP 429: daily-publication-limit-exceeded`). Renaming/repurposing existing `isPublic: true` 0-run slots does NOT hit the cap, while `fgHpmXVHa3T5Q72f9` and `XU5It4kEyP2TNHmFb` publish after the 24h reset.
+6. **Daily Publication Cap:** Apify enforces **5 new Store publications per 24h** (`HTTP 429: daily-publication-limit-exceeded`). Renaming/repurposing existing `isPublic: true` 0-run slots does NOT hit the cap, while `fgHpmXVHa3T5Q72f9` and `XU5It4kEyP2TNHmFb` publish after the 24h reset via `PUT /v2/acts/:id` with `{ "isPublic": true }`.
 7. **Upstream Endpoint Quirks:**
    - `mr.gov.il` uses Radware — use BudgetKey (`next.obudget.org/search/tenders`) & `data.gov.il` CKAN datastores.
    - `mayaapi.tase.co.il` drops connections from datacenter IPs (needs residential/IL proxy — incompatible with pure-HTTP mandate until tested clean).
@@ -63,6 +70,6 @@ This file provides complete context for any fresh Cloud Antigravity session or w
 ## 5. Weekly Maintenance Automation Scope (`$APIFY_TOKEN`)
 When triggered by weekly Cloud Automation:
 - Query Apify REST API using `$APIFY_TOKEN` for all owned Actors: check 30-day runs, errors, Quality Scores, and revenue traction.
-- Publish `fgHpmXVHa3T5Q72f9` and `XU5It4kEyP2TNHmFb` if still `isPublic: false` after the 24h cap resets.
+- Publish Wave-2 Actors (`fgHpmXVHa3T5Q72f9` `commerce-edi-x12-edifact-api` and `XU5It4kEyP2TNHmFb` `sbom-eol-kev-epss-auditor`) via `PUT /v2/acts/:id` with `{ "isPublic": true }` if still `isPublic: false` after the 24h cap resets.
 - Check recent `.github/workflows/health-check.yml` runs and open GitHub Issues.
 - Patch routine upstream breakages, run `typecheck:all`, `build:all`, `test:all`, `smoke:all`, push to `main`, trigger Apify rebuild, and verify with a test run.
