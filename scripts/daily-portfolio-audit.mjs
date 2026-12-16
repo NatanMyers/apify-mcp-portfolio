@@ -46,93 +46,117 @@ async function apifyFetch(path, options = {}) {
 const failures = [];
 const actorReports = [];
 
-// Step A: Permission guard + empty-body POST /runs (assert HTTP 201)
-const pendingRuns = [];
-for (const actor of ACTORS) {
-  const meta = await apifyFetch(`/acts/${actor.id}`);
-  if (!meta.ok) {
-    failures.push(`[${actor.slug}] GET /acts/${actor.id} failed: HTTP ${meta.status}`);
-    continue;
-  }
-  const perm = meta.json?.data?.actorPermissionLevel;
-  if (perm !== 'LIMITED_PERMISSIONS') {
-    failures.push(`[${actor.slug}] actorPermissionLevel=${perm} (expected LIMITED_PERMISSIONS)`);
+// Step A & B: Run Actors in waves <=3 (respects 5-concurrent-run Free-tier cap), assert empty-body HTTP 201 and <120s SUCCEEDED + valid first JSON item
+const completedRuns = [];
+const WAVE_SIZE = 3;
+
+for (let i = 0; i < ACTORS.length; i += WAVE_SIZE) {
+  const wave = ACTORS.slice(i, i + WAVE_SIZE);
+  const pendingWave = [];
+
+  for (const actor of wave) {
+    const meta = await apifyFetch(`/acts/${actor.id}`);
+    if (!meta.ok) {
+      failures.push(`[${actor.slug}] GET /acts/${actor.id} failed: HTTP ${meta.status}`);
+      continue;
+    }
+    const perm = meta.json?.data?.actorPermissionLevel;
+    if (perm !== 'LIMITED_PERMISSIONS') {
+      failures.push(`[${actor.slug}] actorPermissionLevel=${perm} (expected LIMITED_PERMISSIONS)`);
+    }
+
+    // Empty-body POST (no Content-Type, no body) to verify MCP/agent zero-arg compatibility
+    const runStart = await apifyFetch(`/acts/${actor.id}/runs`, { method: 'POST' });
+    if (runStart.status !== 201 || !runStart.json?.data?.id) {
+      failures.push(`[${actor.slug}] Empty-body POST /runs returned HTTP ${runStart.status} (expected 201): ${JSON.stringify(runStart.json)}`);
+      continue;
+    }
+
+    pendingWave.push({
+      ...actor,
+      runId: runStart.json.data.id,
+      defaultDatasetId: runStart.json.data.defaultDatasetId,
+    });
   }
 
-  // Empty-body POST (no Content-Type, no body) to verify MCP/agent zero-arg compatibility
-  const runStart = await apifyFetch(`/acts/${actor.id}/runs`, { method: 'POST' });
-  if (runStart.status !== 201 || !runStart.json?.data?.id) {
-    failures.push(`[${actor.slug}] Empty-body POST /runs returned HTTP ${runStart.status} (expected 201): ${JSON.stringify(runStart.json)}`);
-    continue;
-  }
+  const waveCompleted = await Promise.all(
+    pendingWave.map(async (item) => {
+      const deadline = Date.now() + 120_000;
+      let runData = null;
+      while (Date.now() < deadline) {
+        const check = await apifyFetch(`/actor-runs/${item.runId}`);
+        if (check.ok) {
+          runData = check.json?.data;
+          if (runData && ['SUCCEEDED', 'FAILED', 'ABORTED', 'TIMED-OUT'].includes(runData.status)) {
+            break;
+          }
+        }
+        await sleep(3_000);
+      }
 
-  pendingRuns.push({
-    ...actor,
-    runId: runStart.json.data.id,
-    defaultDatasetId: runStart.json.data.defaultDatasetId,
-    startedAtMs: Date.now(),
-  });
-}
+      const dsId = runData?.defaultDatasetId || item.defaultDatasetId;
+      const report = {
+        slug: item.slug,
+        id: item.id,
+        runId: item.runId,
+        defaultDatasetId: dsId,
+        status: runData?.status ?? 'POLL_TIMEOUT',
+        durationSecs: runData?.stats?.durationMillis ? Number((runData.stats.durationMillis / 1000).toFixed(2)) : null,
+        itemCount: 0,
+        firstItemsCount: 0,
+        chargedPrimaryCount: 0,
+        primaryEvent: item.primaryEvent,
+      };
 
-// Step B: Wait for all runs (<120s) + validate dataset itemCount >= 1 + valid JSON object
-const completedRuns = await Promise.all(
-  pendingRuns.map(async (item) => {
-    const deadline = Date.now() + 120_000;
-    let runData = null;
-    while (Date.now() < deadline) {
-      const check = await apifyFetch(`/actor-runs/${item.runId}`);
-      if (check.ok) {
-        runData = check.json?.data;
-        if (runData && ['SUCCEEDED', 'FAILED', 'ABORTED', 'TIMED-OUT'].includes(runData.status)) {
-          break;
+      if (!runData || runData.status !== 'SUCCEEDED') {
+        failures.push(`[${item.slug}] Run ${item.runId} ended with status ${report.status} (<120s required)`);
+        actorReports.push(report);
+        return report;
+      }
+
+      const dsItems = await apifyFetch(`/datasets/${dsId}/items?limit=1`);
+      const firstItems = Array.isArray(dsItems.json) ? dsItems.json : [];
+      const firstItem = firstItems[0] ?? null;
+      report.firstItemsCount = firstItems.length;
+
+      if (firstItems.length < 1 || !firstItem || typeof firstItem !== 'object' || Array.isArray(firstItem)) {
+        failures.push(`[${item.slug}] Run ${item.runId} dataset ${dsId} items?limit=1 empty or invalid JSON`);
+      }
+
+      if (SKIP_SETTLEMENT_WAIT) {
+        const dsMeta = await apifyFetch(`/datasets/${dsId}`);
+        report.itemCount = Math.max(Number(dsMeta.json?.data?.itemCount ?? 0), firstItems.length);
+        if (report.itemCount < 1) {
+          failures.push(`[${item.slug}] Run ${item.runId} dataset ${dsId} itemCount=${report.itemCount} (<1)`);
         }
       }
-      await sleep(3_000);
-    }
 
-    const report = {
-      slug: item.slug,
-      id: item.id,
-      runId: item.runId,
-      status: runData?.status ?? 'POLL_TIMEOUT',
-      durationSecs: runData?.stats?.durationMillis ? Number((runData.stats.durationMillis / 1000).toFixed(2)) : null,
-      itemCount: 0,
-      chargedPrimaryCount: 0,
-      primaryEvent: item.primaryEvent,
-    };
-
-    if (!runData || runData.status !== 'SUCCEEDED') {
-      failures.push(`[${item.slug}] Run ${item.runId} ended with status ${report.status} (<120s required)`);
       actorReports.push(report);
       return report;
-    }
+    }),
+  );
 
-    const dsId = runData.defaultDatasetId || item.defaultDatasetId;
-    const dsMeta = await apifyFetch(`/datasets/${dsId}`);
-    const dsItems = await apifyFetch(`/datasets/${dsId}/items?limit=1`);
-    const itemCount = dsMeta.json?.data?.itemCount ?? 0;
-    const firstItem = Array.isArray(dsItems.json) ? dsItems.json[0] : null;
-    report.itemCount = itemCount;
+  completedRuns.push(...waveCompleted);
+}
 
-    if (itemCount < 1 || !firstItem || typeof firstItem !== 'object' || Array.isArray(firstItem)) {
-      failures.push(`[${item.slug}] Run ${item.runId} dataset ${dsId} empty or invalid (itemCount=${itemCount})`);
-    }
-
-    actorReports.push(report);
-    return report;
-  }),
-);
-
-// Step C: Wait 60s once for PPE event settlement and verify chargedEventCounts[primaryEvent] >= 1
+// Step C: Wait 60s once for PPE & dataset metadata settlement, verify itemCount >= 1 and chargedEventCounts[primaryEvent] >= 1
 if (completedRuns.length > 0 && !SKIP_SETTLEMENT_WAIT) {
   await sleep(60_000);
   await Promise.all(
     completedRuns.map(async (report) => {
-      const settled = await apifyFetch(`/actor-runs/${report.runId}`);
+      const [settled, settledDs] = await Promise.all([
+        apifyFetch(`/actor-runs/${report.runId}`),
+        apifyFetch(`/datasets/${report.defaultDatasetId}`),
+      ]);
       if (!settled.ok) {
         failures.push(`[${report.slug}] Re-fetch settled run ${report.runId} failed: HTTP ${settled.status}`);
         return;
       }
+      report.itemCount = Math.max(Number(settledDs.json?.data?.itemCount ?? 0), report.firstItemsCount);
+      if (report.itemCount < 1) {
+        failures.push(`[${report.slug}] Run ${report.runId} dataset ${report.defaultDatasetId} itemCount=${report.itemCount} (<1)`);
+      }
+
       const counts = settled.json?.data?.chargedEventCounts ?? {};
       const charged = Number(counts[report.primaryEvent] ?? 0);
       report.chargedPrimaryCount = charged;
@@ -164,7 +188,7 @@ const CANARIES = [
     init: {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pagination: { page: 1, size: 1 } }),
+      body: JSON.stringify({ pagination: { page: 1, size: 1 }, searchCriteria: {} }),
     },
     validate: (json) => Array.isArray(json?.data) && json.data.length >= 1,
   },
