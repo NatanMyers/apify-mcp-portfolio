@@ -8,7 +8,7 @@ on:
       check_mcp:
         description: 'Probe mcp.apify.com tools/list (1 or 0)'
         required: false
-        default: '1'
+        default: '0'
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
-          CHECK_MCP: ${{ github.event.inputs.check_mcp || '1' }}
+          CHECK_MCP: ${{ github.event.inputs.check_mcp || '0' }}
         run: |
           if [ -z "$APIFY_TOKEN" ]; then
             echo "::notice::APIFY_TOKEN repository secret is not configured yet; skipping live Apify settlement audit."
