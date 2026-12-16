@@ -59,6 +59,9 @@ const DEFAULT_ZERO_ARG_FIXABLE_GEOJSON = {
 };
 
 const DEFAULT_ZERO_ARG_CN_CODES: CnCodeInputItem[] = ['0901', '4104', '2101 11 00'];
+const COMPLIANCE_DISCLAIMER =
+  'Technical pre-flight and decision-support utility only—not legal, regulatory, cybersecurity, clinical, or financial advice. Independent community Actor not affiliated with or endorsed by the European Commission, EMA, CISA, or the Government of Israel. Always verify outputs against official portals (TRACES-NT, ENISA SRP, CTIS, data.gov.il, mr.gov.il) before regulatory filings or commercial commitments.';
+const FREE_MAX_ITEMS = 20;
 
 await Actor.init();
 
@@ -76,6 +79,7 @@ try {
   }
 
   const inputObj: EudrActorInput = rawInput ?? {};
+  const isFreeTierCloud = Actor.isAtHome() && !Actor.configuration.userIsPaying;
   const hasAnyTargetKey =
     ('geoJson' in inputObj && inputObj.geoJson !== undefined) ||
     ('geoJsonList' in inputObj && inputObj.geoJsonList !== undefined) ||
@@ -83,7 +87,7 @@ try {
     ('cnCodes' in inputObj && inputObj.cnCodes !== undefined);
   const isZeroArgCall = !hadExplicitInput || !hasAnyTargetKey;
 
-  const geoItems: GeoJsonBatchItem[] = [];
+  let geoItems: GeoJsonBatchItem[] = [];
   if (isZeroArgCall) {
     geoItems.push(
       { name: 'sample-valid-brazil-plot.geojson', geoJson: DEFAULT_ZERO_ARG_VALID_GEOJSON, autoFix: false },
@@ -112,8 +116,10 @@ try {
   }
 
   const urlFetchErrors: string[] = [];
+  let requestedTotalEstimate = geoItems.length + (Array.isArray(inputObj.geoJsonUrls) ? inputObj.geoJsonUrls.length : 0);
   if (Array.isArray(inputObj.geoJsonUrls)) {
-    for (const url of inputObj.geoJsonUrls.slice(0, 50)) {
+    const maxUrlsToFetch = isFreeTierCloud ? Math.max(0, FREE_MAX_ITEMS - geoItems.length) : 50;
+    for (const url of inputObj.geoJsonUrls.slice(0, maxUrlsToFetch)) {
       try {
         const res = await fetch(url, {
           headers: { Accept: 'application/json, application/geo+json', 'User-Agent': 'eudr-geojson-compliance-validator/1.0' },
@@ -131,11 +137,22 @@ try {
     }
   }
 
-  const cnList: CnCodeInputItem[] = isZeroArgCall
+  let cnList: CnCodeInputItem[] = isZeroArgCall
     ? DEFAULT_ZERO_ARG_CN_CODES
     : Array.isArray(inputObj.cnCodes)
       ? inputObj.cnCodes
       : [];
+
+  requestedTotalEstimate = Math.max(requestedTotalEstimate, geoItems.length) + cnList.length;
+  let freeTierCapApplied = false;
+  if (isFreeTierCloud && (geoItems.length + cnList.length > FREE_MAX_ITEMS || requestedTotalEstimate > FREE_MAX_ITEMS)) {
+    freeTierCapApplied = true;
+    geoItems = geoItems.slice(0, FREE_MAX_ITEMS);
+    cnList = cnList.slice(0, Math.max(0, FREE_MAX_ITEMS - geoItems.length));
+    await Actor.setStatusMessage(
+      `Free-tier cap applied: limited EUDR batch to ${FREE_MAX_ITEMS} GeoJSON/CN items. Upgrade to a paid Apify plan for full batch validation.`,
+    );
+  }
 
   let validatedCount = 0;
   let fixedCount = 0;
@@ -233,17 +250,23 @@ try {
     actor: 'eudr-geojson-compliance-validator',
     timestamp: new Date().toISOString(),
     zeroArgDefaultMode: isZeroArgCall,
+    freeTierCapApplied,
     geoJsonValidatedBilled: validatedCount,
     geoJsonAutoFixedBilled: fixedCount,
     cnCodesCheckedBilled: cnCheckedCount,
     unbillableInvalidItems: unbillableErrors,
     urlFetchErrors,
+    disclaimer: COMPLIANCE_DISCLAIMER,
   });
 
   log.info(
     `Completed EUDR run: ${validatedCount} GeoJSON validated, ${fixedCount} auto-fixed, ${cnCheckedCount} CN codes checked.`,
   );
-  await Actor.exit();
+  if (limitReached) {
+    await Actor.exit('Spending limit reached; partial results saved.');
+  } else {
+    await Actor.exit();
+  }
 } catch (err) {
   const message = err instanceof Error ? err.message : String(err);
   log.exception(err as Error, 'eudr-geojson-compliance-validator failed');

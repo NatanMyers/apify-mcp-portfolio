@@ -244,10 +244,12 @@ describe('eudr-geojson-compliance-validator', () => {
       features: [
         { type: 'Feature', properties: { ProducerCountry: 'GH', Area: 2, CustomNote: 'drop' }, geometry: { type: 'Point', coordinates: [-1.62, 6.68] } },
         { type: 'Feature', properties: { ProducerCountry: 'CI', Area: 2 }, geometry: { type: 'Point', coordinates: [-4.01, 5.34] } },
+        { type: 'Feature', properties: { ProducerCountry: 'GH', Area: 2 }, geometry: { type: 'Point', coordinates: [-1.62, 6.68] } },
       ],
     })}`;
     const v = validateGeoJsonPayload({ input: bomGeo });
     expect(v.warnings.map((w) => w.code)).toContain('MULTI_COUNTRY_SEPARATE_DECLARATION_WARNING');
+    expect(v.warnings.map((w) => w.code)).toContain('DUPLICATE_PLOT_DETECTED');
     expect(v.informationSystemNotes.some((n) => n.includes('2026/1565'))).toBe(true);
 
     const fixed = autoFixGeoJson({ input: bomGeo });

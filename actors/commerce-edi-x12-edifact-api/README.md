@@ -1,38 +1,7 @@
-# B2B EDI X12 & EDIFACT Parser, Validator & Generator (850/810/856/997)
-
-Zero-dependency bidirectional B2B commerce EDI engine for **n8n, Make, Shopify/NetSuite suppliers, 3PLs, and MCP agents** (`256 MB` RAM default, capped at `512 MB`, **`LIMITED_PERMISSIONS`**, sub-2s deterministic runs).
-
-## Supported Transaction Sets
-- **ANSI X12:** `850` (Purchase Order), `855` (PO Acknowledgment), `856` (Advance Ship Notice / ASN), `810` (Invoice), `997` (Functional Acknowledgment)
-- **UN/EDIFACT:** `ORDERS`, `DESADV`, `INVOIC`
-
-## Key Features
-- **Bidirectional JSON ↔ EDI:** Parse incoming X12/EDIFACT interchanges (with UTF-8 BOM tolerance and automatic separator/UNA detection) into clean typed JSON *or* generate compliant EDI envelopes (with valid `UNA:+.? '` header, EDIFACT `?` character escaping, and exact `SE01`/`UNT01` segment counts).
-- **Envelope & Control Validation:** Verifies `ISA`/`IEA`, `GS`/`GE`, `ST`/`SE`, and `UNB`/`UNZ`, `UNH`/`UNT` segment counts, balance, and control-number alignment.
-- **Hard Upfront HIPAA PHI Gate:** Immediately rejects healthcare transaction sets (`837`, `835`, `270`, `271`, `276`, `277`, `278`, `834`, `275`) across asterisk, pipe, and caret delimiters before parsing, storing, or billing.
-
-## Input Parameters
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `mode` | string | `"auto"` | `"auto"`, `"parse"`, `"validate"`, or `"generate"` |
-| `ediText` | string | — | Raw X12 or UN/EDIFACT interchange to parse/validate |
-| `generatePayload` | object | — | Structured JSON `{ standard, transactionSet, documentNumber, items, ... }` |
-| `documents` | array | — | Batch list of raw EDI strings or generation objects (pass `[]` for `$0` no-op) |
-| `includeRawSegments` | boolean | `true` | Attach full parsed `segments[]` array alongside typed `summary` |
-
-## Pricing (Pay-Per-Event)
-- **`apify-actor-start`:** `$0.00005` per run (includes 5s free compute; no separate compute surcharges)
-- **`edi-interchange`:** `$0.008` per commerce EDI document processed/generated (`$8.00 / 1,000` interchanges). **Blocked HIPAA sets, empty `[]` batches, and unparseable empty texts incur `$0`.**
-
-## n8n / Make / MCP Usage
-```bash
-curl -X POST "https://api.apify.com/v2/acts/nathanmyers~commerce-edi-x12-edifact-api/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"mode":"generate","generatePayload":{"standard":"X12","transactionSet":"850","documentNumber":"PO-2026-101","currency":"USD","items":[{"quantity":10,"unit":"EA","unitPrice":24.5,"sku":"SKU-100"}]}}'
-```
-MCP Server URL: `https://mcp.apify.com?tools=nathanmyers/commerce-edi-x12-edifact-api`
+Zero-dependency bidirectional **B2B EDI ANSI X12** and **UN/EDIFACT** parser, envelope validator, and generator built for 3PLs, wholesale/retail suppliers, n8n/Make ERP workflows, and MCP agents (`128–256 MB` RAM, **`LIMITED_PERMISSIONS`**, sub-2s 100% deterministic Node.js execution).
 
 ## Sample Output
+
 ```json
 {
   "name": "primary-edi-document",
@@ -51,3 +20,61 @@ MCP Server URL: `https://mcp.apify.com?tools=nathanmyers/commerce-edi-x12-edifac
   }
 }
 ```
+
+## Pay-Per-Event Pricing & Free Tier
+
+Platform compute is **included** (`apify-actor-start` stays `$0.00005` with 5 seconds of free compute included). **Blocked HIPAA PHI sets, empty `[]` batches, and invalid/empty texts incur `$0` document charges.**
+
+| Event | What It Bills | FREE & BRONZE | SILVER (-20%) | GOLD / PLATINUM / DIAMOND |
+| --- | --- | --- | --- | --- |
+| `apify-actor-start` | Run startup (includes 5s free compute) | `$0.00005` | `$0.00005` | `$0.00005` |
+| `edi-interchange` *(primary)* | Valid B2B commerce EDI document parsed/generated | `$0.008` (`$8/1k`) | `$0.0065` (`$6.50/1k`) | `$0.005` (`$5/1k`) |
+
+- **Monthly `$5` Free Plan Yield:** ~625 EDI interchanges parsed or generated per month.
+- **Free-Tier Per-Run Cap:** Unpaid accounts (`userIsPaying = false`) are gracefully capped at **50 documents per batch run** without failing runs. Upgrade to any paid Apify plan for unlimited B2B batch sizes.
+
+## Supported Transaction Sets & Envelope Checks
+
+- **ANSI X12:** `850` (Purchase Order), `855` (PO Acknowledgment), `856` (Advance Ship Notice / ASN), `810` (Invoice), and `997` (Functional Acknowledgment) with strict `ISA`/`IEA`, `GS`/`GE`, and `ST`/`SE` (`SE01` segment count + `SE02` control number) verification.
+- **UN/EDIFACT:** `ORDERS`, `ORDRSP`, `DESADV`, and `INVOIC` with 9-character `UNA:+.? '` service string tolerance, `?` release-character unescaping/escaping, and `UNB`/`UNZ` + `UNH`/`UNT` count validation.
+- **Upfront HIPAA PHI Compliance Gate:** Rejects healthcare EDI (`837`, `835`, `270`, `271`, `276`, `277`, `278`, `834`, `275`) across asterisk, pipe, BOM, and caret delimiters prior to parsing, dataset storage, or billing (`REJECTED_HIPAA_PHI_BLOCKED` at `$0`).
+
+## Input Quick Reference
+
+Zero fields are `required` — empty `{}` parses a built-in X12 850 PO and generates a matching X12 997 Functional Acknowledgment in under 2 seconds.
+
+| Field | Default | Description |
+| --- | --- | --- |
+| `mode` | `"auto"` | Processing mode: `auto`, `parse`, `validate`, or `generate` |
+| `ediText` | Sample 850 on `{}` | Raw X12 or UN/EDIFACT interchange text |
+| `generatePayload` | Sample 997 on `{}` | Structured JSON `{ standard, transactionSet, documentNumber, items, ... }` |
+| `documents` | `[]` | Batch list of raw EDI strings or document objects (`1–500`; Free tier 50/run) |
+| `includeRawSegments` | `false` | Set `true` to include full `segments[]` token dump (compact JSON by default) |
+
+## n8n, Make & MCP Integration
+
+- **MCP Server Tool URL:** `https://mcp.apify.com?tools=nathanmyers/commerce-edi-x12-edifact-api`
+- **n8n Verified Node (`@apify/n8n-nodes-apify`):** Parse inbound AS2/SFTP X12 850 purchase orders straight to JSON for Shopify/NetSuite/SAP or generate outbound 856 ASNs and 997 ACKs without expensive VAN SaaS subscriptions.
+- **Make.com Synchronous REST API Call:**
+```bash
+curl -X POST "https://api.apify.com/v2/acts/nathanmyers~commerce-edi-x12-edifact-api/run-sync-get-dataset-items" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"generate","generatePayload":{"standard":"X12","transactionSet":"850","documentNumber":"PO-2026-101","currency":"USD","items":[{"quantity":10,"unit":"EA","unitPrice":24.5,"sku":"SKU-100"}]}}'
+```
+
+## More Zero-PII Compliance & B2B Data APIs
+
+| Actor | Best Recurring Use Case | Apify Store URL |
+| --- | --- | --- |
+| **EUDR GeoJSON Validator, Auto-Fixer & Annex I** | Validate/auto-fix TRACES NT farm GeoJSON & check Reg. (EU) 2026/2102 CN codes | [apify.com/nathanmyers/eudr-geojson-compliance-validator](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) |
+| **SBOM, End-of-Life & CISA KEV/EPSS CRA Auditor** | CycloneDX/SPDX vulnerability triage, EOL & EU CRA Art. 14 alerts | [apify.com/nathanmyers/sbom-eol-kev-epss-auditor](https://apify.com/nathanmyers/sbom-eol-kev-epss-auditor) |
+| **Israel Companies KYB (ח.פ.), Amutot & Builders** | Screen Israeli corporations, breaching flags, nonprofits & contractors | [apify.com/nathanmyers/israel-companies-kyb-api](https://apify.com/nathanmyers/israel-companies-kyb-api) |
+| **Israel Gov Tenders & Exemptions (מכרזים)** | Daily delta monitor for tenders, sole-source exemptions & contracts | [apify.com/nathanmyers/israel-gov-tenders-api](https://apify.com/nathanmyers/israel-gov-tenders-api) |
+| **EU CTIS Clinical Trials API & Change Monitor** | Track EU CTIS sponsors, member states, NCT links & protocol changes | [apify.com/nathanmyers/eu-ctis-clinical-trials](https://apify.com/nathanmyers/eu-ctis-clinical-trials) |
+| **B2B EDI X12 & EDIFACT Parser & Generator API** | Bidirectional JSON/CSV ↔ X12 (850/810/856/997) & EDIFACT (`ORDERS`) | [apify.com/nathanmyers/commerce-edi-x12-edifact-api](https://apify.com/nathanmyers/commerce-edi-x12-edifact-api) |
+| **Cloud, CDN & Verified AI Bot IP Lookup API** | Attribute AWS/GCP/Cloudflare IPs & catch spoofed GPTBot/ClaudeBot hits | [apify.com/nathanmyers/cloud-ai-crawler-ip-lookup](https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup) |
+
+## Compliance & Accuracy Disclaimer
+
+Technical pre-flight and decision-support utility only—not legal, regulatory, cybersecurity, clinical, or financial advice. Independent community Actor not affiliated with or endorsed by the European Commission, EMA, CISA, or the Government of Israel. Always verify outputs against official portals (TRACES-NT, ENISA SRP, CTIS, data.gov.il, mr.gov.il) before regulatory filings or commercial commitments.

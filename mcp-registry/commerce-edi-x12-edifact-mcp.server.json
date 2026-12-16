@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.NatanMyers/commerce-edi-x12-edifact-mcp",
+  "title": "B2B EDI X12 & UN/EDIFACT Parser & Generator",
+  "description": "Bidirectional ANSI X12 (850/810/856/997) & UN/EDIFACT commerce EDI JSON parser/generator.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/NatanMyers/apify-mcp-portfolio",
+    "source": "github"
+  },
+  "websiteUrl": "https://apify.com/nathanmyers/commerce-edi-x12-edifact-api",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com?tools=nathanmyers/commerce-edi-x12-edifact-api"
+    }
+  ]
+}

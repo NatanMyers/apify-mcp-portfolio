@@ -177,4 +177,40 @@ describe('israel-companies-kyb-api', () => {
     expect(out.items[0].contractorDetails?.branches).toHaveLength(2);
     expect(out.items[0].contractorDetails?.branches?.map((b) => b.branchCode)).toEqual(['131', '135']);
   });
+
+  it('resolves rotated CKAN resource UUID via package_show when datastore_search returns HTTP 404', async () => {
+    const requested: string[] = [];
+    const mockFetch: typeof fetch = async (inputUrl) => {
+      const url = String(inputUrl);
+      requested.push(url);
+      if (url.includes('resource_id=f004176c-b85f-4542-8901-7b3176f9a054')) {
+        return new Response(JSON.stringify({ success: false }), { status: 404, statusText: 'Not Found' });
+      }
+      if (url.includes('package_show?id=ica_companies')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            result: { resources: [{ id: 'fresh-uuid-2026', name: 'רשימת החברות', datastore_active: true }] },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url.includes('resource_id=fresh-uuid-2026')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            result: { records: [{ 'מספר חברה': '510000011', 'שם חברה': 'חברה מעודכנת בע״מ', 'סטטוס חברה': 'פעילה' }] },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('unexpected', { status: 500 });
+    };
+
+    const out = await searchIsraeliKybDetailed({ registries: ['companies'], query: 'חברה', maxResults: 5 }, mockFetch);
+    expect(out.items).toHaveLength(1);
+    expect(out.items[0].entityNumber).toBe('510000011');
+    expect(requested.some((u) => u.includes('package_show?id=ica_companies'))).toBe(true);
+    expect(requested.some((u) => u.includes('resource_id=fresh-uuid-2026'))).toBe(true);
+  });
 });

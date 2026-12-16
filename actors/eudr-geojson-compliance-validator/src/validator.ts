@@ -829,6 +829,34 @@ export function validateGeoJsonPayload(params: {
     validateGeometry(feat.geometry, i, validCountry, declaredArea, hasAreaProp);
   }
 
+  // Detect duplicate plot geometries within the same GeoJSON submission (TRACES 6-decimal equality)
+  const roundCoordsKey = (val: unknown): unknown => {
+    if (Array.isArray(val)) {
+      if (val.length >= 2 && typeof val[0] === 'number' && typeof val[1] === 'number') {
+        return [Number(val[0].toFixed(6)), Number(val[1].toFixed(6))];
+      }
+      return val.map(roundCoordsKey);
+    }
+    return val;
+  };
+  const seenPlotHashes = new Map<string, number>();
+  for (let i = 0; i < features.length; i++) {
+    const geom = features[i].geometry;
+    if (!geom || typeof geom.type !== 'string' || !('coordinates' in geom)) continue;
+    const hash = `${geom.type}:${JSON.stringify(roundCoordsKey(geom.coordinates))}`;
+    const prevIdx = seenPlotHashes.get(hash);
+    if (prevIdx !== undefined) {
+      warnings.push({
+        code: 'DUPLICATE_PLOT_DETECTED',
+        severity: 'warning',
+        featureIndex: i,
+        message: `Feature #${i} duplicates geometry from feature #${prevIdx} at 6-decimal precision; remove duplicate plots before TRACES upload.`,
+      });
+    } else {
+      seenPlotHashes.set(hash, i);
+    }
+  }
+
   // Deduplicate high-frequency warnings (e.g. HIGH_PRECISION_WARNING across 500 vertices)
   const dedupedWarnings: ValidationIssue[] = [];
   let precisionWarnCount = 0;

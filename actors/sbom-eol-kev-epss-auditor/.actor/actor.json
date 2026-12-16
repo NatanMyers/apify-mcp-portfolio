@@ -1,11 +1,12 @@
 {
   "actorSpecification": 1,
   "name": "sbom-eol-kev-epss-auditor",
-  "title": "SBOM, End-of-Life & CISA KEV/EPSS Vulnerability Prioritizer",
+  "title": "SBOM, End-of-Life & CISA KEV/EPSS CRA Auditor",
   "description": "Audit CycloneDX/SPDX SBOMs or package inventories by fusing endoflife.date v1, CISA Known Exploited Vulnerabilities (KEV), FIRST EPSS exploit probabilities, and OSV.dev batch vulnerability intelligence into a prioritized EU CRA / SOC 2 triage report.",
   "version": "1.0",
-  "minMemoryMbytes": 256,
-  "maxMemoryMbytes": 512,
+  "minMemoryMbytes": 128,
+  "defaultMemoryMbytes": 256,
+  "maxMemoryMbytes": 256,
   "meta": {
     "templateId": "ts-start"
   },
@@ -14,5 +15,6 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
+  "changelog": "./CHANGELOG.md",
   "dockerfile": "../Dockerfile"
 }

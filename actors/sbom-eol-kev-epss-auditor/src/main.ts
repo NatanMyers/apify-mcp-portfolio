@@ -18,6 +18,10 @@ const DEFAULT_ZERO_ARG_COMPONENTS: ComponentInput[] = [
   { name: 'postgresql', product: 'postgresql', version: '13.14' },
 ];
 
+const COMPLIANCE_DISCLAIMER =
+  'Technical pre-flight and decision-support utility only—not legal, regulatory, cybersecurity, clinical, or financial advice. Independent community Actor not affiliated with or endorsed by the European Commission, EMA, CISA, or the Government of Israel. Always verify outputs against official portals (TRACES-NT, ENISA SRP, CTIS, data.gov.il, mr.gov.il) before regulatory filings or commercial commitments.';
+const FREE_MAX_COMPS = 25;
+
 await Actor.init();
 
 try {
@@ -34,6 +38,7 @@ try {
   }
 
   const inputObj: SbomAuditorInput = rawInput ?? {};
+  const isFreeTierCloud = Actor.isAtHome() && !Actor.configuration.userIsPaying;
   const maxVulnLookupsPerComp = Math.min(Math.max(inputObj.maxVulnLookupsPerComponent ?? 6, 1), 25);
 
   let sbomData: unknown = inputObj.sbom;
@@ -59,14 +64,30 @@ try {
     components: isZeroArgCall ? DEFAULT_ZERO_ARG_COMPONENTS : inputObj.components,
   });
 
-  const billableComps = components.filter((c) => c.billable);
+  let billableComps = components.filter((c) => c.billable);
+  const freeTierCapApplied = isFreeTierCloud && billableComps.length > FREE_MAX_COMPS;
+  if (freeTierCapApplied) {
+    const requestedCount = billableComps.length;
+    billableComps = billableComps.slice(0, FREE_MAX_COMPS);
+    await Actor.setStatusMessage(
+      `Free-tier cap applied: limited SBOM audit from ${requestedCount} to ${FREE_MAX_COMPS} components. Upgrade to a paid Apify plan for full SBOM manifests.`,
+    );
+  }
+
+  const preflightRemaining = getRemainingChargeableCount('component-audited');
+  if (Number.isFinite(preflightRemaining) && preflightRemaining < billableComps.length) {
+    billableComps = billableComps.slice(0, Math.max(0, preflightRemaining));
+  }
+
   if (billableComps.length === 0) {
     await Actor.setValue('RUN_SUMMARY', {
       actor: 'sbom-eol-kev-epss-auditor',
       timestamp: new Date().toISOString(),
       zeroArgDefaultMode: isZeroArgCall,
+      freeTierCapApplied,
       auditedComponentsBilled: 0,
       unparseableSkippedCount: components.length,
+      disclaimer: COMPLIANCE_DISCLAIMER,
     });
     await Actor.exit();
   }
@@ -124,15 +145,22 @@ try {
     });
   });
 
-  // Sort highest priority risk first
-  findings.sort((a, b) => b.priorityScore - a.priorityScore || b.osvVulnCount - a.osvVulnCount);
+  // Sort CISA KEV active exploits first ahead of EPSS/priority score
+  findings.sort(
+    (a, b) =>
+      (b.kevCves.length > 0 ? 1 : 0) - (a.kevCves.length > 0 ? 1 : 0) ||
+      b.priorityScore - a.priorityScore ||
+      b.osvVulnCount - a.osvVulnCount,
+  );
 
   let pushed = 0;
   let billed = 0;
+  let chargeLimitReached = false;
   const batchSize = 25;
   for (let i = 0; i < findings.length; i += batchSize) {
     const remaining = getRemainingChargeableCount('component-audited');
     if (remaining <= 0) {
+      chargeLimitReached = true;
       log.warning('Max total charge limit reached before next SBOM batch. Stopping.');
       break;
     }
@@ -143,13 +171,17 @@ try {
     pushed += batch.length;
     const chargeRes = await safeCharge('component-audited', batch.length);
     billed += chargeRes.chargedCount;
-    if (chargeRes.limitReached) break;
+    if (chargeRes.limitReached) {
+      chargeLimitReached = true;
+      break;
+    }
   }
 
   await Actor.setValue('RUN_SUMMARY', {
     actor: 'sbom-eol-kev-epss-auditor',
     timestamp: new Date().toISOString(),
     zeroArgDefaultMode: isZeroArgCall,
+    freeTierCapApplied,
     auditedComponentsBilled: billed,
     unparseableSkippedCount: components.length - billableComps.length,
     criticalCount: findings.filter((f) => f.riskTier === 'CRITICAL').length,
@@ -157,10 +189,15 @@ try {
     eolCount: findings.filter((f) => f.isEol === true).length,
     kevMatchedCount: findings.filter((f) => f.kevCves.length > 0).length,
     kevCatalogSize: kevMap.size,
+    disclaimer: COMPLIANCE_DISCLAIMER,
   });
 
   log.info(`Completed SBOM audit of ${pushed} component(s).`);
-  await Actor.exit();
+  if (chargeLimitReached) {
+    await Actor.exit('Spending limit reached; partial results saved.');
+  } else {
+    await Actor.exit();
+  }
 } catch (err) {
   const message = err instanceof Error ? err.message : String(err);
   log.exception(err as Error, 'sbom-eol-kev-epss-auditor failed');

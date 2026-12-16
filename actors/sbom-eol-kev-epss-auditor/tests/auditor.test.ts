@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOsvQueryBody, loadCisaKevMap, matchEolCycle } from '../src/feeds.js';
+import { buildOsvQueryBody, fetchFirstEpssScores, loadCisaKevMap, matchEolCycle } from '../src/feeds.js';
 import { parseInputComponents, parsePurl } from '../src/sbomParser.js';
 import { computePriorityAndTier } from '../src/scorer.js';
 
@@ -54,7 +54,7 @@ describe('sbom-eol-kev-epss-auditor', () => {
     expect(spdx[0].eolProduct).toBeNull();
   });
 
-  it('matches endoflife.date cycles and computes CRITICAL triage for KEV + EOL', () => {
+  it('matches endoflife.date cycles and computes CRITICAL EU CRA Art. 14 alert even when EPSS is low', () => {
     const releasesMap = new Map([
       [
         'nodejs',
@@ -81,7 +81,7 @@ describe('sbom-eol-kev-epss-auditor', () => {
         },
       ],
     ]);
-    const epssMap = new Map([['CVE-2024-0001', { cveId: 'CVE-2024-0001', epss: 0.91, percentile: 0.99 }]]);
+    const lowEpssMap = new Map([['CVE-2024-0001', { cveId: 'CVE-2024-0001', epss: 0.002, percentile: 0.25 }]]);
 
     const result = computePriorityAndTier({
       comp: {
@@ -97,18 +97,29 @@ describe('sbom-eol-kev-epss-auditor', () => {
       osvVulnCount: 1,
       allCves: ['CVE-2024-0001'],
       kevMap,
-      epssMap,
+      epssMap: lowEpssMap,
       vulnDetailsMap: new Map(),
       osvIds: ['CVE-2024-0001'],
     });
 
     expect(result.riskTier).toBe('CRITICAL');
-    expect(result.priorityScore).toBe(100);
+    expect(result.euCraArticle14Alert).toBe(true);
     expect(result.kevCves).toEqual(['CVE-2024-0001']);
-    expect(result.recommendedAction).toContain('CISA KEV');
+    expect(result.recommendedAction).toContain('EU CRA Art. 14');
   });
 
-  it('triggers schema canary on truncated CISA KEV catalog', async () => {
+  it('chunks FIRST EPSS queries to keep encoded URL parameter <= 1800 chars and triggers KEV schema canary', async () => {
+    const requestedUrls: string[] = [];
+    const mockEpssFetch: typeof fetch = async (inputUrl) => {
+      const url = String(inputUrl);
+      requestedUrls.push(url);
+      expect(url.split('cve=')[1].length).toBeLessThanOrEqual(1800);
+      return new Response(JSON.stringify({ data: [] }), { status: 200 });
+    };
+    const manyLongCves = Array.from({ length: 130 }, (_, i) => `CVE-2026-${String(1000000 + i)}`);
+    await fetchFirstEpssScores(manyLongCves, mockEpssFetch);
+    expect(requestedUrls.length).toBeGreaterThanOrEqual(2);
+
     const badFetch: typeof fetch = async () =>
       new Response(JSON.stringify({ vulnerabilities: [] }), { status: 200 });
     await expect(loadCisaKevMap(badFetch)).rejects.toThrow(/Schema canary/);

@@ -73,6 +73,7 @@ export interface ComponentAuditResult {
   osvVulnCount: number;
   cveIds: string[];
   kevCves: string[];
+  euCraArticle14Alert: boolean;
   kevHits: KevHit[];
   maxEpss: number | null;
   maxEpssPercentile: number | null;

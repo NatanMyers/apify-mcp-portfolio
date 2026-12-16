@@ -274,18 +274,84 @@ async function fetchDatastoreWithRetry(
   throw lastError ?? new Error('Unknown data.gov.il API failure');
 }
 
+const DATA_GOV_PACKAGE_SHOW_ENDPOINT = 'https://data.gov.il/api/3/action/package_show';
+const REGISTRY_PACKAGE_META: Record<
+  RegistryKind | 'properManagement',
+  { packageId: string; resourceNameMatch?: string }
+> = {
+  companies: { packageId: 'ica_companies' },
+  amutot: { packageId: 'moj-amutot', resourceNameMatch: 'עמותות רשומות' },
+  contractors: { packageId: 'pinkashakablanim' },
+  properManagement: { packageId: 'moj-amutot', resourceNameMatch: 'ניהול תקין' },
+};
+
+async function resolveResourceIdViaPackageShow(
+  kind: RegistryKind | 'properManagement',
+  fetchImpl: typeof fetch,
+): Promise<string | null> {
+  const meta = REGISTRY_PACKAGE_META[kind];
+  try {
+    const url = `${DATA_GOV_PACKAGE_SHOW_ENDPOINT}?id=${encodeURIComponent(meta.packageId)}`;
+    const res = await fetchImpl(url, {
+      headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      success?: boolean;
+      result?: { resources?: Array<{ id?: string; name?: string; datastore_active?: boolean }> };
+    };
+    const resources = json.result?.resources ?? [];
+    const active = resources.filter((r) => r.id && r.datastore_active !== false);
+    const preferred = meta.resourceNameMatch
+      ? active.find((r) => (r.name ?? '').includes(meta.resourceNameMatch!))
+      : active[0];
+    return preferred?.id ?? active[0]?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchDatastoreWithDynamicFallback(
+  kind: RegistryKind | 'properManagement',
+  buildParams: Omit<Parameters<typeof buildDatastoreUrl>[0], 'resourceId'>,
+  resourceCache: Map<string, string>,
+  fetchImpl: typeof fetch,
+  retries = 2,
+): Promise<CkanDatastoreResponse> {
+  const currentId = resourceCache.get(kind) ?? (kind === 'properManagement' ? IL_PROPER_MANAGEMENT_RESOURCE_ID : REGISTRY_RESOURCE_MAP[kind]);
+  try {
+    return await fetchDatastoreWithRetry(buildDatastoreUrl({ ...buildParams, resourceId: currentId }), fetchImpl, retries);
+  } catch (err) {
+    const msg = (err as Error).message;
+    if (msg.includes('HTTP 404')) {
+      const freshId = await resolveResourceIdViaPackageShow(kind, fetchImpl);
+      if (freshId && freshId !== currentId) {
+        resourceCache.set(kind, freshId);
+        return await fetchDatastoreWithRetry(buildDatastoreUrl({ ...buildParams, resourceId: freshId }), fetchImpl, 1);
+      }
+    }
+    throw err;
+  }
+}
+
 async function lookupProperManagement(
   amutaNumber: string,
   fetchImpl: typeof fetch,
+  resourceCache: Map<string, string>,
 ): Promise<{ status: string | null; year: number | null } | null> {
   try {
-    const url = buildDatastoreUrl({
-      resourceId: IL_PROPER_MANAGEMENT_RESOURCE_ID,
-      filters: { 'מספר עמותה': amutaNumber },
-      limit: 20,
-      offset: 0,
-    });
-    const payload = await fetchDatastoreWithRetry(url, fetchImpl, 1);
+    const payload = await fetchDatastoreWithDynamicFallback(
+      'properManagement',
+      {
+        filters: { 'מספר עמותה': amutaNumber },
+        limit: 20,
+        offset: 0,
+      },
+      resourceCache,
+      fetchImpl,
+      1,
+    );
     const records = payload.result?.records ?? [];
     if (records.length === 0) return null;
 
@@ -332,6 +398,7 @@ export async function searchIsraeliKybDetailed(
 
   const items: NormalizedIsraeliEntity[] = [];
   const seenEntities = new Map<string, NormalizedIsraeliEntity>();
+  const resourceCache = new Map<string, string>();
   const includeProperMgmt = input.includeProperManagementCert ?? true;
   const latestFirst = input.latestFirst ?? true;
 
@@ -347,7 +414,6 @@ export async function searchIsraeliKybDetailed(
       for (const reg of registries) {
         if (items.length >= maxResults) break;
 
-        const resourceId = REGISTRY_RESOURCE_MAP[reg];
         const filterAttempts: Array<Record<string, string | number>> =
           reg === 'companies'
             ? [{ 'מספר חברה': num }]
@@ -359,10 +425,14 @@ export async function searchIsraeliKybDetailed(
 
         for (const filters of filterAttempts) {
           if (items.length >= maxResults) break;
-          const url = buildDatastoreUrl({ resourceId, filters, limit: 25, offset: 0 });
           let payload: CkanDatastoreResponse;
           try {
-            payload = await fetchDatastoreWithRetry(url, fetchImpl);
+            payload = await fetchDatastoreWithDynamicFallback(
+              reg,
+              { filters, limit: 25, offset: 0 },
+              resourceCache,
+              fetchImpl,
+            );
           } catch (err) {
             if (items.length === 0 && registries.length === 1 && exactNumbers.length === 1) {
               throw err;
@@ -387,7 +457,7 @@ export async function searchIsraeliKybDetailed(
             }
 
             if (reg === 'amutot' && includeProperMgmt) {
-              const pm = await lookupProperManagement(normalized.entityNumber, fetchImpl);
+              const pm = await lookupProperManagement(normalized.entityNumber, fetchImpl, resourceCache);
               normalized = normalizeAmutaRecord(rec, pm);
             }
 
@@ -413,21 +483,24 @@ export async function searchIsraeliKybDetailed(
 
   for (const reg of registries) {
     if (items.length >= maxResults) break;
-    const resourceId = REGISTRY_RESOURCE_MAP[reg];
     let offset = 0;
 
     for (let page = 0; page < 8 && items.length < maxResults; page++) {
-      const url = buildDatastoreUrl({
-        resourceId,
-        query: effectiveSearchQuery || undefined,
-        sort: !effectiveSearchQuery && latestFirst ? '_id desc' : undefined,
-        limit: pageSize,
-        offset,
-      });
+      if (page > 0) await new Promise((r) => setTimeout(r, 150));
 
       let payload: CkanDatastoreResponse;
       try {
-        payload = await fetchDatastoreWithRetry(url, fetchImpl);
+        payload = await fetchDatastoreWithDynamicFallback(
+          reg,
+          {
+            query: effectiveSearchQuery || undefined,
+            sort: !effectiveSearchQuery && latestFirst ? '_id desc' : undefined,
+            limit: pageSize,
+            offset,
+          },
+          resourceCache,
+          fetchImpl,
+        );
       } catch (err) {
         if (items.length === 0 && page === 0 && registries.length === 1) {
           throw err;
@@ -460,7 +533,7 @@ export async function searchIsraeliKybDetailed(
         }
 
         if (reg === 'amutot' && includeProperMgmt && items.length < maxResults) {
-          const pm = await lookupProperManagement(normalized.entityNumber, fetchImpl);
+          const pm = await lookupProperManagement(normalized.entityNumber, fetchImpl, resourceCache);
           normalized = normalizeAmutaRecord(rec, pm);
         }
 

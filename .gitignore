@@ -8,3 +8,7 @@ apify_storage/
 coverage/
 .DS_Store
 Thumbs.db
+
+# Official MCP Registry local auth tokens
+.mcpregistry_github_token
+.mcpregistry_registry_token

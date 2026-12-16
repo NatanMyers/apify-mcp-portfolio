@@ -1,11 +1,12 @@
 {
   "actorSpecification": 1,
   "name": "cloud-ai-crawler-ip-lookup",
-  "title": "Cloud, CDN & Verified AI Bot IP Lookup (AWS, OpenAI, CF)",
-  "description": "Classify IPv4/IPv6 addresses in bulk against official machine-published Cloud (AWS, GCP, Oracle, DigitalOcean, Linode), CDN (Cloudflare, Fastly), and Verified AI/Search Crawler (OpenAI GPTBot/OAI-SearchBot/ChatGPT-User, PerplexityBot, Googlebot, Bingbot, Applebot) CIDR ranges to detect spoofed bots and cloud traffic.",
+  "title": "Cloud, CDN & Verified AI Bot IP Lookup API",
+  "description": "Classify IPv4/IPv6 addresses in bulk against official machine-published Cloud (AWS, GCP, Oracle, DigitalOcean, Linode), CDN (Cloudflare, Fastly), and Verified AI/Search Crawler (OpenAI GPTBot/SearchBot/ChatGPT/AdsBot, Anthropic ClaudeBot, PerplexityBot, Googlebot, Bingbot, Applebot) CIDR ranges to detect spoofed bots and cloud traffic.",
   "version": "1.0",
-  "minMemoryMbytes": 256,
-  "maxMemoryMbytes": 512,
+  "minMemoryMbytes": 128,
+  "defaultMemoryMbytes": 256,
+  "maxMemoryMbytes": 256,
   "meta": {
     "templateId": "ts-start"
   },
@@ -14,5 +15,6 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
+  "changelog": "./CHANGELOG.md",
   "dockerfile": "../Dockerfile"
 }

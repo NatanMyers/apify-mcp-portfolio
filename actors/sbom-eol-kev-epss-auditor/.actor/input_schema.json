@@ -18,17 +18,18 @@
     "components": {
       "title": "Software Components / Runtimes Inventory",
       "type": "array",
-      "description": "Optional list of { name, version, ecosystem, product, purl } objects (e.g. [{ name: 'nodejs', product: 'nodejs', version: '18.19.0' }, { name: 'lodash', version: '4.17.20', ecosystem: 'npm' }]).",
+      "description": "Optional list of { name, version, ecosystem, product, purl } objects (e.g. [{ name: 'nodejs', product: 'nodejs', version: '18.19.0' }, { name: 'lodash', version: '4.17.20', ecosystem: 'npm' }]). Free tier caps audits at 25 valid components per run.",
       "editor": "json"
     },
     "maxVulnLookupsPerComponent": {
       "title": "Max OSV Vuln Detail Lookups per Component",
       "type": "integer",
-      "description": "Caps per-component OSV detail calls for fast triage (1-25, default 6).",
+      "description": "Caps per-component OSV detail calls for fast triage (1-25, default 6). Lower values (3-6) run faster; higher values inspect more historical advisories per package.",
       "editor": "number",
       "minimum": 1,
       "maximum": 25,
-      "default": 6
+      "default": 6,
+      "prefill": 6
     }
   }
 }

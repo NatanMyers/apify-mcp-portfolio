@@ -26,15 +26,15 @@
     "documents": {
       "title": "Batch of EDI Strings or Generation Payloads",
       "type": "array",
-      "description": "Optional batch array of raw EDI strings or structured generation objects ({ mode, ediText, generatePayload, name }).",
+      "description": "Optional batch array of raw EDI strings or structured generation objects ({ mode, ediText, generatePayload, name }). Free tier processes up to 50 documents per run; paid plans handle larger batches cleanly.",
       "editor": "json"
     },
     "includeRawSegments": {
       "title": "Include Full Parsed Segment Array",
       "type": "boolean",
-      "description": "When true, attaches the full parsed segments array alongside structured commercial order/invoice/ASN summaries.",
+      "description": "When true, attaches the full parsed segments array alongside structured commercial order/invoice/ASN summaries; set false for smaller, faster payloads.",
       "editor": "checkbox",
-      "default": true
+      "default": false
     }
   }
 }

@@ -171,8 +171,12 @@ export class CidrRadixIndex {
 
 const VERIFIABLE_BOT_RULES: Array<{ token: string; matchTags: string[] }> = [
   { token: 'oai-searchbot', matchTags: ['oai-searchbot'] },
+  { token: 'oai-adsbot', matchTags: ['oai-adsbot'] },
   { token: 'chatgpt-user', matchTags: ['chatgpt-user'] },
   { token: 'gptbot', matchTags: ['gptbot'] },
+  { token: 'claudebot', matchTags: ['claudebot'] },
+  { token: 'claude-user', matchTags: ['claudebot'] },
+  { token: 'claude-searchbot', matchTags: ['claudebot'] },
   { token: 'perplexitybot', matchTags: ['perplexitybot'] },
   { token: 'perplexity-user', matchTags: ['perplexity-user'] },
   { token: 'googlebot', matchTags: ['googlebot', 'google-special-crawlers'] },

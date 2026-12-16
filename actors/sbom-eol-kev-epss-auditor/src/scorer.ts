@@ -78,9 +78,10 @@ export function computePriorityAndTier(params: {
     riskTier = 'LOW';
   }
 
+  const euCraArticle14Alert = kevCves.length > 0;
   let recommendedAction = 'Monitor on next weekly SBOM audit.';
   if (kevCves.length > 0) {
-    recommendedAction = `URGENT (CISA KEV / EU CRA active exploit): Patch ${kevCves.slice(0, 3).join(', ')} immediately${eol.latestRelease ? ` and upgrade to ${eol.latestRelease}` : ''}.`;
+    recommendedAction = `URGENT (CISA KEV / EU CRA Art. 14 24h early-warning & 72h reporting exposure): Patch ${kevCves.slice(0, 3).join(', ')} immediately${eol.latestRelease ? ` and upgrade to ${eol.latestRelease}` : ''}.`;
   } else if (eol.isEol && osvVulnCount > 0) {
     recommendedAction = `End-of-Life cycle (${eol.matchedCycle ?? comp.version}) with ${osvVulnCount} known OSV vulnerabilities: upgrade to supported release ${eol.latestRelease ?? 'latest'}.`;
   } else if (eol.isEol) {
@@ -143,6 +144,7 @@ export function computePriorityAndTier(params: {
     osvVulnCount,
     cveIds: allCves,
     kevCves,
+    euCraArticle14Alert,
     kevHits,
     maxEpss,
     maxEpssPercentile,

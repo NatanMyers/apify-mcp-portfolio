@@ -1,11 +1,12 @@
 {
   "actorSpecification": 1,
   "name": "commerce-edi-x12-edifact-api",
-  "title": "B2B EDI X12 & EDIFACT Parser, Validator & Generator",
+  "title": "B2B EDI X12 & EDIFACT Parser & Generator API",
   "description": "Zero-breakage bidirectional B2B Commerce EDI translator for n8n, Make, and MCP workflows. Parses, validates envelope/segment counts, and generates ANSI X12 (850, 855, 856, 810, 997) and UN/EDIFACT (ORDERS, DESADV, INVOIC) with strict upfront HIPAA/PHI rejection.",
   "version": "1.0",
-  "minMemoryMbytes": 256,
-  "maxMemoryMbytes": 512,
+  "minMemoryMbytes": 128,
+  "defaultMemoryMbytes": 256,
+  "maxMemoryMbytes": 256,
   "meta": {
     "templateId": "ts-start"
   },
@@ -14,5 +15,6 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
+  "changelog": "./CHANGELOG.md",
   "dockerfile": "../Dockerfile"
 }

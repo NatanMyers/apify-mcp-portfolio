@@ -12,13 +12,13 @@
     "geoJsonList": {
       "title": "Batch of GeoJSON Payloads",
       "type": "array",
-      "description": "Optional list of GeoJSON items ({ name, geoJson, variant, commodity }) for multi-supplier batch pre-flight validation.",
+      "description": "Optional list of GeoJSON items ({ name, geoJson, variant, commodity }) for multi-supplier batch pre-flight validation. Free tier processes up to 20 total items (GeoJSON + CN codes) per run.",
       "editor": "json"
     },
     "geoJsonUrls": {
       "title": "GeoJSON File URLs",
       "type": "array",
-      "description": "Optional public HTTPS URLs pointing to GeoJSON files to fetch and validate.",
+      "description": "Optional public HTTPS URLs pointing to GeoJSON files to fetch and validate (1-50 URLs max; Free tier caps combined items at 20 per run; max 25 MB / 1,000 plots per TRACES DDS file).",
       "editor": "stringList",
       "maxItems": 50
     },
@@ -41,7 +41,7 @@
     "autoFix": {
       "title": "Auto-Fix & Export Clean GeoJSON",
       "type": "boolean",
-      "description": "When true, repairs 6-decimal rounding, duplicate consecutive vertices, unclosed rings, property casing, string Areas, swapped [lat,lon], and redundant straight-line vertices, saving cleaned GeoJSON to Key-Value Store.",
+      "description": "When true, repairs coordinates, rings, casing, and Area and writes FIXED_GEOJSON_*.geojson to Key-Value Store (triggers an extra geojson-autofixed event per fixed file; leave false for validate-only).",
       "editor": "checkbox",
       "default": false
     },
@@ -55,7 +55,7 @@
     "cnCodes": {
       "title": "CN / HS Commodity Codes to Screen (Annex I)",
       "type": "array",
-      "description": "Optional list of HS/CN codes (strings like '0901', '4104', '2101 11 00', or objects with exclusion flags) to check EUDR scope under Delegated Regulation (EU) 2026/2102.",
+      "description": "Optional list of HS/CN codes (e.g. '0901', '4104', '2101 11 00', or objects with exclusion flags) to screen against Delegated Reg. (EU) 2026/2102. Free tier caps total items (GeoJSON + CN codes) at 20 per run.",
       "editor": "json"
     },
     "operatorSize": {

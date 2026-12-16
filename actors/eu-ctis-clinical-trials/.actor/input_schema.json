@@ -51,24 +51,25 @@
     "ctNumbers": {
       "title": "Specific EU CT Numbers (Direct Lookup)",
       "type": "array",
-      "description": "Optional list of exact CT numbers (e.g. ['2026-525995-25-00']) to retrieve full details directly.",
+      "description": "Optional list of 1-100 exact EU CT numbers (e.g. ['2026-525995-25-00']) for direct detail lookup. Free tier caps at 50 trials per run.",
       "editor": "stringList",
       "maxItems": 100
     },
     "includeFullDetails": {
       "title": "Enrich Full Trial Details (Products, NCT IDs, Member States)",
       "type": "boolean",
-      "description": "When true, fetches /retrieve/{ctNumber} to extract NCT/WHO/EudraCT IDs, investigational products, conditions, and member state status history (false on empty input for fast <3s runs).",
+      "description": "When true, fetches /retrieve/{ctNumber} per matching trial to extract NCT/WHO/EudraCT IDs, products, conditions, and member-state status history. Leave false (default) for 5x faster summary searches.",
       "editor": "checkbox",
       "default": false
     },
     "maxResults": {
       "title": "Max Trials",
       "type": "integer",
-      "description": "Maximum number of clinical trial records to return (1-250). Defaults to 5 on empty input.",
+      "description": "Maximum clinical trial records to return (1-250, default 25; capped at 50 per run on Free tier).",
       "editor": "number",
       "minimum": 1,
       "maximum": 250,
+      "default": 25,
       "prefill": 25
     },
     "onlyNewOrChanged": {

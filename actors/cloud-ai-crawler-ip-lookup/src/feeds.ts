@@ -231,6 +231,22 @@ export const OFFICIAL_IP_FEEDS: FeedSpec[] = [
     parser: (text) => parsePrefixesJson(text, { providerKey: 'openai', provider: 'OpenAI', category: 'ai_crawler', defaultService: 'ChatGPT-User', botTag: 'chatgpt-user' }),
   },
   {
+    id: 'openai-adsbot',
+    providerKey: 'openai',
+    provider: 'OpenAI',
+    category: 'ai_crawler',
+    url: 'https://openai.com/adsbot.json',
+    parser: (text) => parsePrefixesJson(text, { providerKey: 'openai', provider: 'OpenAI', category: 'ai_crawler', defaultService: 'OAI-AdsBot', botTag: 'oai-adsbot' }),
+  },
+  {
+    id: 'anthropic-claudebot',
+    providerKey: 'anthropic',
+    provider: 'Anthropic',
+    category: 'ai_crawler',
+    url: 'https://claude.com/crawling/bots.json',
+    parser: (text) => parsePrefixesJson(text, { providerKey: 'anthropic', provider: 'Anthropic', category: 'ai_crawler', defaultService: 'ClaudeBot', botTag: 'claudebot' }),
+  },
+  {
     id: 'perplexity-bot',
     providerKey: 'perplexity',
     provider: 'Perplexity AI',

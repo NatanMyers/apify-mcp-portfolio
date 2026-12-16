@@ -1,0 +1,295 @@
+{
+  "name": "EUDR Supplier GeoJSON & Annex I Pre-Flight Gate",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## How it works\nThis workflow pre-validates supplier farm GeoJSON polygons and Combined Nomenclature (CN) codes against EU Deforestation Regulation (EU 2023/1115 & Delegated Reg. 2026/2102) rules before submitting to EU TRACES NT on December 30, 2026.\n\n1. **Webhook / Form Intake** receives a supplier GeoJSON URL or inline geometry plus CN codes.\n2. **Configure EUDR Parameters** sets default operator role, commodity context, and enables TRACES auto-fix.\n3. **Run EUDR GeoJSON Validator** runs [EUDR GeoJSON Validator, Auto-Fixer & Annex I](https://apify.com/nathanmyers/eudr-geojson-compliance-validator{{AFFILIATE_FPR}}) synchronously via `@apify/n8n-nodes-apify` and reads the dataset results.\n4. **Check Validation Gate** routes invalid non-fixable plots to **Send Rejection Alert** and compliant/auto-fixed plots to **Prepare TRACES-Ready Summary**.\n\n## Setup steps\n1. Install the verified `@apify/n8n-nodes-apify` community node in Settings -> Community Nodes.\n2. Create an Apify API credential (`Apify API Account`) with your Apify token.\n3. Configure your Slack/email destination in the downstream nodes.\n\n## How to customize\n- Update `commodity`, `operatorRole`, `producerCountry`, and `cnCodes` inside **Configure EUDR Parameters**.\n- Pass `onlyErrors` handling downstream to save fixed `FIXED_GEOJSON_1.geojson` files directly from Apify Key-Value Store into your ERP.",
+        "height": 420,
+        "width": 360,
+        "color": 3
+      },
+      "id": "sticky-overview-eudr",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-640, -140]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Intake & Policy Config\nReceive supplier GeoJSON URLs/SKUs and set EUDR operator parameters.",
+        "height": 140,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-intake-eudr",
+      "name": "Intake Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-240, -140]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Apify TRACES Validation & Gate\nRun pure-HTTP TRACES GeoJSON + Reg. (EU) 2026/2102 validation and route pass/reject paths.",
+        "height": 140,
+        "width": 720,
+        "color": 5
+      },
+      "id": "sticky-gate-eudr",
+      "name": "Validation Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [240, -140]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eudr-geojson-preflight",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-eudr",
+      "name": "Receive Supplier GeoJSON Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-200, 60],
+      "webhookId": "eudr-geojson-preflight"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eudr-cfg-commodity",
+              "name": "commodity",
+              "value": "={{ $json.body?.commodity || 'coffee' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-cfg-country",
+              "name": "producerCountry",
+              "value": "={{ $json.body?.producerCountry || 'BR' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-cfg-role",
+              "name": "operatorRole",
+              "value": "={{ $json.body?.operatorRole || 'operator' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-cfg-autofix",
+              "name": "autoFix",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-cfg-geojson-url",
+              "name": "geoJsonUrl",
+              "value": "={{ $json.body?.geoJsonUrl || 'https://example.com/supplier-farm-plots.geojson' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-cfg-cn",
+              "name": "cnCodes",
+              "value": "={{ $json.body?.cnCodes || ['0901', '21011100', '4104'] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-eudr-config",
+      "name": "Configure EUDR Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [40, 60]
+    },
+    {
+      "parameters": {
+        "operation": "runActorAndGetItems",
+        "actorSource": "store",
+        "actorId": "nathanmyers/eudr-geojson-compliance-validator",
+        "customBody": "={{ JSON.stringify({ geoJsonUrls: $json.geoJsonUrl && !$json.geoJsonUrl.includes('example.com') ? [$json.geoJsonUrl] : undefined, commodity: $json.commodity, producerCountry: $json.producerCountry, operatorRole: $json.operatorRole, autoFix: $json.autoFix, stripAltitude: true, cnCodes: $json.cnCodes }) }}",
+        "memory": 256,
+        "timeout": 120
+      },
+      "id": "apify-eudr-node",
+      "name": "Run EUDR GeoJSON Validator",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [300, 60],
+      "credentials": {
+        "apifyApi": {
+          "name": "Apify API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "eudr-has-results",
+              "leftValue": "={{ $json.isValid || $json.fixedIsValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-eudr-valid",
+      "name": "Check TRACES Compliance Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [560, 60]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eudr-pass-status",
+              "name": "complianceStatus",
+              "value": "TRACES_READY",
+              "type": "string"
+            },
+            {
+              "id": "eudr-pass-name",
+              "name": "itemName",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-pass-autofixed",
+              "name": "autoFixedApplied",
+              "value": "={{ Boolean($json.autoFixed) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-pass-summary",
+              "name": "verdictReason",
+              "value": "={{ $json.verdictReason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-eudr-pass",
+      "name": "Prepare TRACES-Ready Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [820, -20]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eudr-fail-status",
+              "name": "complianceStatus",
+              "value": "SUPPLIER_FIX_REQUIRED",
+              "type": "string"
+            },
+            {
+              "id": "eudr-fail-name",
+              "name": "itemName",
+              "value": "={{ $json.name || 'EMPTY_OR_MALFORMED_PAYLOAD' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-fail-errors",
+              "name": "blockingErrors",
+              "value": "={{ $json.errors || [] }}",
+              "type": "array"
+            },
+            {
+              "id": "eudr-fail-reason",
+              "name": "verdictReason",
+              "value": "={{ $json.verdictReason || 'No valid GeoJSON or Annex I items validated.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-eudr-reject",
+      "name": "Build Supplier Rejection Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [820, 180]
+    }
+  ],
+  "connections": {
+    "Receive Supplier GeoJSON Webhook": {
+      "main": [
+        [
+          {
+            "node": "Configure EUDR Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure EUDR Parameters": {
+      "main": [
+        [
+          {
+            "node": "Run EUDR GeoJSON Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run EUDR GeoJSON Validator": {
+      "main": [
+        [
+          {
+            "node": "Check TRACES Compliance Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check TRACES Compliance Gate": {
+      "main": [
+        [
+          {
+            "node": "Prepare TRACES-Ready Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Supplier Rejection Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["eudr", "compliance", "apify", "mcp", "supply-chain"]
+}

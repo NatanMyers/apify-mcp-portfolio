@@ -17,6 +17,7 @@
       "osvVulnCount": { "type": "integer", "title": "OSV Vulns" },
       "cveIds": { "type": "array", "title": "CVE IDs", "items": { "type": "string" } },
       "kevCves": { "type": "array", "title": "CISA KEV Active Exploits", "items": { "type": "string" } },
+      "euCraArticle14Alert": { "type": "boolean", "title": "EU CRA Art. 14 Active Exploit Alert" },
       "maxEpss": { "type": ["number", "null"], "title": "Max EPSS Probability" },
       "maxEpssPercentile": { "type": ["number", "null"], "title": "Max EPSS Percentile" },
       "recommendedAction": { "type": "string", "title": "Recommended Action" },
@@ -38,6 +39,7 @@
           "latestRelease",
           "osvVulnCount",
           "kevCves",
+          "euCraArticle14Alert",
           "maxEpss",
           "recommendedAction"
         ]
@@ -54,6 +56,7 @@
           "eolDate": { "label": "EOL Date", "format": "text" },
           "latestRelease": { "label": "Latest", "format": "text" },
           "osvVulnCount": { "label": "Vulns", "format": "number" },
+          "euCraArticle14Alert": { "label": "CRA Art.14", "format": "boolean" },
           "maxEpss": { "label": "Max EPSS", "format": "number" },
           "recommendedAction": { "label": "Action", "format": "text" }
         }

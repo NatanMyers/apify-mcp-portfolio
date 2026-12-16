@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.NatanMyers/cloud-ai-crawler-ip-mcp",
+  "title": "Cloud, CDN & Verified AI Crawler IP Lookup",
+  "description": "Verify GPTBot, ClaudeBot & PerplexityBot IPs and attribute AWS, GCP, Cloudflare & Fastly CIDRs.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/NatanMyers/apify-mcp-portfolio",
+    "source": "github"
+  },
+  "websiteUrl": "https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com?tools=nathanmyers/cloud-ai-crawler-ip-lookup"
+    }
+  ]
+}

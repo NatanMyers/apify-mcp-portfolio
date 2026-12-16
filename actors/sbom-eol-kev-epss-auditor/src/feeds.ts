@@ -239,9 +239,20 @@ export async function fetchFirstEpssScores(
   const map = new Map<string, EpssScore>();
   if (unique.length === 0) return map;
 
-  const chunkSize = 100;
-  for (let i = 0; i < unique.length; i += chunkSize) {
-    const chunk = unique.slice(i, i + chunkSize);
+  const chunks: string[][] = [];
+  let current: string[] = [];
+  for (const cve of unique) {
+    const candidate = [...current, cve];
+    if (current.length >= 100 || encodeURIComponent(candidate.join(',')).length > 1800) {
+      chunks.push(current);
+      current = [cve];
+    } else {
+      current = candidate;
+    }
+  }
+  if (current.length > 0) chunks.push(current);
+
+  for (const chunk of chunks) {
     const url = `${FIRST_EPSS_URL}?cve=${encodeURIComponent(chunk.join(','))}`;
     try {
       const res = await fetchImpl(url, {

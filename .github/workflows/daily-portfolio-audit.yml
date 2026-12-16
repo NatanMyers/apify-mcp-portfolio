@@ -1,0 +1,39 @@
+name: Daily Portfolio Settlement & Canary Audit
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+    inputs:
+      check_mcp:
+        description: 'Probe mcp.apify.com tools/list (1 or 0)'
+        required: false
+        default: '1'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run daily Apify settlement & upstream canary audit
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CHECK_MCP: ${{ github.event.inputs.check_mcp || '1' }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then
+            echo "::notice::APIFY_TOKEN repository secret is not configured yet; skipping live Apify settlement audit."
+            exit 0
+          fi
+          node scripts/daily-portfolio-audit.mjs

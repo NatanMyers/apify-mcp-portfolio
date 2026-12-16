@@ -24,14 +24,14 @@
     "entityNumbers": {
       "title": "Exact Entity / License Numbers (ח.פ. / מספר עמותה / מספר קבלן)",
       "type": "array",
-      "description": "List of Israeli company numbers (ח.פ.), Amuta IDs (ע\"ר), or contractor license numbers for batch KYB lookup (e.g. ['510000011', '580000016']).",
+      "description": "List of 1-200 Israeli company numbers (ח.פ.), Amuta IDs (ע\"ר), or contractor license numbers for batch KYB lookup (e.g. ['510000011', '580000016']). Capped at 25 entities on Free tier.",
       "editor": "stringList",
       "maxItems": 200
     },
     "companyNumbers": {
       "title": "Legacy Alias: Company Numbers (ח.פ.)",
       "type": "array",
-      "description": "Backward-compatible alias for entityNumbers.",
+      "description": "Backward-compatible alias for entityNumbers (1-200 numbers max; capped at 25 on Free tier).",
       "editor": "stringList",
       "maxItems": 200
     },
@@ -52,9 +52,9 @@
     "includeProperManagementCert": {
       "title": "Enrich Amutot with Proper Management Status (ניהול תקין)",
       "type": "boolean",
-      "description": "When querying 'amutot', cross-checks data.gov.il Proper Management certificates (אישור ניהול תקין).",
+      "description": "When querying 'amutot', cross-checks data.gov.il Proper Management certificates (אישור ניהול תקין). Leave false when querying only companies/contractors or when fastest speed is needed.",
       "editor": "checkbox",
-      "default": true
+      "default": false
     },
     "city": {
       "title": "City Filter (יישוב)",
@@ -72,10 +72,11 @@
     "maxResults": {
       "title": "Max Results",
       "type": "integer",
-      "description": "Maximum total KYB entity records to return (1-500). Defaults to 10 on empty input.",
+      "description": "Maximum total KYB entity records to return (1-500, default 25; capped at 25 per run on Free tier).",
       "editor": "number",
       "minimum": 1,
       "maximum": 500,
+      "default": 25,
       "prefill": 25
     },
     "onlyNew": {

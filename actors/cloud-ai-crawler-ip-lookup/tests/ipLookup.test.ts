@@ -63,9 +63,26 @@ describe('cloud-ai-crawler-ip-lookup', () => {
     expect(invalid.primaryCategory).toBe('unknown');
   });
 
-  it('triggers schema canary if fewer than 12 feeds or 1000 CIDRs load', async () => {
+  it('triggers schema canary if fewer than 12 feeds or 1000 CIDRs load and includes Anthropic + OpenAI AdsBot feeds', async () => {
     const emptyFetch: typeof fetch = async () => new Response('invalid', { status: 500 });
     await expect(loadCidrIndex({ fetchImpl: emptyFetch })).rejects.toThrow(/Schema canary/);
-    expect(OFFICIAL_IP_FEEDS.length).toBeGreaterThanOrEqual(19);
+    expect(OFFICIAL_IP_FEEDS.length).toBeGreaterThanOrEqual(21);
+    expect(OFFICIAL_IP_FEEDS.some((f) => f.id === 'anthropic-claudebot')).toBe(true);
+    expect(OFFICIAL_IP_FEEDS.some((f) => f.id === 'openai-adsbot')).toBe(true);
+
+    const idx = new CidrRadixIndex();
+    idx.insert({
+      cidr: '216.73.216.0/22',
+      category: 'ai_crawler',
+      providerKey: 'anthropic',
+      provider: 'Anthropic',
+      service: 'ClaudeBot',
+      region: null,
+      botTag: 'claudebot',
+    });
+    const claudeRes = classifyIp(idx, '216.73.216.10', 'Mozilla/5.0 ClaudeBot/1.0');
+    expect(claudeRes.isVerifiedAiCrawler).toBe(true);
+    expect(claudeRes.primaryProvider).toBe('Anthropic');
+    expect(claudeRes.botVerificationStatus).toBe('VERIFIED');
   });
 });

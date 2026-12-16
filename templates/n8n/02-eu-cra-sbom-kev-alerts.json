@@ -1,0 +1,256 @@
+{
+  "name": "EU CRA Article 14 Daily SBOM, KEV & EPSS Alert Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## How it works\nThis daily SecOps workflow audits your CycloneDX or SPDX SBOM manifest against endoflife.date v1, OSV.dev, CISA KEV, and FIRST EPSS to flag active **EU Cyber Resilience Act (CRA) Article 14** 24-hour reporting exposure and end-of-life dependencies.\n\n1. **Daily Vulnerability Schedule** runs once every morning.\n2. **Configure SBOM Audit Settings** sets your public/CI SBOM URL (or sample fallback) and detail lookup cap.\n3. **Run SBOM CRA Auditor** calls [SBOM, End-of-Life & CISA KEV/EPSS CRA Auditor](https://apify.com/nathanmyers/sbom-eol-kev-epss-auditor{{AFFILIATE_FPR}}) via `@apify/n8n-nodes-apify` with CISA KEV hits sorted first.\n4. **Filter Urgent KEV & EOL Risks** routes EU CRA Art. 14 alerts (`euCraArticle14Alert === true`) or EOL risks to **Format CRA 24h Triage Alert**, leaving healthy stacks in **Log Clean Audit Status**.\n\n## Setup steps\n1. Install the verified `@apify/n8n-nodes-apify` community node.\n2. Connect your `Apify API Account` credential.\n3. Replace the placeholder `sbomUrl` in **Configure SBOM Audit Settings** with your CycloneDX/SPDX release URL (or leave empty to test sample components).\n\n## How to customize\n- Append a Slack, Microsoft Teams, or Jira node after **Format CRA 24h Triage Alert** for automated 24h ENISA SRP escalation.",
+        "height": 420,
+        "width": 360,
+        "color": 3
+      },
+      "id": "sticky-overview-sbom",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-640, -140]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Daily Trigger & SBOM Target\nSchedule daily vulnerability triage and specify CycloneDX/SPDX source URL.",
+        "height": 140,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-trigger-sbom",
+      "name": "Trigger Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-240, -140]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Multi-Feed Audit & EU CRA Routing\nEnrich components live via Apify and separate urgent KEV/EOL hazards from clean findings.",
+        "height": 140,
+        "width": 720,
+        "color": 5
+      },
+      "id": "sticky-audit-sbom",
+      "name": "Audit Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [240, -140]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "schedule-sbom",
+      "name": "Daily Security Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-200, 60]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sbom-cfg-url",
+              "name": "sbomUrl",
+              "value": "https://example.com/releases/cyclonedx-bom.json",
+              "type": "string"
+            },
+            {
+              "id": "sbom-cfg-lookups",
+              "name": "maxVulnLookupsPerComponent",
+              "value": 6,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-sbom-config",
+      "name": "Configure SBOM Audit Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [40, 60]
+    },
+    {
+      "parameters": {
+        "operation": "runActorAndGetItems",
+        "actorSource": "store",
+        "actorId": "nathanmyers/sbom-eol-kev-epss-auditor",
+        "customBody": "={{ JSON.stringify($json.sbomUrl && !$json.sbomUrl.includes('example.com') ? { sbomUrl: $json.sbomUrl, maxVulnLookupsPerComponent: $json.maxVulnLookupsPerComponent } : { maxVulnLookupsPerComponent: $json.maxVulnLookupsPerComponent }) }}",
+        "memory": 256,
+        "timeout": 120
+      },
+      "id": "apify-sbom-node",
+      "name": "Run SBOM CRA Auditor",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [300, 60],
+      "credentials": {
+        "apifyApi": {
+          "name": "Apify API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "sbom-urgent-kev",
+              "leftValue": "={{ $json.euCraArticle14Alert === true || $json.isEol === true || $json.riskTier === 'CRITICAL' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-sbom-urgent",
+      "name": "Filter Urgent KEV & EOL Risks",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [560, 60]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sbom-alert-title",
+              "name": "alertSummary",
+              "value": "={{ '[' + $json.riskTier + '] ' + $json.name + '@' + ($json.version || 'unknown') + ' — CRA Art.14: ' + Boolean($json.euCraArticle14Alert) }}",
+              "type": "string"
+            },
+            {
+              "id": "sbom-alert-kevs",
+              "name": "kevCves",
+              "value": "={{ $json.kevCves || [] }}",
+              "type": "array"
+            },
+            {
+              "id": "sbom-alert-action",
+              "name": "recommendedAction",
+              "value": "={{ $json.recommendedAction }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-sbom-alert",
+      "name": "Format CRA 24h Triage Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [820, -20]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sbom-ok-status",
+              "name": "auditStatus",
+              "value": "NO_ACTIVE_KEV_OR_CRITICAL_RISK",
+              "type": "string"
+            },
+            {
+              "id": "sbom-ok-name",
+              "name": "componentName",
+              "value": "={{ $json.name || 'No components matched' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-sbom-clean",
+      "name": "Log Clean Audit Status",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [820, 180]
+    }
+  ],
+  "connections": {
+    "Daily Security Schedule": {
+      "main": [
+        [
+          {
+            "node": "Configure SBOM Audit Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure SBOM Audit Settings": {
+      "main": [
+        [
+          {
+            "node": "Run SBOM CRA Auditor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SBOM CRA Auditor": {
+      "main": [
+        [
+          {
+            "node": "Filter Urgent KEV & EOL Risks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Urgent KEV & EOL Risks": {
+      "main": [
+        [
+          {
+            "node": "Format CRA 24h Triage Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Clean Audit Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["sbom", "cra", "cisa-kev", "epss", "apify"]
+}

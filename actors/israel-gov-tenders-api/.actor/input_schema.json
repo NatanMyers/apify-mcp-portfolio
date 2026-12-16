@@ -57,17 +57,18 @@
     "minVolumeIls": {
       "title": "Minimum Volume (ILS / ₪)",
       "type": "number",
-      "description": "Optional minimum contract or exemption volume in Israeli Shekels (ILS).",
+      "description": "Optional minimum contract or exemption volume in Israeli Shekels (ILS, >= 0).",
       "editor": "number",
       "minimum": 0
     },
     "maxResults": {
       "title": "Max Results",
       "type": "integer",
-      "description": "Maximum number of normalized tender/exemption records to return (1-500). Defaults to 10 on empty input.",
+      "description": "Maximum number of normalized tender/exemption records to return (1-500, default 25; capped at 50 per run on Free tier).",
       "editor": "number",
       "minimum": 1,
       "maximum": 500,
+      "default": 25,
       "prefill": 25
     },
     "onlyNew": {

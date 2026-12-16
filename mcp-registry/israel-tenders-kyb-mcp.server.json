@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.NatanMyers/israel-tenders-kyb-mcp",
+  "title": "Israel Government Tenders & Corporate KYB (ח.פ.)",
+  "description": "Monitor Israel tenders & exemptions and verify companies (ח.פ.), Amutot & contractors KYB.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/NatanMyers/apify-mcp-portfolio",
+    "source": "github"
+  },
+  "websiteUrl": "https://apify.com/nathanmyers/israel-gov-tenders-api",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com?tools=nathanmyers/israel-gov-tenders-api,nathanmyers/israel-companies-kyb-api"
+    }
+  ]
+}

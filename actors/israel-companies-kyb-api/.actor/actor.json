@@ -1,11 +1,12 @@
 {
   "actorSpecification": 1,
   "name": "israel-companies-kyb-api",
-  "title": "Israel KYB Suite: Companies (ח.פ.), Nonprofits & Contractors",
+  "title": "Israel Companies KYB (ח.פ.), Amutot & Builders",
   "description": "Unified Israeli KYB & Registry API via data.gov.il: Companies Registrar (רשם החברות / חברה מפרה), Registered Nonprofits / Amutot (רשם העמותות + אישור ניהול תקין), and Licensed Contractors (פנקס הקבלנים) with daily onlyNew monitoring and strict zero-PII normalization.",
   "version": "2.0",
-  "minMemoryMbytes": 256,
-  "maxMemoryMbytes": 512,
+  "minMemoryMbytes": 128,
+  "defaultMemoryMbytes": 256,
+  "maxMemoryMbytes": 256,
   "meta": {
     "templateId": "ts-start"
   },
@@ -14,5 +15,6 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
+  "changelog": "./CHANGELOG.md",
   "dockerfile": "../Dockerfile"
 }
