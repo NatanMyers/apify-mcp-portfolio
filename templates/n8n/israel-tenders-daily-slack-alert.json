@@ -38,7 +38,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"mode\": \"all\",\n  \"query\": \"סייבר\",\n  \"activeOnly\": true,\n  \"onlyNew\": true,\n  \"stateStoreName\": \"il-tenders-n8n-monitor\",\n  \"maxResults\": 25\n}",
+        "jsonBody": "{\n  \"tenderTypes\": [\"office\", \"central\", \"exemptions\"],\n  \"includeExemptions\": true,\n  \"query\": \"סייבר\",\n  \"activeOnly\": true,\n  \"onlyNew\": true,\n  \"stateStoreName\": \"il-tenders-n8n-monitor\",\n  \"maxResults\": 25\n}",
         "options": {}
       },
       "id": "apify-il-tenders",
@@ -57,8 +57,8 @@
           },
           "conditions": [
             {
-              "id": "has-tender-id",
-              "leftValue": "={{ $json.tenderId }}",
+              "id": "has-page-title",
+              "leftValue": "={{ $json.pageTitle }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -84,7 +84,7 @@
           "value": "#gov-tenders-il",
           "mode": "name"
         },
-        "text": "=*[New IL Gov Notice]* {{ $json.title }}\nPublisher: {{ $json.publisher }} | Procedure: {{ $json.procedureType }} | Value (ILS): {{ $json.contractVolumeIls ?? 'N/A' }}\nSubmission Deadline: {{ $json.submissionDeadline ?? 'N/A' }}\nURL: {{ $json.sourceUrl }}",
+        "text": "=*[New IL Gov Notice]* {{ $json.pageTitle }}\nPublisher: {{ $json.publisher }} | Type: {{ $json.tenderType }} | Value (ILS): {{ $json.contractVolume ?? $json.volume ?? 'N/A' }}\nSubmission Deadline: {{ $json.claimDate ?? 'N/A' }}\nURL: {{ $json.sourceUrl ?? $json.budgetKeyUrl }}",
         "otherOptions": {}
       },
       "id": "slack-alert",

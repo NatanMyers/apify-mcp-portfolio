@@ -85,7 +85,7 @@
           "value": "#pharma-ctis-alerts",
           "mode": "name"
         },
-        "text": "=*[EU CTIS {{ $json.changeStatus }}]* `{{ $json.ctNumber }}` ({{ $json.nctNumber || 'No NCT link' }})\nSponsor: {{ $json.sponsorName }} | Phase: {{ $json.trialPhase }} | Status: {{ $json.trialStatus }}\nRecruiting Countries: {{ ($json.countriesRecruiting || []).join(', ') || 'None listed' }}\nTitle: {{ $json.publicTitle }}",
+        "text": "=*[EU CTIS {{ $json.changeType }}]* `{{ $json.ctNumber }}` ({{ $json.nctNumber || 'No NCT link' }})\nSponsor: {{ $json.sponsor }} | Phase: {{ $json.trialPhase }} | Status: {{ $json.ctStatusLabel }}\nCountries: {{ ($json.countries || []).map(c => c.country).join(', ') || 'None listed' }}\nTitle: {{ $json.publicTitle || $json.shortTitle }}",
         "otherOptions": {}
       },
       "id": "slack-ctis",

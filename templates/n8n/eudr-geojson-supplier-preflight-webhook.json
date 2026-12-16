@@ -33,7 +33,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ geojson: $json.body.geojson, cnCodes: $json.body.cnCodes || [], operatorRole: $json.body.operatorRole || 'operator', autoFix: true }) }}",
+        "jsonBody": "={{ JSON.stringify({ geoJson: $json.body.geoJson ?? $json.body.geojson, cnCodes: $json.body.cnCodes || [], operatorRole: $json.body.operatorRole || 'operator', autoFix: true }) }}",
         "options": {}
       },
       "id": "apify-eudr-validator",
@@ -74,7 +74,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { status: 'TRACES_READY', isValid: $json.isValid, fixedIsValid: $json.fixedIsValid, fixedGeojsonUrl: $json.fixedGeojsonUrl, cnCheckSummary: $json.cnCodeResult || null } }}",
+        "responseBody": "={{ { status: 'TRACES_READY', isValid: $json.isValid, fixedIsValid: $json.fixedIsValid, fixedKvKey: $json.fixedKvKey || null, fixedGeoJson: $json.fixedGeoJson || null, scopeStatus: $json.scopeStatus || null, submissionType: $json.submissionType || null } }}",
         "options": {
           "responseCode": 200
         }

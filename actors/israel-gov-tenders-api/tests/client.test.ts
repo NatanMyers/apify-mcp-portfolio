@@ -183,4 +183,25 @@ describe('israel-gov-tenders-api', () => {
     const parsedUrl = new URL(requestedUrls[0]);
     expect(parsedUrl.searchParams.get('q')).toBe('משרד הבריאות');
   });
+
+  it('rejects BudgetKey fuzzy fallback noise while allowing relevant query tokens and Hebrew prefix inflections', () => {
+    const sample = normalizeTenderRecord({
+      publication_id: 4000999,
+      tender_id: '42-2026',
+      tender_type: 'exemptions',
+      page_title: 'משרד האוצר: פטור ממכרז - הגנת סייבר בענן AWS',
+      description: 'רכש שירותי ענן וסייבר',
+      publisher: 'משרד האוצר',
+      subjects: 'מחשוב;ענן',
+      publication_date: '2026-11-20',
+      awardees: [{ entity_name: 'CyberCo Ltd', entity_id: '519999999' }],
+    });
+
+    expect(matchesFilters(sample, { query: 'zzzz_no_such_tender_99999' })).toBe(false);
+    expect(matchesFilters(sample, { query: '510000011' })).toBe(false);
+    expect(matchesFilters(sample, { query: 'ענן' })).toBe(true);
+    expect(matchesFilters(sample, { query: 'הסייבר' })).toBe(true);
+    expect(matchesFilters(sample, { query: '2026' })).toBe(true);
+    expect(matchesFilters(sample, { query: 'aws' })).toBe(true);
+  });
 });

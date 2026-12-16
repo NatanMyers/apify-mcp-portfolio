@@ -156,6 +156,49 @@ export function matchesFilters(
     }
   }
 
+  if (input.query && input.query.trim().length > 0) {
+    const tokens = input.query
+      .trim()
+      .toLowerCase()
+      .split(/[\s,;:/\\|]+/)
+      .filter((t) => t.length >= 2);
+    if (tokens.length > 0) {
+      const haystack = [
+        tender.pageTitle,
+        tender.description,
+        tender.publisher,
+        tender.publisherUnit,
+        tender.tenderId,
+        tender.publicationId != null ? String(tender.publicationId) : '',
+        tender.exemptionReason,
+        tender.regulation,
+        tender.status,
+        tender.decision,
+        tender.publicationDate,
+        tender.claimDate,
+        tender.startDate,
+        tender.endDate,
+        tender.lastUpdateDate,
+        ...tender.subjects,
+        ...tender.awardees.flatMap((a) => [a.entityName, a.entityId]),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+      const hasMatch = tokens.some((tok) => {
+        if (haystack.includes(tok)) return true;
+        if (/^[\u05d4\u05d1\u05dc\u05de\u05d5\u05db\u05e9][\u05d0-\u05ea]{3,}$/.test(tok)) {
+          return haystack.includes(tok.slice(1));
+        }
+        return false;
+      });
+      if (!hasMatch) {
+        return false;
+      }
+    }
+  }
+
   return true;
 }
 
