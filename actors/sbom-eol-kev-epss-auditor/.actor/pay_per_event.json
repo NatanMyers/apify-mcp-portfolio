@@ -1,0 +1,12 @@
+{
+  "apify-actor-start": {
+    "eventTitle": "Actor start",
+    "eventDescription": "Flat base platform start fee covering up to 5 seconds of compute on runs up to 1 GB RAM.",
+    "eventPriceUsd": 0.00005
+  },
+  "component-audited": {
+    "eventTitle": "SBOM component audited",
+    "eventDescription": "Charged per valid component/product audited across endoflife.date, OSV.dev, CISA KEV, and FIRST EPSS.",
+    "eventPriceUsd": 0.006
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ip": { "type": "string", "title": "IP Address" },
+      "ipVersion": { "type": ["integer", "null"], "title": "IP Version (4 or 6)" },
+      "isValidIp": { "type": "boolean", "title": "Valid IP" },
+      "primaryCategory": { "type": "string", "title": "Primary Category" },
+      "primaryProvider": { "type": ["string", "null"], "title": "Primary Provider" },
+      "isVerifiedAiCrawler": { "type": "boolean", "title": "Verified AI Crawler" },
+      "isVerifiedSearchBot": { "type": "boolean", "title": "Verified Search Bot" },
+      "isCloudOrCdn": { "type": "boolean", "title": "Cloud or CDN IP" },
+      "claimedBot": { "type": ["string", "null"], "title": "Claimed Bot / UA" },
+      "botVerificationStatus": { "type": "string", "title": "Bot Verification" },
+      "matches": { "type": "array", "title": "Matching CIDR Entries" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "IP Attribution Results",
+      "transformation": {
+        "fields": [
+          "ip",
+          "ipVersion",
+          "primaryCategory",
+          "primaryProvider",
+          "isVerifiedAiCrawler",
+          "isVerifiedSearchBot",
+          "isCloudOrCdn",
+          "claimedBot",
+          "botVerificationStatus"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "ip": { "label": "IP Address", "format": "text" },
+          "ipVersion": { "label": "IPv", "format": "number" },
+          "primaryCategory": { "label": "Category", "format": "text" },
+          "primaryProvider": { "label": "Provider", "format": "text" },
+          "isVerifiedAiCrawler": { "label": "AI Bot", "format": "boolean" },
+          "isVerifiedSearchBot": { "label": "Search Bot", "format": "boolean" },
+          "isCloudOrCdn": { "label": "Cloud/CDN", "format": "boolean" },
+          "claimedBot": { "label": "Claimed Bot", "format": "text" },
+          "botVerificationStatus": { "label": "Verification", "format": "text" }
+        }
+      }
+    }
+  }
+}

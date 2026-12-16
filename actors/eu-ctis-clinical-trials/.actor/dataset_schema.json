@@ -1,0 +1,66 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ctNumber": { "type": "string", "title": "EU CT Number" },
+      "ctStatus": { "type": ["integer", "null"], "title": "Status Code" },
+      "ctStatusLabel": { "type": ["string", "null"], "title": "Status Label" },
+      "shortTitle": { "type": ["string", "null"], "title": "Short Title" },
+      "publicTitle": { "type": ["string", "null"], "title": "Public Title" },
+      "fullTitle": { "type": ["string", "null"], "title": "Full Scientific Title" },
+      "conditions": { "type": "array", "title": "Medical Conditions", "items": { "type": "string" } },
+      "therapeuticAreas": { "type": "array", "title": "Therapeutic Areas", "items": { "type": "string" } },
+      "trialPhase": { "type": ["string", "null"], "title": "Trial Phase" },
+      "sponsor": { "type": ["string", "null"], "title": "Primary Sponsor Organization" },
+      "sponsorType": { "type": ["string", "null"], "title": "Sponsor Type" },
+      "sponsorOrgs": { "type": "array", "title": "Sponsor Organizations (Zero-PII)" },
+      "countries": { "type": "array", "title": "Member States Concerned" },
+      "totalNumberEnrolled": { "type": ["integer", "string", "null"], "title": "Target Enrollment" },
+      "decisionDateOverall": { "type": ["string", "null"], "title": "Decision Date (ISO)" },
+      "lastUpdated": { "type": ["string", "null"], "title": "Last Updated (ISO)" },
+      "lastPublicationUpdate": { "type": ["string", "null"], "title": "Last Publication Update (ISO)" },
+      "resultsFirstReceived": { "type": ["string", "null"], "title": "Results First Received" },
+      "nctNumber": { "type": ["string", "null"], "title": "US NCT Number" },
+      "whoUniversalTrialNumber": { "type": ["string", "null"], "title": "WHO UTN" },
+      "eudraCtNumber": { "type": ["string", "null"], "title": "EudraCT Number" },
+      "products": { "type": "array", "title": "Investigational Medicinal Products" },
+      "ctisUrl": { "type": "string", "title": "CTIS Trial URL" },
+      "changeType": { "type": "string", "title": "Delta Change Type" },
+      "changedFields": { "type": "array", "title": "Changed Fields", "items": { "type": "string" } }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "EU CTIS Clinical Trials Overview",
+      "transformation": {
+        "fields": [
+          "ctNumber",
+          "ctStatusLabel",
+          "shortTitle",
+          "sponsor",
+          "trialPhase",
+          "decisionDateOverall",
+          "nctNumber",
+          "changeType",
+          "ctisUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "ctNumber": { "label": "CT Number", "format": "text" },
+          "ctStatusLabel": { "label": "Status", "format": "text" },
+          "shortTitle": { "label": "Short Title", "format": "text" },
+          "sponsor": { "label": "Sponsor", "format": "text" },
+          "trialPhase": { "label": "Phase", "format": "text" },
+          "decisionDateOverall": { "label": "Decision Date", "format": "text" },
+          "nctNumber": { "label": "NCT ID", "format": "text" },
+          "changeType": { "label": "Change", "format": "text" },
+          "ctisUrl": { "label": "CTIS URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

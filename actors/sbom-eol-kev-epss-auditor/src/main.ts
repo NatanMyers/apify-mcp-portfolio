@@ -1,0 +1,159 @@
+import { Actor, ActorInputError, log } from 'apify';
+import { safeCharge } from './billing.js';
+import {
+  fetchEolProducts,
+  fetchFirstEpssScores,
+  fetchOsvVulnDetails,
+  loadCisaKevMap,
+  matchEolCycle,
+  queryOsvBatch,
+} from './feeds.js';
+import { parseInputComponents } from './sbomParser.js';
+import { computePriorityAndTier } from './scorer.js';
+import type { ComponentInput, SbomAuditorInput } from './types.js';
+
+const DEFAULT_ZERO_ARG_COMPONENTS: ComponentInput[] = [
+  { name: 'nodejs', product: 'nodejs', version: '18.19.0', ecosystem: 'npm' },
+  { name: 'lodash', version: '4.17.20', ecosystem: 'npm' },
+  { name: 'postgresql', product: 'postgresql', version: '13.14' },
+];
+
+await Actor.init();
+
+try {
+  let rawInput: SbomAuditorInput | null = null;
+  let hadExplicitInput = true;
+  try {
+    rawInput = await Actor.getInput<SbomAuditorInput>();
+  } catch (err) {
+    if (err instanceof ActorInputError && err.code === 'NOT_FOUND') {
+      hadExplicitInput = false;
+    } else {
+      throw err;
+    }
+  }
+
+  const inputObj: SbomAuditorInput = rawInput ?? {};
+  const maxVulnLookupsPerComp = Math.min(Math.max(inputObj.maxVulnLookupsPerComponent ?? 6, 1), 25);
+
+  let sbomData: unknown = inputObj.sbom;
+  if (!sbomData && inputObj.sbomUrl && inputObj.sbomUrl.trim()) {
+    const res = await fetch(inputObj.sbomUrl.trim(), {
+      headers: { Accept: 'application/json', 'User-Agent': 'sbom-eol-kev-epss-auditor/1.0' },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch sbomUrl: HTTP ${res.status}`);
+    }
+    sbomData = await res.json();
+  }
+
+  const hasExplicit =
+    Boolean(sbomData) || (Array.isArray(inputObj.components) && inputObj.components.length > 0);
+  const isZeroArgCall = !hadExplicitInput || !hasExplicit;
+
+  const components = parseInputComponents({
+    sbom: sbomData,
+    components: isZeroArgCall ? DEFAULT_ZERO_ARG_COMPONENTS : inputObj.components,
+  });
+
+  const billableComps = components.filter((c) => c.billable);
+  if (billableComps.length === 0) {
+    await Actor.setValue('RUN_SUMMARY', {
+      actor: 'sbom-eol-kev-epss-auditor',
+      timestamp: new Date().toISOString(),
+      auditedCount: 0,
+      billedCount: 0,
+      unparseableCount: components.length,
+    });
+    await Actor.exit();
+  }
+
+  log.info('Auditing SBOM/components across endoflife.date, OSV.dev, CISA KEV & FIRST EPSS', {
+    componentCount: billableComps.length,
+  });
+
+  const eolSlugs = billableComps.map((c) => c.eolProduct).filter((s): s is string => Boolean(s));
+
+  const [kevMap, releasesMap, osvByIndex] = await Promise.all([
+    loadCisaKevMap(),
+    fetchEolProducts(eolSlugs),
+    queryOsvBatch(billableComps),
+  ]);
+
+  const vulnIdsToLookup = new Set<string>();
+  billableComps.forEach((_, idx) => {
+    const ids = osvByIndex.get(idx) ?? [];
+    for (const id of ids.slice(0, maxVulnLookupsPerComp)) {
+      vulnIdsToLookup.add(id);
+    }
+  });
+
+  const vulnDetailsMap = await fetchOsvVulnDetails([...vulnIdsToLookup]);
+
+  const allCvesSet = new Set<string>();
+  billableComps.forEach((comp, idx) => {
+    for (const cve of comp.explicitCves) allCvesSet.add(cve);
+    for (const id of osvByIndex.get(idx) ?? []) {
+      if (id.startsWith('CVE-')) allCvesSet.add(id.toUpperCase());
+      for (const cve of vulnDetailsMap.get(id)?.cveIds ?? []) allCvesSet.add(cve);
+    }
+  });
+
+  const epssMap = await fetchFirstEpssScores([...allCvesSet]);
+
+  const findings = billableComps.map((comp, idx) => {
+    const eol = matchEolCycle(comp.eolProduct, comp.version, releasesMap);
+    const osvIds = osvByIndex.get(idx) ?? [];
+    const compCves = new Set<string>(comp.explicitCves);
+    for (const id of osvIds) {
+      if (id.startsWith('CVE-')) compCves.add(id.toUpperCase());
+      for (const cve of vulnDetailsMap.get(id)?.cveIds ?? []) compCves.add(cve);
+    }
+    return computePriorityAndTier({
+      comp,
+      eol,
+      osvVulnCount: osvIds.length,
+      allCves: [...compCves],
+      kevMap,
+      epssMap,
+      vulnDetailsMap,
+      osvIds,
+    });
+  });
+
+  // Sort highest priority risk first
+  findings.sort((a, b) => b.priorityScore - a.priorityScore || b.osvVulnCount - a.osvVulnCount);
+
+  let pushed = 0;
+  let billed = 0;
+  const batchSize = 25;
+  for (let i = 0; i < findings.length; i += batchSize) {
+    const batch = findings.slice(i, i + batchSize);
+    await Actor.pushData(batch);
+    pushed += batch.length;
+    const chargeRes = await safeCharge('component-audited', batch.length);
+    billed += batch.length;
+    if (chargeRes.limitReached) break;
+  }
+
+  await Actor.setValue('RUN_SUMMARY', {
+    actor: 'sbom-eol-kev-epss-auditor',
+    timestamp: new Date().toISOString(),
+    zeroArgDefaultMode: isZeroArgCall,
+    auditedComponentsBilled: billed,
+    unparseableSkippedCount: components.length - billableComps.length,
+    criticalCount: findings.filter((f) => f.riskTier === 'CRITICAL').length,
+    highCount: findings.filter((f) => f.riskTier === 'HIGH').length,
+    eolCount: findings.filter((f) => f.isEol === true).length,
+    kevMatchedCount: findings.filter((f) => f.kevCves.length > 0).length,
+    kevCatalogSize: kevMap.size,
+  });
+
+  log.info(`Completed SBOM audit of ${pushed} component(s).`);
+  await Actor.exit();
+} catch (err) {
+  const message = err instanceof Error ? err.message : String(err);
+  log.exception(err as Error, 'sbom-eol-kev-epss-auditor failed');
+  await Actor.fail(message);
+}

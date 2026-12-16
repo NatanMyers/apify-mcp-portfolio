@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SBOM, End-of-Life & KEV/EPSS Auditor Output",
+  "properties": {
+    "findings": {
+      "type": "string",
+      "title": "Prioritized Component Risk Findings",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Free Triage Coverage Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys/RUN_SUMMARY"
+    }
+  }
+}

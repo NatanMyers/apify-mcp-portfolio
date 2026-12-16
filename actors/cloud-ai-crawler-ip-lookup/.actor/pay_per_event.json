@@ -1,0 +1,12 @@
+{
+  "apify-actor-start": {
+    "eventTitle": "Actor start",
+    "eventDescription": "Flat base platform start fee covering up to 5 seconds of compute on runs up to 1 GB RAM.",
+    "eventPriceUsd": 0.00005
+  },
+  "ip-classified": {
+    "eventTitle": "IP address classified",
+    "eventDescription": "Charged per valid IPv4/IPv6 address classified against official Cloud, CDN, and AI crawler CIDR feeds.",
+    "eventPriceUsd": 0.003
+  }
+}

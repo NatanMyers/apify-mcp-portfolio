@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "EUDR GeoJSON & Annex I Compliance Output",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Validation & Annex I Results Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Free Run Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys/RUN_SUMMARY"
+    }
+  }
+}

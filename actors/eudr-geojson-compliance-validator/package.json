@@ -1,0 +1,23 @@
+{
+  "name": "eudr-geojson-compliance-validator",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Deterministic EU Deforestation Regulation (EUDR) TRACES NT GeoJSON Validator, Auto-Fixer, Country Risk Screener (2025/1093) & Amended Annex I Checker (Delegated Reg. 2026/2102).",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "node dist/main.js",
+    "dev": "tsx src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "apify": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

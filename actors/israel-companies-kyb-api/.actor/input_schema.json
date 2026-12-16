@@ -1,0 +1,108 @@
+{
+  "title": "Israel Corporate KYB Suite Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "registries": {
+      "title": "Israeli Registries to Query (מאגרי מידע)",
+      "type": "array",
+      "description": "Select registries: 'companies' (רשם החברות ח.פ.), 'amutot' (רשם העמותות), and/or 'contractors' (פנקס הקבלנים). Defaults to ['companies'].",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["companies", "amutot", "contractors"]
+      },
+      "default": ["companies"]
+    },
+    "query": {
+      "title": "Entity Name or Keyword Search (חיפוש חופשי)",
+      "type": "string",
+      "description": "Hebrew or English keyword across selected registries (e.g. 'טכנולוגיה', 'בנק', 'בניה'). Optional if entityNumbers is provided.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "entityNumbers": {
+      "title": "Exact Entity / License Numbers (ח.פ. / מספר עמותה / מספר קבלן)",
+      "type": "array",
+      "description": "List of Israeli company numbers (ח.פ.), Amuta IDs (ע\"ר), or contractor license numbers for batch KYB lookup (e.g. ['510000011', '580000016']).",
+      "editor": "stringList",
+      "maxItems": 200
+    },
+    "companyNumbers": {
+      "title": "Legacy Alias: Company Numbers (ח.פ.)",
+      "type": "array",
+      "description": "Backward-compatible alias for entityNumbers.",
+      "editor": "stringList",
+      "maxItems": 200
+    },
+    "activeOnly": {
+      "title": "Active / Registered Entities Only",
+      "type": "boolean",
+      "description": "If true, filters to active companies ('פעילה'), registered Amutot ('רשומה'), and active licensed contractors.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "excludeViolating": {
+      "title": "Exclude Violating Companies (ללא חברה מפרה)",
+      "type": "boolean",
+      "description": "If true, excludes companies flagged as 'חברה מפרה' by the Israeli Companies Registrar.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "includeProperManagementCert": {
+      "title": "Enrich Amutot with Proper Management Status (ניהול תקין)",
+      "type": "boolean",
+      "description": "When querying 'amutot', cross-checks data.gov.il Proper Management certificates (אישור ניהול תקין).",
+      "editor": "checkbox",
+      "default": true
+    },
+    "city": {
+      "title": "City Filter (יישוב)",
+      "type": "string",
+      "description": "Optional substring filter on registered city name (e.g. 'תל אביב', 'חיפה', 'ירושלים').",
+      "editor": "textfield"
+    },
+    "latestFirst": {
+      "title": "Sort Newest Records First (_id desc)",
+      "type": "boolean",
+      "description": "When true and no keyword query is set, sorts newest database additions first (ideal for daily new-company lead feeds).",
+      "editor": "checkbox",
+      "default": true
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum total KYB entity records to return (1-500). Defaults to 10 on empty input.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25
+    },
+    "onlyNew": {
+      "title": "Delta Mode: Only New or Status-Changed Entities",
+      "type": "boolean",
+      "description": "If true, emits (and bills) only new entities or entities whose status / violating / proper-management state changed.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "seenIds": {
+      "title": "Previously Seen Entity Keys (for onlyNew)",
+      "type": "array",
+      "description": "Optional prior entity keys ('companies:510000011' or '510000011') from n8n/Make to suppress unchanged records.",
+      "editor": "stringList"
+    },
+    "stateStoreName": {
+      "title": "Named Key-Value Store for Delta State",
+      "type": "string",
+      "description": "Optional Apify Key-Value Store name for persisting seen entities across scheduled runs.",
+      "editor": "textfield"
+    },
+    "stateKey": {
+      "title": "State Key Name",
+      "type": "string",
+      "description": "Key inside stateStoreName / default KV store for delta baseline.",
+      "editor": "textfield",
+      "default": "SEEN_STATE"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "title": "Document Name" },
+      "mode": { "type": "string", "title": "Operation" },
+      "standard": { "type": "string", "title": "EDI Standard (X12 / EDIFACT)" },
+      "transactionSet": { "type": ["string", "null"], "title": "Transaction / Message Type" },
+      "status": { "type": "string", "title": "Processing Status" },
+      "isValid": { "type": "boolean", "title": "Valid Structure & Envelopes" },
+      "errorCount": { "type": "integer", "title": "Errors" },
+      "warningCount": { "type": "integer", "title": "Warnings" },
+      "errors": { "type": "array", "title": "Validation Errors", "items": { "type": "string" } },
+      "warnings": { "type": "array", "title": "Validation Warnings", "items": { "type": "string" } },
+      "interchangeControlNumber": { "type": ["string", "null"], "title": "Interchange Control #" },
+      "senderId": { "type": ["string", "null"], "title": "Sender ID" },
+      "receiverId": { "type": ["string", "null"], "title": "Receiver ID" },
+      "segmentCount": { "type": "integer", "title": "Segment Count" },
+      "summary": { "type": ["object", "null"], "title": "Structured Commerce Summary" },
+      "generatedEdi": { "type": ["string", "null"], "title": "Generated EDI Text" },
+      "segments": { "type": ["array", "null"], "title": "Parsed Segments" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "EDI Processing Overview",
+      "transformation": {
+        "fields": [
+          "name",
+          "mode",
+          "standard",
+          "transactionSet",
+          "status",
+          "isValid",
+          "errorCount",
+          "interchangeControlNumber",
+          "segmentCount"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "name": { "label": "Document", "format": "text" },
+          "mode": { "label": "Mode", "format": "text" },
+          "standard": { "label": "Standard", "format": "text" },
+          "transactionSet": { "label": "Set / Msg", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "isValid": { "label": "Valid", "format": "boolean" },
+          "errorCount": { "label": "Errors", "format": "number" },
+          "interchangeControlNumber": { "label": "Control #", "format": "text" },
+          "segmentCount": { "label": "Segments", "format": "number" }
+        }
+      }
+    }
+  }
+}

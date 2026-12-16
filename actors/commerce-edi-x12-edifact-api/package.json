@@ -1,0 +1,23 @@
+{
+  "name": "commerce-edi-x12-edifact-api",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "100% deterministic bidirectional B2B Commerce EDI (ANSI X12 850/855/856/810/997 & UN/EDIFACT ORDERS/DESADV/INVOIC) Parser, Envelope Validator & JSON-to-EDI Generator with upfront HIPAA PHI rejection.",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "node dist/main.js",
+    "dev": "tsx src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "apify": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

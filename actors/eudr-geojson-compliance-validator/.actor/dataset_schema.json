@@ -1,0 +1,64 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string", "title": "Record Type" },
+      "name": { "type": "string", "title": "File / Item Name" },
+      "isValid": { "type": "boolean", "title": "TRACES Compliant" },
+      "featureCount": { "type": ["integer", "null"], "title": "Feature / Plot Count" },
+      "byteSize": { "type": ["integer", "null"], "title": "Payload Bytes" },
+      "errorCount": { "type": ["integer", "null"], "title": "Errors" },
+      "warningCount": { "type": ["integer", "null"], "title": "Warnings" },
+      "errors": { "type": "array", "title": "Validation Errors" },
+      "warnings": { "type": "array", "title": "Validation Warnings" },
+      "countryRiskSummary": { "type": ["array", "null"], "title": "Country Risk Tiers (2025/1093)" },
+      "autoFixed": { "type": ["boolean", "null"], "title": "Auto-Fixed" },
+      "fixedIsValid": { "type": ["boolean", "null"], "title": "Fixed File Valid" },
+      "fixedKvKey": { "type": ["string", "null"], "title": "Fixed GeoJSON KV Key" },
+      "fixedGeoJson": { "type": ["object", "null"], "title": "Fixed GeoJSON Object" },
+      "cnCode": { "type": ["string", "null"], "title": "CN / HS Code" },
+      "inScope": { "type": ["boolean", "null"], "title": "In EUDR Scope" },
+      "scopeStatus": { "type": ["string", "null"], "title": "Annex I Status" },
+      "commodity": { "type": ["string", "null"], "title": "EUDR Commodity" },
+      "applicableFrom": { "type": ["string", "null"], "title": "Applicable Date" },
+      "ddsRequired": { "type": ["boolean", "null"], "title": "DDS Required" },
+      "verdictReason": { "type": ["string", "null"], "title": "Legal Verdict / Notes" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "EUDR Compliance Results",
+      "transformation": {
+        "fields": [
+          "recordType",
+          "name",
+          "isValid",
+          "errorCount",
+          "warningCount",
+          "fixedIsValid",
+          "cnCode",
+          "scopeStatus",
+          "applicableFrom",
+          "verdictReason"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordType": { "label": "Check Type", "format": "text" },
+          "name": { "label": "Item", "format": "text" },
+          "isValid": { "label": "Valid", "format": "boolean" },
+          "errorCount": { "label": "Errors", "format": "number" },
+          "warningCount": { "label": "Warnings", "format": "number" },
+          "fixedIsValid": { "label": "Fixed Valid", "format": "boolean" },
+          "cnCode": { "label": "CN Code", "format": "text" },
+          "scopeStatus": { "label": "Annex I Status", "format": "text" },
+          "applicableFrom": { "label": "Effective Date", "format": "text" },
+          "verdictReason": { "label": "Verdict", "format": "text" }
+        }
+      }
+    }
+  }
+}

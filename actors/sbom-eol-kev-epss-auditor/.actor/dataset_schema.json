@@ -1,0 +1,63 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "title": "Component / Product" },
+      "version": { "type": ["string", "null"], "title": "Version" },
+      "ecosystem": { "type": ["string", "null"], "title": "Package Ecosystem" },
+      "eolProduct": { "type": ["string", "null"], "title": "endoflife.date Product" },
+      "purl": { "type": ["string", "null"], "title": "Package URL (PURL)" },
+      "riskTier": { "type": "string", "title": "Priority Tier" },
+      "priorityScore": { "type": "integer", "title": "CRA/SOC2 Score (0-100)" },
+      "isEol": { "type": ["boolean", "null"], "title": "Is End-of-Life" },
+      "eolDate": { "type": ["string", "null"], "title": "EOL Date" },
+      "latestRelease": { "type": ["string", "null"], "title": "Latest Maintained Version" },
+      "osvVulnCount": { "type": "integer", "title": "OSV Vulns" },
+      "cveIds": { "type": "array", "title": "CVE IDs", "items": { "type": "string" } },
+      "kevCves": { "type": "array", "title": "CISA KEV Active Exploits", "items": { "type": "string" } },
+      "maxEpss": { "type": ["number", "null"], "title": "Max EPSS Probability" },
+      "maxEpssPercentile": { "type": ["number", "null"], "title": "Max EPSS Percentile" },
+      "recommendedAction": { "type": "string", "title": "Recommended Action" },
+      "vulnerabilities": { "type": "array", "title": "Top Vulnerability Details" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "SBOM & EOL Triage Prioritization",
+      "transformation": {
+        "fields": [
+          "name",
+          "version",
+          "ecosystem",
+          "riskTier",
+          "priorityScore",
+          "isEol",
+          "eolDate",
+          "latestRelease",
+          "osvVulnCount",
+          "kevCves",
+          "maxEpss",
+          "recommendedAction"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "name": { "label": "Component", "format": "text" },
+          "version": { "label": "Version", "format": "text" },
+          "ecosystem": { "label": "Ecosystem", "format": "text" },
+          "riskTier": { "label": "Priority", "format": "text" },
+          "priorityScore": { "label": "Score", "format": "number" },
+          "isEol": { "label": "EOL", "format": "boolean" },
+          "eolDate": { "label": "EOL Date", "format": "text" },
+          "latestRelease": { "label": "Latest", "format": "text" },
+          "osvVulnCount": { "label": "Vulns", "format": "number" },
+          "maxEpss": { "label": "Max EPSS", "format": "number" },
+          "recommendedAction": { "label": "Action", "format": "text" }
+        }
+      }
+    }
+  }
+}

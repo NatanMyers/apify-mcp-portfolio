@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "B2B EDI X12 & EDIFACT API Output",
+  "properties": {
+    "documents": {
+      "type": "string",
+      "title": "Parsed, Validated & Generated EDI Results",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Free Run Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys/RUN_SUMMARY"
+    }
+  }
+}

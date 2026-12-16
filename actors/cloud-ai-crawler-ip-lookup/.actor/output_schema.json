@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Cloud, CDN & Verified AI Bot IP Lookup Output",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "IP Attribution & Anti-Spoofing Results",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Free Feed Coverage Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys/RUN_SUMMARY"
+    }
+  }
+}

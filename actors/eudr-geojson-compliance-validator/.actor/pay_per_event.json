@@ -1,0 +1,22 @@
+{
+  "apify-actor-start": {
+    "eventTitle": "Actor start",
+    "eventDescription": "Flat base platform start fee covering up to 5 seconds of compute on runs up to 1 GB RAM.",
+    "eventPriceUsd": 0.00005
+  },
+  "geojson-validated": {
+    "eventTitle": "GeoJSON file validated",
+    "eventDescription": "Charged per GeoJSON file or plot batch validated against EC TRACES NT specification.",
+    "eventPriceUsd": 0.015
+  },
+  "geojson-autofixed": {
+    "eventTitle": "Auto-fixed GeoJSON generated",
+    "eventDescription": "Charged when autoFix produces a repaired TRACES-compliant GeoJSON export.",
+    "eventPriceUsd": 0.01
+  },
+  "cn-code-checked": {
+    "eventTitle": "CN/HS code Annex I checked",
+    "eventDescription": "Charged per CN/HS commodity code screened against amended EUDR Annex I (Reg. 2026/2102).",
+    "eventPriceUsd": 0.005
+  }
+}

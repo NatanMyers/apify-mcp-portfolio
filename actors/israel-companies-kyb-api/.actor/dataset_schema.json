@@ -1,0 +1,59 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "registry": { "type": "string", "title": "Registry" },
+      "entityNumber": { "type": "string", "title": "Entity / License Number" },
+      "companyNumber": { "type": ["string", "null"], "title": "Company Number (ח.פ.)" },
+      "nameHe": { "type": "string", "title": "Name (Hebrew)" },
+      "nameEn": { "type": ["string", "null"], "title": "Name (English)" },
+      "status": { "type": ["string", "null"], "title": "Status" },
+      "isActive": { "type": "boolean", "title": "Is Active" },
+      "isViolating": { "type": "boolean", "title": "Is Violating (חברה מפרה)" },
+      "registrationDate": { "type": ["string", "null"], "title": "Registration Date" },
+      "city": { "type": ["string", "null"], "title": "City" },
+      "postalCode": { "type": ["string", "null"], "title": "Postal Code" },
+      "country": { "type": ["string", "null"], "title": "Country" },
+      "companyDetails": { "type": ["object", "null"], "title": "Companies Registrar Details" },
+      "amutaDetails": { "type": ["object", "null"], "title": "Amutot (Nonprofit) Details" },
+      "contractorDetails": { "type": ["object", "null"], "title": "Licensed Contractor Details" },
+      "changeType": { "type": "string", "title": "Delta Change Type" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Israel KYB Entities Overview",
+      "transformation": {
+        "fields": [
+          "registry",
+          "entityNumber",
+          "nameHe",
+          "nameEn",
+          "status",
+          "isActive",
+          "isViolating",
+          "city",
+          "registrationDate",
+          "changeType"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "registry": { "label": "Registry", "format": "text" },
+          "entityNumber": { "label": "ID / ח.פ.", "format": "text" },
+          "nameHe": { "label": "Name (HE)", "format": "text" },
+          "nameEn": { "label": "Name (EN)", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "isActive": { "label": "Active", "format": "boolean" },
+          "isViolating": { "label": "Violating", "format": "boolean" },
+          "city": { "label": "City", "format": "text" },
+          "registrationDate": { "label": "Registered", "format": "text" },
+          "changeType": { "label": "Change", "format": "text" }
+        }
+      }
+    }
+  }
+}

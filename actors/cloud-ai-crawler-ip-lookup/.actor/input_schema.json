@@ -1,0 +1,26 @@
+{
+  "title": "Cloud, CDN & Verified AI Bot IP Attribution Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "ips": {
+      "title": "IPv4 / IPv6 Addresses to Classify",
+      "type": "array",
+      "description": "Batch of up to 10,000 IPv4 or IPv6 addresses to attribute against official Cloud, CDN, and AI crawler CIDR ranges.",
+      "editor": "stringList",
+      "maxItems": 10000
+    },
+    "checks": {
+      "title": "IP + Claimed Bot / User-Agent Spoof Checks",
+      "type": "array",
+      "description": "Optional list of { ip, claimedBot } objects (e.g. { ip: '1.2.3.4', claimedBot: 'GPTBot' }) to verify whether a crawler IP is genuine or SPOOFED.",
+      "editor": "json"
+    },
+    "includeProviders": {
+      "title": "Provider Filter (Optional)",
+      "type": "array",
+      "description": "Optional subset of providers to load (e.g. ['aws', 'gcp', 'cloudflare', 'openai', 'perplexity', 'googlebot', 'bingbot']). Loads all 19 official feeds when omitted.",
+      "editor": "stringList"
+    }
+  }
+}

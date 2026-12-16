@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "eu-ctis-clinical-trials",
+  "title": "EU Clinical Trials (CTIS) API & Protocol Change Monitor",
+  "description": "Search and monitor European Union clinical trials via the keyless public CTIS REST API (euclinicaltrials.eu). Flattens multi-language payloads, exposes NCT/WHO/EudraCT cross-references, strips personal contact PII, and emits onlyNewOrChanged protocol & member-state delta alerts.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}

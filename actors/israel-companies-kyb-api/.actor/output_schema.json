@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Israel Corporate KYB Suite Output",
+  "properties": {
+    "entities": {
+      "type": "string",
+      "title": "Normalized Israeli KYB Entities",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Free Run & Delta Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys/RUN_SUMMARY"
+    }
+  }
+}

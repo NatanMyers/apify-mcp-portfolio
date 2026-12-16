@@ -1,0 +1,12 @@
+{
+  "apify-actor-start": {
+    "eventTitle": "Actor start",
+    "eventDescription": "Flat base platform start fee covering up to 5 seconds of compute on runs up to 1 GB RAM.",
+    "eventPriceUsd": 0.00005
+  },
+  "edi-interchange": {
+    "eventTitle": "EDI interchange processed",
+    "eventDescription": "Charged per valid commerce EDI document parsed, validated, or generated (HIPAA-blocked or unreadable payloads incur zero charge).",
+    "eventPriceUsd": 0.008
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "title": "SBOM, End-of-Life & CISA KEV/EPSS Auditor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sbom": {
+      "title": "CycloneDX or SPDX SBOM JSON",
+      "type": ["object", "string"],
+      "description": "Optional CycloneDX (bomFormat: 'CycloneDX') or SPDX (spdxVersion) JSON object or string.",
+      "editor": "json"
+    },
+    "sbomUrl": {
+      "title": "Remote SBOM JSON URL",
+      "type": "string",
+      "description": "Optional public HTTPS URL returning a CycloneDX or SPDX JSON document.",
+      "editor": "textfield"
+    },
+    "components": {
+      "title": "Software Components / Runtimes Inventory",
+      "type": "array",
+      "description": "Optional list of { name, version, ecosystem, product, purl } objects (e.g. [{ name: 'nodejs', product: 'nodejs', version: '18.19.0' }, { name: 'lodash', version: '4.17.20', ecosystem: 'npm' }]).",
+      "editor": "json"
+    },
+    "maxVulnLookupsPerComponent": {
+      "title": "Max OSV Vuln Detail Lookups per Component",
+      "type": "integer",
+      "description": "Caps per-component OSV detail calls for fast triage (1-25, default 6).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 25,
+      "default": 6
+    }
+  }
+}

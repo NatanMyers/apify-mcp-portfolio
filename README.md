@@ -1,17 +1,19 @@
 # Apify Pure-HTTP Actors & MCP Portfolio
 
-A monorepo of 8 self-contained, TOS-compliant, zero-PII, pure-HTTP TypeScript Apify Actors designed for low compute cost, Pay-Per-Event (PPE) monetization, and automatic exposure as native **MCP tools** on the Apify Store.
+A monorepo of 7 self-contained, TOS-compliant, zero-PII, pure-HTTP TypeScript Apify Actors (`256 MB` RAM, `LIMITED_PERMISSIONS`, empty-input safe, Pay-Per-Event monetization, and automatic exposure as native **MCP / x402** tools on the Apify Store).
 
-## Included Actors (8)
+## Portfolio Actors (7)
 
-1. **[`actors/il-gov-tenders-mcp`](./actors/il-gov-tenders-mcp/README.md)** — Israel Government Tenders & Exemptions (BudgetKey Open Data)
-2. **[`actors/web-preflight-mcp`](./actors/web-preflight-mcp/README.md)** — Website Preflight Audit (Tech, Pixels, Accessibility, Robots, Pricing)
-3. **[`actors/public-ats-jobs-mcp`](./actors/public-ats-jobs-mcp/README.md)** — Public ATS Jobs Aggregator (Greenhouse, Lever, Ashby)
-4. **[`actors/il-companies-registry-mcp`](./actors/il-companies-registry-mcp/README.md)** — Israel Companies Registry Lookup (`ח.פ.` / `data.gov.il`)
-5. **[`actors/us-sec-filings-mcp`](./actors/us-sec-filings-mcp/README.md)** — US SEC EDGAR Filings & XBRL Financials
-6. **[`actors/eu-vat-gleif-kyb-mcp`](./actors/eu-vat-gleif-kyb-mcp/README.md)** — EU VAT (VIES) & Global LEI (GLEIF) KYB Verifier
-7. **[`actors/us-clinical-trials-mcp`](./actors/us-clinical-trials-mcp/README.md)** — ClinicalTrials.gov v2 & openFDA Drug Recalls
-8. **[`actors/domain-dns-ssl-intel-mcp`](./actors/domain-dns-ssl-intel-mcp/README.md)** — Domain DNS, Email Auth (MX/SPF/DMARC), TLS & Zero-PII RDAP Intel
+### Wave 1 — Live on Apify Store
+1. **[`actors/israel-gov-tenders-api`](./actors/israel-gov-tenders-api/README.md)** — Israel Government Tenders, Sole-Source Exemptions & Contracts API (`מכרזים ופטורים`) via BudgetKey Open Data
+2. **[`actors/israel-companies-kyb-api`](./actors/israel-companies-kyb-api/README.md)** — Israel Corporate KYB Suite: Companies (`ח.פ.`), Nonprofits (`עמותות + ניהול תקין`) & Licensed Contractors (`פנקס הקבלנים`)
+3. **[`actors/eudr-geojson-compliance-validator`](./actors/eudr-geojson-compliance-validator/README.md)** — EUDR TRACES GeoJSON Validator, Auto-Fixer & Amended Annex I Checker (`Reg. 2026/2102` + `2025/1093`)
+4. **[`actors/cloud-ai-crawler-ip-lookup`](./actors/cloud-ai-crawler-ip-lookup/README.md)** — Cloud, CDN & Verified AI Bot IP Lookup (AWS, GCP, Oracle, Cloudflare, Fastly, OpenAI, Perplexity, Googlebot, Bingbot)
+5. **[`actors/eu-ctis-clinical-trials`](./actors/eu-ctis-clinical-trials/README.md)** — EU Clinical Trials (CTIS) API & Protocol Change Monitor (`euclinicaltrials.eu`)
+
+### Wave 2 — Built & Ready to Publish (24h Publication Cap Reset)
+6. **[`actors/commerce-edi-x12-edifact-api`](./actors/commerce-edi-x12-edifact-api/README.md)** — B2B EDI X12 & EDIFACT Bidirectional Parser, Validator & Generator (`850/855/856/810/997`, `ORDERS/DESADV/INVOIC`)
+7. **[`actors/sbom-eol-kev-epss-auditor`](./actors/sbom-eol-kev-epss-auditor/README.md)** — SBOM, End-of-Life (`endoflife.date`) & CISA KEV / FIRST EPSS / OSV.dev Vulnerability Prioritizer
 
 ## Monorepo Commands
 
@@ -23,4 +25,4 @@ npm run test:all
 npm run smoke:all
 ```
 
-Every directory inside `actors/` is 100% self-contained (`package.json`, `Dockerfile`, `.actor/`, `src/`, `tests/`) so Apify can build each Actor directly from its subfolder on GitHub.
+Every directory inside `actors/` is 100% self-contained (`package.json`, `Dockerfile`, `.actor/`, `src/`, `tests/`) so Apify builds each Actor cleanly from its subfolder on GitHub.

@@ -1,0 +1,101 @@
+{
+  "title": "EU Clinical Trials (CTIS) Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Keyword Search (containAll)",
+      "type": "string",
+      "description": "Optional keyword query matched across EU CTIS trial records (e.g. 'oncology', 'GLP-1', 'CAR-T', 'diabetes').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "sponsor": {
+      "title": "Sponsor Organization Filter",
+      "type": "string",
+      "description": "Optional pharmaceutical or academic sponsor name (e.g. 'Novartis', 'Roche', 'AstraZeneca').",
+      "editor": "textfield"
+    },
+    "condition": {
+      "title": "Medical Condition Filter",
+      "type": "string",
+      "description": "Optional condition filter (e.g. 'breast cancer', 'alzheimer').",
+      "editor": "textfield"
+    },
+    "countries": {
+      "title": "EU/EEA Member States Filter",
+      "type": "array",
+      "description": "Optional country names to keep (e.g. ['Germany', 'France', 'Italy', 'Spain']).",
+      "editor": "stringList"
+    },
+    "statusCodes": {
+      "title": "CTIS Public Status Codes",
+      "type": "array",
+      "description": "Optional integer CTIS status codes (e.g. [2] for Authorised, [4] Ongoing, [5] Ended, [8] Halted).",
+      "editor": "json"
+    },
+    "decisionDateFrom": {
+      "title": "Decision Date From (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional minimum overall decision date (YYYY-MM-DD).",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "decisionDateTo": {
+      "title": "Decision Date To (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional maximum overall decision date (YYYY-MM-DD).",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "ctNumbers": {
+      "title": "Specific EU CT Numbers (Direct Lookup)",
+      "type": "array",
+      "description": "Optional list of exact CT numbers (e.g. ['2026-525995-25-00']) to retrieve full details directly.",
+      "editor": "stringList",
+      "maxItems": 100
+    },
+    "includeFullDetails": {
+      "title": "Enrich Full Trial Details (Products, NCT IDs, Member States)",
+      "type": "boolean",
+      "description": "When true, fetches /retrieve/{ctNumber} to extract NCT/WHO/EudraCT IDs, investigational products, conditions, and member state status history (false on empty input for fast <3s runs).",
+      "editor": "checkbox",
+      "default": false
+    },
+    "maxResults": {
+      "title": "Max Trials",
+      "type": "integer",
+      "description": "Maximum number of clinical trial records to return (1-250). Defaults to 5 on empty input.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 250,
+      "default": 25
+    },
+    "onlyNewOrChanged": {
+      "title": "Delta Mode: Only New or Changed Trials",
+      "type": "boolean",
+      "description": "If true, emits (and bills) only new trials or trials whose status, member states, decision date, publication update, or results status changed.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "seenIds": {
+      "title": "Previously Seen CT Numbers (for onlyNewOrChanged)",
+      "type": "array",
+      "description": "Optional list of prior ctNumber keys (or ctNumber::fingerprint strings) from n8n/Make.",
+      "editor": "stringList"
+    },
+    "stateStoreName": {
+      "title": "Named Key-Value Store for Delta State",
+      "type": "string",
+      "description": "Optional Apify Key-Value Store name for persistent protocol change monitoring.",
+      "editor": "textfield"
+    },
+    "stateKey": {
+      "title": "State Key Name",
+      "type": "string",
+      "description": "Key inside stateStoreName / default KV store for delta state snapshots.",
+      "editor": "textfield",
+      "default": "SEEN_STATE"
+    }
+  }
+}

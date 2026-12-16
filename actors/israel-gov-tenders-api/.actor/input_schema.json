@@ -1,0 +1,100 @@
+{
+  "title": "Israel Government Tenders & Exemptions Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Search Query (Hebrew or English / חיפוש)",
+      "type": "string",
+      "description": "Optional Hebrew or English keywords, tender ID, or supplier name (e.g. 'סייבר', 'ענן', 'בינוי', 'AI'). Leave empty to browse latest tenders and exemptions.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "tenderTypes": {
+      "title": "Procurement Categories (סוגי מכרזים)",
+      "type": "array",
+      "description": "Filter by category: 'office' (מכרז משרדי), 'central' (מכרז מרכזי), or 'exemptions' (פטור ממכרז).",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["office", "central", "exemptions"]
+      },
+      "default": ["office", "central", "exemptions"]
+    },
+    "includeExemptions": {
+      "title": "Include Sole-Source Exemptions (כלול פטור ממכרז)",
+      "type": "boolean",
+      "description": "When true, guarantees 'exemptions' (פטור ממכרז) are included alongside selected tender types.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "publisher": {
+      "title": "Publisher / Ministry Filter (משרד מפרסם)",
+      "type": "string",
+      "description": "Optional substring filter on publishing ministry or government agency (e.g. 'משרד האוצר', 'משרד הבריאות').",
+      "editor": "textfield"
+    },
+    "awardeeEntityId": {
+      "title": "Winning Supplier ID Filter (ח.פ. ספק זוכה)",
+      "type": "string",
+      "description": "Optional Israeli company/entity number (ח.פ. / עמותה) to find tenders or sole-source exemptions awarded to a specific supplier.",
+      "editor": "textfield"
+    },
+    "activeOnly": {
+      "title": "Open Submission Deadlines Only",
+      "type": "boolean",
+      "description": "If true, returns only notices whose claimDate or endDate is today or in the future.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "publishedSince": {
+      "title": "Published Since (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional minimum publication date in ISO format YYYY-MM-DD (e.g. '2026-01-01').",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "minVolumeIls": {
+      "title": "Minimum Volume (ILS / ₪)",
+      "type": "number",
+      "description": "Optional minimum contract or exemption volume in Israeli Shekels (ILS).",
+      "editor": "number",
+      "minimum": 0
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of normalized tender/exemption records to return (1-500). Defaults to 10 on empty input.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25
+    },
+    "onlyNew": {
+      "title": "Delta Mode: Only New or Updated Notices",
+      "type": "boolean",
+      "description": "If true, emits (and bills) only tenders/exemptions whose ID or status/volume/decision changed relative to seenIds or stateStoreName.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "seenIds": {
+      "title": "Previously Seen Notice IDs (for onlyNew)",
+      "type": "array",
+      "description": "Optional list of prior publicationId/tenderId keys (or id|fingerprint strings) from n8n/Make to exclude unchanged records.",
+      "editor": "stringList"
+    },
+    "stateStoreName": {
+      "title": "Named Key-Value Store for Delta State",
+      "type": "string",
+      "description": "Optional Apify Key-Value Store name for persisting seen_tenders across scheduled runs (e.g. 'il-tenders-watch'). Also saved to default KV key SEEN_STATE.",
+      "editor": "textfield"
+    },
+    "stateKey": {
+      "title": "State Key Name",
+      "type": "string",
+      "description": "Key name inside stateStoreName / default KV store for delta state snapshots.",
+      "editor": "textfield",
+      "default": "SEEN_STATE"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "publicationId": { "type": ["integer", "string", "null"], "title": "Publication ID" },
+      "tenderId": { "type": ["string", "null"], "title": "Tender ID" },
+      "tenderType": { "type": "string", "title": "Tender Type" },
+      "tenderTypeHe": { "type": ["string", "null"], "title": "Tender Type (Hebrew)" },
+      "pageTitle": { "type": "string", "title": "Title" },
+      "description": { "type": ["string", "null"], "title": "Description" },
+      "publisher": { "type": ["string", "null"], "title": "Publisher" },
+      "publisherUnit": { "type": ["string", "null"], "title": "Publisher Unit" },
+      "subjects": { "type": "array", "title": "Subjects", "items": { "type": "string" } },
+      "volume": { "type": ["number", "null"], "title": "Volume (ILS)" },
+      "contractVolume": { "type": ["number", "null"], "title": "Contract Volume (ILS)" },
+      "contractExecuted": { "type": ["number", "null"], "title": "Contract Executed (ILS)" },
+      "currency": { "type": ["string", "null"], "title": "Currency" },
+      "status": { "type": ["string", "null"], "title": "Status" },
+      "decision": { "type": ["string", "null"], "title": "Decision" },
+      "regulation": { "type": ["string", "null"], "title": "Exemption Regulation" },
+      "exemptionReason": { "type": ["string", "null"], "title": "Exemption Reason" },
+      "approvingLevel": { "type": ["string", "null"], "title": "Approving Level" },
+      "publicationDate": { "type": ["string", "null"], "title": "Publication Date" },
+      "claimDate": { "type": ["string", "null"], "title": "Claim Deadline" },
+      "startDate": { "type": ["string", "null"], "title": "Start Date" },
+      "endDate": { "type": ["string", "null"], "title": "End Date" },
+      "lastUpdateDate": { "type": ["string", "null"], "title": "Last Update Date" },
+      "sourceUrl": { "type": ["string", "null"], "title": "Official Link" },
+      "budgetKeyUrl": { "type": ["string", "null"], "title": "BudgetKey Link" },
+      "awardees": { "type": "array", "title": "Awardees (ח.פ.)" },
+      "changeType": { "type": "string", "title": "Delta Change Type" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Tenders & Exemptions Overview",
+      "transformation": {
+        "fields": [
+          "publicationId",
+          "tenderType",
+          "publisher",
+          "pageTitle",
+          "volume",
+          "decision",
+          "claimDate",
+          "changeType",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "publicationId": { "label": "Publication ID", "format": "text" },
+          "tenderType": { "label": "Type", "format": "text" },
+          "publisher": { "label": "Publisher", "format": "text" },
+          "pageTitle": { "label": "Title", "format": "text" },
+          "volume": { "label": "Volume (ILS)", "format": "number" },
+          "decision": { "label": "Decision", "format": "text" },
+          "claimDate": { "label": "Deadline", "format": "text" },
+          "changeType": { "label": "Change", "format": "text" },
+          "sourceUrl": { "label": "Official Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

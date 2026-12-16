@@ -1,0 +1,40 @@
+{
+  "title": "B2B Commerce EDI X12 & EDIFACT API Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Operation Mode",
+      "type": "string",
+      "description": "Operation mode: 'auto' (detect EDI string vs JSON generation payload), 'parse', 'validate', or 'generate'.",
+      "editor": "select",
+      "enum": ["auto", "parse", "validate", "generate"],
+      "default": "auto"
+    },
+    "ediText": {
+      "title": "Raw EDI Payload (X12 or EDIFACT)",
+      "type": "string",
+      "description": "Raw ANSI X12 (850/855/856/810/997) or UN/EDIFACT (ORDERS/DESADV/INVOIC) document to parse and validate. Healthcare HIPAA sets (837/835/270/271/etc.) are blocked upfront.",
+      "editor": "textarea"
+    },
+    "generatePayload": {
+      "title": "Structured JSON to Generate EDI",
+      "type": "object",
+      "description": "JSON document specification ({ standard: 'X12'|'EDIFACT', transactionSet: '850'|'855'|'856'|'810'|'997'|'ORDERS'|'DESADV'|'INVOIC', senderId, receiverId, ... }) to serialize into compliant EDI.",
+      "editor": "json"
+    },
+    "documents": {
+      "title": "Batch of EDI Strings or Generation Payloads",
+      "type": "array",
+      "description": "Optional batch array of raw EDI strings or structured generation objects ({ mode, ediText, generatePayload, name }).",
+      "editor": "json"
+    },
+    "includeRawSegments": {
+      "title": "Include Full Parsed Segment Array",
+      "type": "boolean",
+      "description": "When true, attaches the full parsed segments array alongside structured commercial order/invoice/ASN summaries.",
+      "editor": "checkbox",
+      "default": true
+    }
+  }
+}

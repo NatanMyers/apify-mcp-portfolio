@@ -1,0 +1,83 @@
+{
+  "title": "EUDR TRACES GeoJSON & Annex I Compliance Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "geoJson": {
+      "title": "GeoJSON Payload (Object or JSON String)",
+      "type": ["object", "string"],
+      "description": "Single EUDR GeoJSON FeatureCollection, Feature, or Geometry (passed as JSON object or string) to validate against EC TRACES NT rules.",
+      "editor": "json"
+    },
+    "geoJsonList": {
+      "title": "Batch of GeoJSON Payloads",
+      "type": "array",
+      "description": "Optional list of GeoJSON items ({ name, geoJson, variant, commodity }) for multi-supplier batch pre-flight validation.",
+      "editor": "json"
+    },
+    "geoJsonUrls": {
+      "title": "GeoJSON File URLs",
+      "type": "array",
+      "description": "Optional public HTTPS URLs pointing to GeoJSON files to fetch and validate.",
+      "editor": "stringList",
+      "maxItems": 50
+    },
+    "variant": {
+      "title": "TRACES File Variant",
+      "type": "string",
+      "description": "Validation mode: 'auto', 'TypeI' (single producer API/UI), or 'TypeII' (multi-producer UI requiring ProducerCountry).",
+      "editor": "select",
+      "enum": ["auto", "TypeI", "TypeII"],
+      "default": "auto"
+    },
+    "commodity": {
+      "title": "Primary Commodity Context",
+      "type": "string",
+      "description": "Optional commodity context ('cattle' allows Point geometry > 4 ha; other commodities require Polygon > 4 ha).",
+      "editor": "select",
+      "enum": ["auto", "cattle", "cocoa", "coffee", "oil_palm", "rubber", "soya", "wood"],
+      "default": "auto"
+    },
+    "autoFix": {
+      "title": "Auto-Fix & Export Clean GeoJSON",
+      "type": "boolean",
+      "description": "When true, repairs 6-decimal rounding, duplicate consecutive vertices, unclosed rings, property casing, string Areas, swapped [lat,lon], and redundant straight-line vertices, saving cleaned GeoJSON to Key-Value Store.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "stripAltitude": {
+      "title": "Strip 3D Altitude Coordinates on Auto-Fix",
+      "type": "boolean",
+      "description": "Removes 3rd Z elevation value from coordinates during autoFix to minimize file size toward the 25 MB TRACES limit.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "cnCodes": {
+      "title": "CN / HS Commodity Codes to Screen (Annex I)",
+      "type": "array",
+      "description": "Optional list of HS/CN codes (strings like '0901', '4104', '2101 11 00', or objects with exclusion flags) to check EUDR scope under Delegated Regulation (EU) 2026/2102.",
+      "editor": "json"
+    },
+    "operatorSize": {
+      "title": "Operator / Trader Company Size",
+      "type": "string",
+      "description": "Affects micro/small deferral eligibility (30 June 2027 vs 30 December 2026; EUTR timber/paper has no deferral).",
+      "editor": "select",
+      "enum": ["medium_or_large", "micro_or_small"],
+      "default": "medium_or_large"
+    },
+    "establishedBefore20241231": {
+      "title": "Established Before 31 Dec 2024 (Micro/Small Rule)",
+      "type": "boolean",
+      "description": "Micro/small operators only qualify for the 30 June 2027 deferral if established as such by 31 December 2024.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "producerCountry": {
+      "title": "Fallback Producer Country (ISO2)",
+      "type": "string",
+      "description": "Optional ISO-3166-1 alpha-2 country code (e.g. 'BR', 'CO', 'GH') for Annex I screening or when GeoJSON features omit ProducerCountry.",
+      "editor": "textfield"
+    }
+  }
+}

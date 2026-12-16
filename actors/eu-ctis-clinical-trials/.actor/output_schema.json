@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "EU Clinical Trials (CTIS) Monitor Output",
+  "properties": {
+    "trials": {
+      "type": "string",
+      "title": "Normalized EU CTIS Trials Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Free Run & Protocol Delta Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys/RUN_SUMMARY"
+    }
+  }
+}
