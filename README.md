@@ -1,4 +1,6 @@
 # Apify Pure-HTTP MCP & B2B Compliance Portfolio
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-natanmyers-apify-mcp-portfolio-2c4f10cd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-natanmyers-apify-mcp-portfolio-2c4f10cd)
+
 
 Companion integration blueprints, Official MCP Registry manifests, n8n/Make/Clay workflows, and automated reliability audits for seven zero-PII, pure-HTTP Pay-Per-Event Apify Actors engineered for **`128–256 MB` RAM**, **`LIMITED_PERMISSIONS`**, and native **MCP + x402** agent execution.
 
