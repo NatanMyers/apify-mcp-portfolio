@@ -7,6 +7,6 @@
   "trial-record": {
     "eventTitle": "EU CTIS trial record returned",
     "eventDescription": "Charged per normalized EU CTIS clinical trial emitted (zero charge on empty delta runs or unknown CT numbers).",
-    "eventPriceUsd": 0.007
+    "eventPriceUsd": 0.005
   }
 }

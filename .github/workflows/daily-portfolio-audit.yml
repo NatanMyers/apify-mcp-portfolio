@@ -36,5 +36,6 @@ jobs:
             echo "::notice::APIFY_TOKEN repository secret is not configured yet; skipping live Apify settlement audit."
             exit 0
           fi
-          node scripts/publish-wave2.mjs
+          # Wave-2 publish paused while respecting the 5-Actor/month Store cap
+          # node scripts/publish-wave2.mjs
           node scripts/daily-portfolio-audit.mjs

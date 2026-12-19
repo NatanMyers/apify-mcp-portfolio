@@ -116,4 +116,34 @@ describe('commerce-edi-x12-edifact-api', () => {
     expect(pipeHipaa.status).toBe('REJECTED_HIPAA_PHI_BLOCKED');
     expect(pipeHipaa.billable).toBe(false);
   });
+
+  it('sanitizes X12 delimiter characters (*, ~, >, ^, CR/LF) in generated SKU, description, and headers', () => {
+    const injected = generateEdiDocument({
+      name: 'x12-delimiter-injection',
+      includeRawSegments: true,
+      payload: {
+        standard: 'X12',
+        transactionSet: '850',
+        senderId: 'BUY*ER~1',
+        receiverId: 'SEL>ER^2',
+        documentNumber: 'PO~99*1',
+        buyerName: 'Acme*Corp~Inc',
+        items: [
+          {
+            quantity: 3,
+            unit: 'E*A',
+            unitPrice: 12,
+            sku: 'SKU*1~SE*99*0001',
+            description: 'Bolt > Nut^Kit\nSecond~Line*Item',
+          },
+        ],
+      },
+    });
+    expect(injected.status).toBe('GENERATED');
+    expect(injected.isValid).toBe(true);
+    expect(injected.segmentCount).toBe(11);
+    expect(injected.generatedEdi).toContain('PO1*1*3*EA*12.00**VN*SKU1SE990001~');
+    expect(injected.generatedEdi).toContain('PID*F****Bolt NutKit SecondLineItem~');
+    expect((injected.summary as any).lineItems[0].sku).toBe('SKU1SE990001');
+  });
 });

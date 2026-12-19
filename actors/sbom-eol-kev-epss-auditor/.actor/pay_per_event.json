@@ -7,6 +7,6 @@
   "component-audited": {
     "eventTitle": "SBOM component audited",
     "eventDescription": "Charged per valid component/product audited across endoflife.date, OSV.dev, CISA KEV, and FIRST EPSS.",
-    "eventPriceUsd": 0.006
+    "eventPriceUsd": 0.008
   }
 }

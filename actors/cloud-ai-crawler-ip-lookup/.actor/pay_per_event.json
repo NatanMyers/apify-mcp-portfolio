@@ -7,6 +7,6 @@
   "ip-classified": {
     "eventTitle": "IP address classified",
     "eventDescription": "Charged per valid IPv4/IPv6 address classified against official Cloud, CDN, and AI crawler CIDR feeds.",
-    "eventPriceUsd": 0.003
+    "eventPriceUsd": 0.002
   }
 }

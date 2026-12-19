@@ -19,10 +19,19 @@ function cleanDate8(d?: string): string {
 
 function escapeEdifact(val: string): string {
   return val
+    .replace(/[\r\n]+/g, ' ')
     .replace(/\?/g, '??')
     .replace(/'/g, "?'")
     .replace(/\+/g, '?+')
     .replace(/:/g, '?:');
+}
+
+function sanitizeX12(val: string): string {
+  return val
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[*~>^]/g, '')
+    .replace(/ {2,}/g, ' ')
+    .trim();
 }
 
 export function generateEdiDocument(params: {
@@ -71,7 +80,7 @@ export function generateEdiDocument(params: {
     }
 
     items.forEach((it, idx) => {
-      const lineNo = String(it.lineNumber ?? idx + 1);
+      const lineNo = String(it.lineNumber ?? idx + 1).replace(/\D/g, '') || String(idx + 1);
       bodySegments.push(`LIN+${lineNo}++${escapeEdifact(it.sku ?? it.gtin ?? `SKU-${lineNo}`)}:SA`);
       bodySegments.push(`QTY+21:${it.quantity}:${escapeEdifact(it.unit ?? 'PCE')}`);
       if (typeof it.unitPrice === 'number') {
@@ -108,6 +117,18 @@ export function generateEdiDocument(params: {
   }
 
   // Default: ANSI X12
+  const xSender = sanitizeX12(sender) || 'SUPPLIER01';
+  const xReceiver = sanitizeX12(receiver) || 'RETAILER01';
+  const xGrpCtrl = sanitizeX12(grpCtrl) || '101';
+  const xTxCtrl = sanitizeX12(txCtrl) || '0001';
+  const xDocNum = sanitizeX12(docNum) || 'DOC-2026-001';
+  const xPurpose = sanitizeX12(p.purposeCode ?? '00') || '00';
+  const xCurrency = p.currency ? sanitizeX12(p.currency) : '';
+  const xBuyerName = sanitizeX12(p.buyerName ?? 'Buyer');
+  const xBuyerId = sanitizeX12(p.buyerId ?? 'BUY01');
+  const xSellerName = sanitizeX12(p.sellerName ?? 'Seller');
+  const xSellerId = sanitizeX12(p.sellerId ?? 'SEL01');
+
   const groupCodeMap: Record<string, string> = {
     '850': 'PO',
     '855': 'PR',
@@ -117,58 +138,68 @@ export function generateEdiDocument(params: {
   };
   const gsCode = groupCodeMap[txSet] ?? 'PO';
   const txSegments: string[] = [];
-  txSegments.push(`ST*${txSet}*${txCtrl}`);
+  txSegments.push(`ST*${txSet}*${xTxCtrl}`);
 
   if (txSet === '850') {
-    txSegments.push(`BEG*${p.purposeCode ?? '00'}*NE*${docNum}**${docDate}`);
-    if (p.currency) txSegments.push(`CUR*BY*${p.currency}`);
-    if (p.buyerName || p.buyerId) txSegments.push(`N1*BY*${p.buyerName ?? 'Buyer'}*92*${p.buyerId ?? 'BUY01'}`);
-    if (p.sellerName || p.sellerId) txSegments.push(`N1*SE*${p.sellerName ?? 'Seller'}*92*${p.sellerId ?? 'SEL01'}`);
+    txSegments.push(`BEG*${xPurpose}*NE*${xDocNum}**${docDate}`);
+    if (xCurrency) txSegments.push(`CUR*BY*${xCurrency}`);
+    if (p.buyerName || p.buyerId) txSegments.push(`N1*BY*${xBuyerName}*92*${xBuyerId}`);
+    if (p.sellerName || p.sellerId) txSegments.push(`N1*SE*${xSellerName}*92*${xSellerId}`);
     items.forEach((it, idx) => {
-      const ln = String(it.lineNumber ?? idx + 1);
-      txSegments.push(
-        `PO1*${ln}*${it.quantity}*${it.unit ?? 'EA'}*${(it.unitPrice ?? 0).toFixed(2)}**VN*${it.sku ?? `SKU-${ln}`}`,
-      );
-      if (it.description) txSegments.push(`PID*F****${it.description}`);
+      const ln = String(it.lineNumber ?? idx + 1).replace(/\D/g, '') || String(idx + 1);
+      const unit = sanitizeX12(it.unit ?? 'EA') || 'EA';
+      const sku = sanitizeX12(it.sku ?? `SKU-${ln}`) || `SKU-${ln}`;
+      txSegments.push(`PO1*${ln}*${it.quantity}*${unit}*${(it.unitPrice ?? 0).toFixed(2)}**VN*${sku}`);
+      if (it.description) {
+        const desc = sanitizeX12(it.description);
+        if (desc) txSegments.push(`PID*F****${desc}`);
+      }
     });
     txSegments.push(`CTT*${items.length}`);
   } else if (txSet === '855') {
-    txSegments.push(`BAK*${p.purposeCode ?? '00'}*AC*${docNum}*${docDate}`);
+    txSegments.push(`BAK*${xPurpose}*AC*${xDocNum}*${docDate}`);
     items.forEach((it, idx) => {
-      const ln = String(it.lineNumber ?? idx + 1);
-      txSegments.push(`PO1*${ln}*${it.quantity}*${it.unit ?? 'EA'}*${(it.unitPrice ?? 0).toFixed(2)}**VN*${it.sku ?? `SKU-${ln}`}`);
-      txSegments.push(`ACK*${it.ackStatus ?? 'IA'}*${it.quantity}*${it.unit ?? 'EA'}`);
+      const ln = String(it.lineNumber ?? idx + 1).replace(/\D/g, '') || String(idx + 1);
+      const unit = sanitizeX12(it.unit ?? 'EA') || 'EA';
+      const sku = sanitizeX12(it.sku ?? `SKU-${ln}`) || `SKU-${ln}`;
+      const ack = sanitizeX12(it.ackStatus ?? 'IA') || 'IA';
+      txSegments.push(`PO1*${ln}*${it.quantity}*${unit}*${(it.unitPrice ?? 0).toFixed(2)}**VN*${sku}`);
+      txSegments.push(`ACK*${ack}*${it.quantity}*${unit}`);
     });
     txSegments.push(`CTT*${items.length}`);
   } else if (txSet === '856') {
-    txSegments.push(`BSN*${p.purposeCode ?? '00'}*${docNum}*${docDate}*1200`);
+    txSegments.push(`BSN*${xPurpose}*${xDocNum}*${docDate}*1200`);
     txSegments.push('HL*1**S');
     txSegments.push('HL*2*1*O');
     items.forEach((it, idx) => {
       const hlId = idx + 3;
+      const sku = sanitizeX12(it.sku ?? `SKU-${idx + 1}`) || `SKU-${idx + 1}`;
+      const unit = sanitizeX12(it.unit ?? 'EA') || 'EA';
       txSegments.push(`HL*${hlId}*2*I`);
-      txSegments.push(`LIN**VN*${it.sku ?? `SKU-${idx + 1}`}`);
-      txSegments.push(`SN1**${it.quantity}*${it.unit ?? 'EA'}`);
+      txSegments.push(`LIN**VN*${sku}`);
+      txSegments.push(`SN1**${it.quantity}*${unit}`);
     });
     txSegments.push(`CTT*${items.length + 2}`);
   } else if (txSet === '810') {
-    txSegments.push(`BIG*${docDate}*${docNum}**${p.documentNumber ?? docNum}`);
-    if (p.currency) txSegments.push(`CUR*SE*${p.currency}`);
+    txSegments.push(`BIG*${docDate}*${xDocNum}**${xDocNum}`);
+    if (xCurrency) txSegments.push(`CUR*SE*${xCurrency}`);
     let sumCents = 0;
     items.forEach((it, idx) => {
-      const ln = String(it.lineNumber ?? idx + 1);
+      const ln = String(it.lineNumber ?? idx + 1).replace(/\D/g, '') || String(idx + 1);
+      const unit = sanitizeX12(it.unit ?? 'EA') || 'EA';
+      const sku = sanitizeX12(it.sku ?? `SKU-${ln}`) || `SKU-${ln}`;
       const price = it.unitPrice ?? 0;
       sumCents += Math.round(it.quantity * price * 100);
-      txSegments.push(`IT1*${ln}*${it.quantity}*${it.unit ?? 'EA'}*${price.toFixed(2)}**VN*${it.sku ?? `SKU-${ln}`}`);
+      txSegments.push(`IT1*${ln}*${it.quantity}*${unit}*${price.toFixed(2)}**VN*${sku}`);
     });
     const finalCents = typeof p.totalAmount === 'number' ? Math.round(p.totalAmount * 100) : sumCents;
     txSegments.push(`TDS*${finalCents}`);
     txSegments.push(`CTT*${items.length}`);
   } else if (txSet === '997') {
-    txSegments.push(`AK1*${p.ackGroupCode ?? 'PO'}*${p.groupControlNumber ?? '101'}`);
-    txSegments.push(`AK2*${p.ackOriginalSet ?? '850'}*${p.ackOriginalControl ?? '0001'}`);
-    txSegments.push(`AK5*${p.ackStatus ?? 'A'}`);
-    txSegments.push(`AK9*${p.ackStatus ?? 'A'}*1*1*1`);
+    txSegments.push(`AK1*${sanitizeX12(p.ackGroupCode ?? 'PO') || 'PO'}*${xGrpCtrl}`);
+    txSegments.push(`AK2*${sanitizeX12(p.ackOriginalSet ?? '850') || '850'}*${sanitizeX12(p.ackOriginalControl ?? '0001') || '0001'}`);
+    txSegments.push(`AK5*${sanitizeX12(p.ackStatus ?? 'A') || 'A'}`);
+    txSegments.push(`AK9*${sanitizeX12(p.ackStatus ?? 'A') || 'A'}*1*1*1`);
   } else {
     return {
       name: params.name,
@@ -193,13 +224,13 @@ export function generateEdiDocument(params: {
   }
 
   const seCount = txSegments.length + 1;
-  txSegments.push(`SE*${seCount}*${txCtrl}`);
+  txSegments.push(`SE*${seCount}*${xTxCtrl}`);
 
   const fullSegments = [
-    `ISA*00*          *00*          *${p.senderQualifier ?? 'ZZ'}*${pad15(sender)}*${p.receiverQualifier ?? 'ZZ'}*${pad15(receiver)}*${docDate.slice(2)}*1200*U*00401*${icn}*0*P*>`,
-    `GS*${gsCode}*${sender}*${receiver}*${docDate}*1200*${grpCtrl}*X*004010`,
+    `ISA*00*          *00*          *${sanitizeX12(p.senderQualifier ?? 'ZZ') || 'ZZ'}*${pad15(xSender)}*${sanitizeX12(p.receiverQualifier ?? 'ZZ') || 'ZZ'}*${pad15(xReceiver)}*${docDate.slice(2)}*1200*U*00401*${icn}*0*P*>`,
+    `GS*${gsCode}*${xSender}*${xReceiver}*${docDate}*1200*${xGrpCtrl}*X*004010`,
     ...txSegments,
-    `GE*1*${grpCtrl}`,
+    `GE*1*${xGrpCtrl}`,
     `IEA*1*${icn}`,
   ];
   const ediText = fullSegments.join('~\n') + '~';

@@ -7,12 +7,12 @@
   "geojson-validated": {
     "eventTitle": "GeoJSON file validated",
     "eventDescription": "Charged per GeoJSON file or plot batch validated against EC TRACES NT specification.",
-    "eventPriceUsd": 0.015
+    "eventPriceUsd": 0.025
   },
   "geojson-autofixed": {
     "eventTitle": "Auto-fixed GeoJSON generated",
     "eventDescription": "Charged when autoFix produces a repaired TRACES-compliant GeoJSON export.",
-    "eventPriceUsd": 0.01
+    "eventPriceUsd": 0.015
   },
   "cn-code-checked": {
     "eventTitle": "CN/HS code Annex I checked",

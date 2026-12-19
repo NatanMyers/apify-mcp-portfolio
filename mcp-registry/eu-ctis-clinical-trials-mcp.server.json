@@ -3,7 +3,7 @@
   "name": "io.github.NatanMyers/eu-ctis-clinical-trials-mcp",
   "title": "EU CTIS Clinical Trials & Protocol Change Monitor",
   "description": "Search EMA EU CTIS clinical trials, sponsors, countries, NCT links & protocol delta changes.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": {
     "url": "https://github.com/NatanMyers/apify-mcp-portfolio",
     "source": "github"
@@ -13,6 +13,15 @@
     {
       "type": "streamable-http",
       "url": "https://mcp.apify.com?tools=nathanmyers/eu-ctis-clinical-trials"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://avatars.githubusercontent.com/u/100622967?v=4",
+      "mimeType": "image/png",
+      "sizes": [
+        "460x460"
+      ]
     }
   ]
 }

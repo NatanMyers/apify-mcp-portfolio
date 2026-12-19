@@ -7,6 +7,6 @@
   "tender-record": {
     "eventTitle": "Tender or exemption record returned",
     "eventDescription": "Charged per normalized tender, sole-source exemption, or contract award emitted (zero charge on empty delta runs).",
-    "eventPriceUsd": 0.006
+    "eventPriceUsd": 0.004
   }
 }

@@ -7,6 +7,6 @@
   "entity-record": {
     "eventTitle": "KYB entity record returned",
     "eventDescription": "Charged per normalized Israeli company, nonprofit (Amuta), or licensed contractor record emitted.",
-    "eventPriceUsd": 0.004
+    "eventPriceUsd": 0.01
   }
 }
