@@ -1,0 +1,23 @@
+{
+  "name": "apify-mcp-portfolio",
+  "version": "1.0.0",
+  "description": "Zero-PII pure-HTTP compliance & B2B data MCP tools on Apify: EUDR TRACES GeoJSON validator, Israel Gov Tenders & Companies KYB, EU CTIS clinical trials, and Cloud/AI Bot IP lookup.",
+  "mcpServers": {
+    "eudr-geojson-compliance": {
+      "httpUrl": "https://mcp.apify.com/?tools=nathanmyers/eudr-geojson-compliance-validator",
+      "description": "Validate and auto-fix EUDR TRACES NT GeoJSON plots and screen Reg. (EU) 2026/2102 Annex I CN codes."
+    },
+    "israel-tenders-kyb": {
+      "httpUrl": "https://mcp.apify.com/?tools=nathanmyers/israel-gov-tenders-api,nathanmyers/israel-companies-kyb-api",
+      "description": "Monitor Israeli government tenders and exemptions and verify Companies (ח.פ.), Amutot, and Licensed Contractors KYB."
+    },
+    "eu-ctis-clinical-trials": {
+      "httpUrl": "https://mcp.apify.com/?tools=nathanmyers/eu-ctis-clinical-trials",
+      "description": "Search and monitor European Union CTIS clinical trials, sponsors, countries, and NCT join keys."
+    },
+    "cloud-ai-crawler-ip": {
+      "httpUrl": "https://mcp.apify.com/?tools=nathanmyers/cloud-ai-crawler-ip-lookup",
+      "description": "Attribute Cloud/CDN IPs (AWS, GCP, Cloudflare, Fastly) and verify OpenAI, ClaudeBot, Perplexity, and Googlebot crawlers."
+    }
+  }
+}
