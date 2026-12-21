@@ -51,11 +51,11 @@ All 7 Actors enforce `LIMITED_PERMISSIONS`, `minimalMaxTotalChargeUsd` (`$0.01�
 
 | # | Slug / Store URL (`actors/<slug>`) | Apify ID | Latest Build & RAM Cap | Primary Event & `FREE/BRONZE` -> `GOLD` | Status |
 |---|---|---|---|---|---|
-| 1 | [`israel-gov-tenders-api`](https://apify.com/nathanmyers/israel-gov-tenders-api) | `LGrCOsjRK8Z8gGcU0` | `0.0.7` · `128–256 MB` | `tender-record` `$0.004 -> $0.0025` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
-| 2 | [`israel-companies-kyb-api`](https://apify.com/nathanmyers/israel-companies-kyb-api) | `SxU2Yg0XWTK0pdHjz` | `0.0.5` · `128–256 MB` | `entity-record` `$0.010 -> $0.006` (`minMax $0.02`, free cap `25`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
+| 1 | [`israel-gov-tenders-api`](https://apify.com/nathanmyers/israel-gov-tenders-api) | `LGrCOsjRK8Z8gGcU0` | `0.0.8` · `128–256 MB` | `tender-record` `$0.004 -> $0.0025` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
+| 2 | [`israel-companies-kyb-api`](https://apify.com/nathanmyers/israel-companies-kyb-api) | `SxU2Yg0XWTK0pdHjz` | `0.0.6` · `128–256 MB` | `entity-record` `$0.010 -> $0.006` (`minMax $0.02`, free cap `25`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
 | 3 | [`eudr-geojson-compliance-validator`](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) | `tJS3iEpmw3fIQtkHf` | `0.0.6` · `128–512 MB` | `geojson-validated` `$0.025 -> $0.015`, `autofixed` `$0.015 -> $0.009`, `cn` `$0.005 -> $0.003` (`minMax $0.05`, free cap `20`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
 | 4 | [`cloud-ai-crawler-ip-lookup`](https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup) | `YPoevft0OcgrT6m0h` | `0.0.6` · `128–256 MB` | `ip-classified` `$0.002 -> $0.0012` (`minMax $0.01`, free cap `200`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
-| 5 | [`eu-ctis-clinical-trials`](https://apify.com/nathanmyers/eu-ctis-clinical-trials) | `GA8Xf9WU559SmncmK` | `0.0.5` · `128–256 MB` | `trial-record` `$0.005 -> $0.003` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
+| 5 | [`eu-ctis-clinical-trials`](https://apify.com/nathanmyers/eu-ctis-clinical-trials) | `GA8Xf9WU559SmncmK` | `0.0.6` · `128–256 MB` | `trial-record` `$0.005 -> $0.003` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
 | 6 | [`commerce-edi-x12-edifact-api`](https://apify.com/nathanmyers/commerce-edi-x12-edifact-api) | `fgHpmXVHa3T5Q72f9` | `0.0.5` · `128–256 MB` | `edi-interchange` `$0.008 -> $0.005` (`minMax $0.02`, free cap `50`) | **Private / Held (5-Actor/mo Store cap; 3 Draft FAQ Tasks Staged)** |
 | 7 | [`sbom-eol-kev-epss-auditor`](https://apify.com/nathanmyers/sbom-eol-kev-epss-auditor) | `XU5It4kEyP2TNHmFb` | `0.0.4` · `128–256 MB` | `component-audited` `$0.008 -> $0.005` (`minMax $0.05`, free cap `25`) | **Private / Held (5-Actor/mo Store cap; 3 Draft FAQ Tasks Staged)** |
 
