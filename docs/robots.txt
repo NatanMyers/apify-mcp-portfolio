@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://natanmyers.github.io/apify-mcp-portfolio/sitemap.xml

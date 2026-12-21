@@ -51,20 +51,20 @@ All 7 Actors enforce `LIMITED_PERMISSIONS`, `minimalMaxTotalChargeUsd` (`$0.01�
 
 | # | Slug / Store URL (`actors/<slug>`) | Apify ID | Latest Build & RAM Cap | Primary Event & `FREE/BRONZE` -> `GOLD` | Status |
 |---|---|---|---|---|---|
-| 1 | [`israel-gov-tenders-api`](https://apify.com/nathanmyers/israel-gov-tenders-api) | `LGrCOsjRK8Z8gGcU0` | `0.0.8` · `128–256 MB` | `tender-record` `$0.004 -> $0.0025` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
-| 2 | [`israel-companies-kyb-api`](https://apify.com/nathanmyers/israel-companies-kyb-api) | `SxU2Yg0XWTK0pdHjz` | `0.0.6` · `128–256 MB` | `entity-record` `$0.010 -> $0.006` (`minMax $0.02`, free cap `25`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
-| 3 | [`eudr-geojson-compliance-validator`](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) | `tJS3iEpmw3fIQtkHf` | `0.0.6` · `128–512 MB` | `geojson-validated` `$0.025 -> $0.015`, `autofixed` `$0.015 -> $0.009`, `cn` `$0.005 -> $0.003` (`minMax $0.05`, free cap `20`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
-| 4 | [`cloud-ai-crawler-ip-lookup`](https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup) | `YPoevft0OcgrT6m0h` | `0.0.6` · `128–256 MB` | `ip-classified` `$0.002 -> $0.0012` (`minMax $0.01`, free cap `200`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
-| 5 | [`eu-ctis-clinical-trials`](https://apify.com/nathanmyers/eu-ctis-clinical-trials) | `GA8Xf9WU559SmncmK` | `0.0.6` · `128–256 MB` | `trial-record` `$0.005 -> $0.003` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 3 FAQ Tasks)** |
+| 1 | [`israel-gov-tenders-api`](https://apify.com/nathanmyers/israel-gov-tenders-api) | `LGrCOsjRK8Z8gGcU0` | `0.0.8` · `128–256 MB` | `tender-record` `$0.004 -> $0.0025` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 7 FAQ Tasks)** |
+| 2 | [`israel-companies-kyb-api`](https://apify.com/nathanmyers/israel-companies-kyb-api) | `SxU2Yg0XWTK0pdHjz` | `0.0.6` · `128–256 MB` | `entity-record` `$0.010 -> $0.006` (`minMax $0.02`, free cap `25`) | **Live on Store (Default Search + 7 FAQ Tasks)** |
+| 3 | [`eudr-geojson-compliance-validator`](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) | `tJS3iEpmw3fIQtkHf` | `0.0.6` · `128–512 MB` | `geojson-validated` `$0.025 -> $0.015`, `autofixed` `$0.015 -> $0.009`, `cn` `$0.005 -> $0.003` (`minMax $0.05`, free cap `20`) | **Live on Store (Default Search + 7 FAQ Tasks)** |
+| 4 | [`cloud-ai-crawler-ip-lookup`](https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup) | `YPoevft0OcgrT6m0h` | `0.0.6` · `128–256 MB` | `ip-classified` `$0.002 -> $0.0012` (`minMax $0.01`, free cap `200`) | **Live on Store (Default Search + 7 FAQ Tasks)** |
+| 5 | [`eu-ctis-clinical-trials`](https://apify.com/nathanmyers/eu-ctis-clinical-trials) | `GA8Xf9WU559SmncmK` | `0.0.6` · `128–256 MB` | `trial-record` `$0.005 -> $0.003` (`minMax $0.02`, free cap `50`) | **Live on Store (Default Search + 7 FAQ Tasks)** |
 | 6 | [`commerce-edi-x12-edifact-api`](https://apify.com/nathanmyers/commerce-edi-x12-edifact-api) | `fgHpmXVHa3T5Q72f9` | `0.0.5` · `128–256 MB` | `edi-interchange` `$0.008 -> $0.005` (`minMax $0.02`, free cap `50`) | **Private / Held (5-Actor/mo Store cap; 3 Draft FAQ Tasks Staged)** |
 | 7 | [`sbom-eol-kev-epss-auditor`](https://apify.com/nathanmyers/sbom-eol-kev-epss-auditor) | `XU5It4kEyP2TNHmFb` | `0.0.4` · `128–256 MB` | `component-audited` `$0.008 -> $0.005` (`minMax $0.05`, free cap `25`) | **Private / Held (5-Actor/mo Store cap; 3 Draft FAQ Tasks Staged)** |
 
-*Published Wave-1 Task Examples (`15/15` verified `isPublic: true`):*
-- `israel-gov-tenders-api`: `il-tenders-cyber-cloud-monitor`, `il-sole-source-exemptions-over-1m-ils`, `il-ministry-of-health-active-tenders`
-- `israel-companies-kyb-api`: `il-daily-new-company-incorporations`, `il-amutot-proper-management-kyb`, `il-licensed-contractors-registry-lookup`
-- `eudr-geojson-compliance-validator`: `eudr-coffee-cocoa-geojson-preflight`, `eudr-amended-annex1-cn-sku-screener`, `eudr-brazil-soy-cattle-country-risk-check`
-- `cloud-ai-crawler-ip-lookup`: `verify-openai-perplexity-googlebot-crawlers`, `bulk-cloud-cdn-ip-attribution`, `soc-siem-bot-defense-ip-triage`
-- `eu-ctis-clinical-trials`: `eu-ctis-sponsor-pipeline-monitor`, `eu-ctis-authorised-oncology-trials`, `eu-ctis-germany-france-trial-tracker`
+*Published Wave-1 Task Examples (`35/35` verified `isPublic: true` — 7 per live Actor):*
+- `israel-gov-tenders-api`: `il-tenders-cyber-cloud-monitor`, `il-sole-source-exemptions-over-1m-ils`, `il-ministry-of-health-active-tenders`, `il-construction-infrastructure-tenders`, `il-software-ai-gov-tenders`, `il-ministry-of-finance-exemptions`, `il-open-active-gov-tenders-feed`
+- `israel-companies-kyb-api`: `il-daily-new-company-incorporations`, `il-amutot-proper-management-kyb`, `il-licensed-contractors-registry-lookup`, `il-violating-company-status-check`, `il-tel-aviv-active-companies-search`, `il-construction-contractors-by-city`, `il-nonprofits-amutot-directory-search`
+- `eudr-geojson-compliance-validator`: `eudr-coffee-cocoa-geojson-preflight`, `eudr-amended-annex1-cn-sku-screener`, `eudr-brazil-soy-cattle-country-risk-check`, `eudr-timber-wood-geojson-validator`, `eudr-palm-oil-rubber-geojson-autofix`, `eudr-downstream-trader-dds-checker`, `eudr-cattle-leather-annex1-checker`
+- `cloud-ai-crawler-ip-lookup`: `verify-openai-perplexity-googlebot-crawlers`, `bulk-cloud-cdn-ip-attribution`, `soc-siem-bot-defense-ip-triage`, `verify-anthropic-claudebot-ip-spoofing`, `verify-googlebot-bingbot-applebot-ips`, `detect-aws-gcp-oracle-cloud-ips`, `verify-cloudflare-fastly-cdn-ips`
+- `eu-ctis-clinical-trials`: `eu-ctis-sponsor-pipeline-monitor`, `eu-ctis-authorised-oncology-trials`, `eu-ctis-germany-france-trial-tracker`, `eu-ctis-phase3-recruiting-trials`, `eu-ctis-rare-disease-orphan-trials`, `eu-ctis-nct-cross-reference-lookup`, `eu-ctis-spain-italy-trial-tracker`
 
 *Staged Wave-2 Draft Task Examples (`6/6` created `isPublic: false` and verified `SUCCEEDED` — auto-published by `scripts/publish-wave2.mjs`):*
 - `commerce-edi-x12-edifact-api`: `edi-x12-850-po-to-json-parser`, `edi-x12-997-ack-generator`, `edi-edifact-orders-invoic-translator`
