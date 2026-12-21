@@ -62,7 +62,7 @@ try {
     onlyNewOrChanged: inputObj.onlyNewOrChanged ?? false,
     seenIds: inputObj.seenIds,
     stateStoreName: inputObj.stateStoreName,
-    stateKey: (inputObj.stateKey ?? 'SEEN_STATE').trim() || 'SEEN_STATE',
+    stateKey: (inputObj.stateRecordName ?? inputObj.stateKey ?? 'SEEN_STATE').trim() || 'SEEN_STATE',
   };
 
   log.info('Querying EU CTIS Public API', {

@@ -16,6 +16,7 @@ export interface CompaniesRegistryInput {
   onlyNew?: boolean;
   seenIds?: string[];
   stateStoreName?: string;
+  stateRecordName?: string;
   stateKey?: string;
 }
 

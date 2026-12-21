@@ -89,19 +89,19 @@
     "seenIds": {
       "title": "Previously Seen Notice IDs (for onlyNew)",
       "type": "array",
-      "description": "Optional list of prior publicationId/tenderId keys (or id|fingerprint strings) from n8n/Make to exclude unchanged records.",
+      "description": "Optional list of prior publicationId/tenderId identifiers (or id|fingerprint strings) from n8n/Make to exclude unchanged records.",
       "editor": "stringList"
     },
     "stateStoreName": {
-      "title": "Named Key-Value Store for Delta State",
+      "title": "Delta State Storage Name",
       "type": "string",
-      "description": "Optional Apify Key-Value Store name for persisting seen_tenders across scheduled runs (e.g. 'il-tenders-watch'). Also saved to default KV key SEEN_STATE.",
+      "description": "Optional Apify storage name for persisting seen_tenders across scheduled runs (e.g. 'il-tenders-watch'). Also saved to default storage record SEEN_STATE.",
       "editor": "textfield"
     },
-    "stateKey": {
-      "title": "State Key Name",
+    "stateRecordName": {
+      "title": "Delta State Record Name",
       "type": "string",
-      "description": "Key name inside stateStoreName / default KV store for delta state snapshots.",
+      "description": "Record name inside stateStoreName or default run storage for delta state snapshots.",
       "editor": "textfield",
       "default": "SEEN_STATE"
     }

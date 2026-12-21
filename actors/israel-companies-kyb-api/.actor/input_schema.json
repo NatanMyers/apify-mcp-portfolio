@@ -94,21 +94,21 @@
       "sectionDescription": "Track daily new incorporations or status / חברה מפרה changes across scheduled runs without re-billing unchanged entities."
     },
     "seenIds": {
-      "title": "Previously Seen Entity Keys (for onlyNew)",
+      "title": "Previously Seen Entity IDs (for onlyNew)",
       "type": "array",
-      "description": "Optional prior entity keys ('companies:510000011' or '510000011') from n8n/Make to suppress unchanged records.",
+      "description": "Optional prior entity identifiers ('companies:510000011' or '510000011') from n8n/Make to suppress unchanged records.",
       "editor": "stringList"
     },
     "stateStoreName": {
-      "title": "Named Key-Value Store for Delta State",
+      "title": "Delta State Storage Name",
       "type": "string",
-      "description": "Optional Apify Key-Value Store name for persisting seen entities across scheduled runs.",
+      "description": "Optional Apify storage name for persisting seen entities across scheduled runs.",
       "editor": "textfield"
     },
-    "stateKey": {
-      "title": "State Key Name",
+    "stateRecordName": {
+      "title": "Delta State Record Name",
       "type": "string",
-      "description": "Key inside stateStoreName / default KV store for delta baseline.",
+      "description": "Record name inside stateStoreName or default run storage for delta baseline.",
       "editor": "textfield",
       "default": "SEEN_STATE"
     }

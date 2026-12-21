@@ -89,19 +89,19 @@
     "seenIds": {
       "title": "Previously Seen CT Numbers (for onlyNewOrChanged)",
       "type": "array",
-      "description": "Optional list of prior ctNumber keys (or ctNumber::fingerprint strings) from n8n/Make.",
+      "description": "Optional list of prior ctNumber IDs (or ctNumber::fingerprint strings) from n8n/Make.",
       "editor": "stringList"
     },
     "stateStoreName": {
-      "title": "Named Key-Value Store for Delta State",
+      "title": "Delta State Storage Name",
       "type": "string",
-      "description": "Optional Apify Key-Value Store name for persistent protocol change monitoring.",
+      "description": "Optional Apify storage name for persistent protocol change monitoring across scheduled runs.",
       "editor": "textfield"
     },
-    "stateKey": {
-      "title": "State Key Name",
+    "stateRecordName": {
+      "title": "Delta State Record Name",
       "type": "string",
-      "description": "Key inside stateStoreName / default KV store for delta state snapshots.",
+      "description": "Record name inside stateStoreName or default run storage for delta state snapshots.",
       "editor": "textfield",
       "default": "SEEN_STATE"
     }

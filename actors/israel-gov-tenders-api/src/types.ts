@@ -15,6 +15,7 @@ export interface TenderSearchInput {
   onlyNew?: boolean;
   seenIds?: string[];
   stateStoreName?: string;
+  stateRecordName?: string;
   stateKey?: string;
 }
 

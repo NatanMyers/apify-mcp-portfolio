@@ -54,7 +54,7 @@ try {
     onlyNew: inputObj.onlyNew ?? false,
     seenIds: inputObj.seenIds,
     stateStoreName: inputObj.stateStoreName,
-    stateKey: (inputObj.stateKey ?? 'SEEN_STATE').trim() || 'SEEN_STATE',
+    stateKey: (inputObj.stateRecordName ?? inputObj.stateKey ?? 'SEEN_STATE').trim() || 'SEEN_STATE',
   };
 
   log.info('Searching BudgetKey Israeli open procurement data', {
