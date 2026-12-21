@@ -12,14 +12,10 @@
         "type": "string",
         "enum": ["companies", "amutot", "contractors"]
       },
-      "default": ["companies"]
-    },
-    "query": {
-      "title": "Entity Name or Keyword Search (חיפוש חופשי)",
-      "type": "string",
-      "description": "Hebrew or English keyword across selected registries (e.g. 'טכנולוגיה', 'בנק', 'בניה'). Optional if entityNumbers is provided.",
-      "editor": "textfield",
-      "default": ""
+      "default": ["companies"],
+      "prefill": ["companies"],
+      "sectionCaption": "Registries & Entity Lookup",
+      "sectionDescription": "Look up exact Israeli ח.פ. / ע\"ר / contractor license numbers or search by Hebrew/English name across official data.gov.il registries."
     },
     "entityNumbers": {
       "title": "Exact Entity / License Numbers (ח.פ. / מספר עמותה / מספר קבלן)",
@@ -28,19 +24,31 @@
       "editor": "stringList",
       "maxItems": 200
     },
-    "companyNumbers": {
-      "title": "Legacy Alias: Company Numbers (ח.פ.)",
-      "type": "array",
-      "description": "Backward-compatible alias for entityNumbers (1-200 numbers max; capped at 25 on Free tier).",
-      "editor": "stringList",
-      "maxItems": 200
+    "query": {
+      "title": "Entity Name or Keyword Search (חיפוש חופשי)",
+      "type": "string",
+      "description": "Hebrew or English keyword across selected registries (e.g. 'טכנולוגיה', 'בנק', 'בניה'). Optional if entityNumbers is provided.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum total KYB entity records to return (1-500, default 25; capped at 25 per run on Free tier).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25,
+      "prefill": 10
     },
     "activeOnly": {
       "title": "Active / Registered Entities Only",
       "type": "boolean",
       "description": "If true, filters to active companies ('פעילה'), registered Amutot ('רשומה'), and active licensed contractors.",
       "editor": "checkbox",
-      "default": false
+      "default": false,
+      "sectionCaption": "Compliance Filters & Enrichment",
+      "sectionDescription": "Filter by active status, exclude violating companies (חברה מפרה), filter by city, or enrich Amutot with Proper Management status."
     },
     "excludeViolating": {
       "title": "Exclude Violating Companies (ללא חברה מפרה)",
@@ -69,22 +77,21 @@
       "editor": "checkbox",
       "default": true
     },
-    "maxResults": {
-      "title": "Max Results",
-      "type": "integer",
-      "description": "Maximum total KYB entity records to return (1-500, default 25; capped at 25 per run on Free tier).",
-      "editor": "number",
-      "minimum": 1,
-      "maximum": 500,
-      "default": 25,
-      "prefill": 25
+    "companyNumbers": {
+      "title": "Legacy Alias: Company Numbers (ח.פ.)",
+      "type": "array",
+      "description": "Backward-compatible alias for entityNumbers (1-200 numbers max; capped at 25 on Free tier).",
+      "editor": "stringList",
+      "maxItems": 200
     },
     "onlyNew": {
       "title": "Delta Mode: Only New or Status-Changed Entities",
       "type": "boolean",
-      "description": "If true, emits (and bills) only new entities or entities whose status / violating / proper-management state changed.",
+      "description": "If true, emits (and bills) only new entities or entities whose status / violating / proper-management state changed. Empty delta runs cost $0.",
       "editor": "checkbox",
-      "default": false
+      "default": false,
+      "sectionCaption": "Delta Monitoring (onlyNew Alerts)",
+      "sectionDescription": "Track daily new incorporations or status / חברה מפרה changes across scheduled runs without re-billing unchanged entities."
     },
     "seenIds": {
       "title": "Previously Seen Entity Keys (for onlyNew)",

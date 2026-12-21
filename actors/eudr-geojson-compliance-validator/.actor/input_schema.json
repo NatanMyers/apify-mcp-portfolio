@@ -6,8 +6,35 @@
     "geoJson": {
       "title": "GeoJSON Payload (Object or JSON String)",
       "type": ["object", "string"],
-      "description": "Single EUDR GeoJSON FeatureCollection, Feature, or Geometry (passed as JSON object or string) to validate against EC TRACES NT rules.",
-      "editor": "json"
+      "description": "Single EUDR GeoJSON FeatureCollection, Feature, or Geometry (passed as JSON object or string) to validate against EC TRACES NT rules. Leave empty to run built-in Brazil/Ghana samples.",
+      "editor": "json",
+      "sectionCaption": "GeoJSON Plots & Auto-Fix",
+      "sectionDescription": "Paste a GeoJSON object/string, supply a batch list, or point to public HTTPS GeoJSON URLs. Leave blank for zero-argument sample validation.",
+      "prefill": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "ProductionPlace": "Cocoa Farm 01",
+              "ProducerCountry": "GH",
+              "Area": 2.5
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-1.6244, 6.6885],
+                  [-1.621, 6.6885],
+                  [-1.621, 6.6915],
+                  [-1.6244, 6.6915],
+                  [-1.6244, 6.6885]
+                ]
+              ]
+            }
+          }
+        ]
+      }
     },
     "geoJsonList": {
       "title": "Batch of GeoJSON Payloads",
@@ -56,7 +83,10 @@
       "title": "CN / HS Commodity Codes to Screen (Annex I)",
       "type": "array",
       "description": "Optional list of HS/CN codes (e.g. '0901', '4104', '2101 11 00', or objects with exclusion flags) to screen against Delegated Reg. (EU) 2026/2102. Free tier caps total items (GeoJSON + CN codes) at 20 per run.",
-      "editor": "json"
+      "editor": "json",
+      "sectionCaption": "Annex I CN Screening & Operator Obligations",
+      "sectionDescription": "Evaluate HS/CN codes against Delegated Regulation (EU) 2026/2102 and check role-based DDS obligations under Implementing Regulation (EU) 2026/1565.",
+      "prefill": ["0901", "4104", "2101 11 00"]
     },
     "operatorSize": {
       "title": "Operator / Trader Company Size",

@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "eudr-geojson-compliance-validator",
   "title": "EUDR GeoJSON Validator, Auto-Fixer & Annex I",
-  "description": "Pre-flight validator and auto-fixer for EU Deforestation Regulation (EUDR) TRACES NT GeoJSON files (WGS84, 4-ha rule, 6-decimal deduplication, self-intersection/hole detection, country bounds & risk tier) plus Delegated Regulation (EU) 2026/2102 Annex I CN code & deadline checker.",
+  "description": "Validate and auto-fix EUDR TRACES NT GeoJSON plots (WGS84, 4-ha cattle rule, 6-decimal truncation, self-intersection & hole checks) and screen Delegated Regulation (EU) 2026/2102 Annex I CN codes before the Dec 30, 2026 deadline.",
   "version": "1.0",
   "minMemoryMbytes": 128,
   "defaultMemoryMbytes": 256,
@@ -13,7 +13,8 @@
   "input": "./input_schema.json",
   "output": "./output_schema.json",
   "storages": {
-    "dataset": "./dataset_schema.json"
+    "dataset": "./dataset_schema.json",
+    "keyValueStore": "./key_value_store_schema.json"
   },
   "changelog": "./CHANGELOG.md",
   "dockerfile": "../Dockerfile"

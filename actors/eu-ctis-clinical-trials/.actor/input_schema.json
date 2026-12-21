@@ -6,9 +6,12 @@
     "query": {
       "title": "Keyword Search (containAll)",
       "type": "string",
-      "description": "Optional keyword query matched across EU CTIS trial records (e.g. 'oncology', 'GLP-1', 'CAR-T', 'diabetes').",
+      "description": "Optional keyword query matched across EU CTIS trial records (e.g. 'oncology', 'GLP-1', 'CAR-T', 'diabetes'). Leave empty to browse latest trials.",
       "editor": "textfield",
-      "default": ""
+      "default": "",
+      "prefill": "oncology",
+      "sectionCaption": "Clinical Trial Search & Direct CT Lookup",
+      "sectionDescription": "Search the keyless EMA CTIS public registry by keyword, sponsor, condition, or exact EU CT numbers."
     },
     "sponsor": {
       "title": "Sponsor Organization Filter",
@@ -22,11 +25,37 @@
       "description": "Optional condition filter (e.g. 'breast cancer', 'alzheimer').",
       "editor": "textfield"
     },
+    "ctNumbers": {
+      "title": "Specific EU CT Numbers (Direct Lookup)",
+      "type": "array",
+      "description": "Optional list of 1-100 exact EU CT numbers (e.g. ['2026-525995-25-00']) for direct detail lookup. Unknown CT numbers are skipped at $0. Free tier caps at 50 trials per run.",
+      "editor": "stringList",
+      "maxItems": 100
+    },
+    "includeFullDetails": {
+      "title": "Enrich Full Trial Details (Products, NCT IDs, Member States)",
+      "type": "boolean",
+      "description": "When true, fetches /retrieve/{ctNumber} per matching trial to extract NCT/WHO/EudraCT IDs, products, conditions, and member-state status history. Leave false (default) for 5x faster summary searches.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "maxResults": {
+      "title": "Max Trials",
+      "type": "integer",
+      "description": "Maximum clinical trial records to return (1-200, default 25; capped at 50 per run on Free tier).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 25,
+      "prefill": 10
+    },
     "countries": {
       "title": "EU/EEA Member States Filter",
       "type": "array",
       "description": "Optional country names to keep (e.g. ['Germany', 'France', 'Italy', 'Spain']).",
-      "editor": "stringList"
+      "editor": "stringList",
+      "sectionCaption": "Member States, Status & Decision Date Filters",
+      "sectionDescription": "Pre-filter matching trials by EU/EEA country, CTIS status code, or overall decision date window."
     },
     "statusCodes": {
       "title": "CTIS Public Status Codes",
@@ -48,36 +77,14 @@
       "editor": "textfield",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
-    "ctNumbers": {
-      "title": "Specific EU CT Numbers (Direct Lookup)",
-      "type": "array",
-      "description": "Optional list of 1-100 exact EU CT numbers (e.g. ['2026-525995-25-00']) for direct detail lookup. Free tier caps at 50 trials per run.",
-      "editor": "stringList",
-      "maxItems": 100
-    },
-    "includeFullDetails": {
-      "title": "Enrich Full Trial Details (Products, NCT IDs, Member States)",
-      "type": "boolean",
-      "description": "When true, fetches /retrieve/{ctNumber} per matching trial to extract NCT/WHO/EudraCT IDs, products, conditions, and member-state status history. Leave false (default) for 5x faster summary searches.",
-      "editor": "checkbox",
-      "default": false
-    },
-    "maxResults": {
-      "title": "Max Trials",
-      "type": "integer",
-      "description": "Maximum clinical trial records to return (1-250, default 25; capped at 50 per run on Free tier).",
-      "editor": "number",
-      "minimum": 1,
-      "maximum": 250,
-      "default": 25,
-      "prefill": 25
-    },
     "onlyNewOrChanged": {
       "title": "Delta Mode: Only New or Changed Trials",
       "type": "boolean",
-      "description": "If true, emits (and bills) only new trials or trials whose status, member states, decision date, publication update, or results status changed.",
+      "description": "If true, emits (and bills) only new trials or trials whose status, member states, decision date, publication update, or results status changed. Empty delta runs cost $0.",
       "editor": "checkbox",
-      "default": false
+      "default": false,
+      "sectionCaption": "Delta Monitoring (Protocol Change Alerts)",
+      "sectionDescription": "Track newly authorised trials and protocol status updates across scheduled runs without re-billing unchanged trials."
     },
     "seenIds": {
       "title": "Previously Seen CT Numbers (for onlyNewOrChanged)",

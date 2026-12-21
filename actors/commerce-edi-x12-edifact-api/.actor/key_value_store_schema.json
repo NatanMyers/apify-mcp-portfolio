@@ -1,0 +1,13 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Commerce EDI X12 & EDIFACT Key-Value Store Schema",
+  "description": "Organizes the free RUN_SUMMARY translation and HIPAA/PHI guardrail summary stored by the Actor.",
+  "collections": {
+    "runSummary": {
+      "title": "Run Summary",
+      "description": "Free run-level summary with parsed/generated EDI interchange counts, validation warnings, and blocked HIPAA PHI counts.",
+      "key": "RUN_SUMMARY",
+      "contentTypes": ["application/json"]
+    }
+  }
+}

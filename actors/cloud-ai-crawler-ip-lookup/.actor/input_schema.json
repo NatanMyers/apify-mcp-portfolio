@@ -6,21 +6,30 @@
     "ips": {
       "title": "IPv4 / IPv6 Addresses to Classify",
       "type": "array",
-      "description": "Batch of 1-10,000 IPv4 or IPv6 addresses to attribute against official Cloud, CDN, and AI crawler CIDR ranges (capped at 200 total IPs/checks per run on Free tier).",
+      "description": "Batch of 1-10,000 IPv4 or IPv6 addresses to attribute against 21 official Cloud, CDN, and AI crawler CIDR ranges (capped at 200 total IPs/checks per run on Free tier; pass [] for $0).",
       "editor": "stringList",
-      "maxItems": 10000
+      "maxItems": 10000,
+      "sectionCaption": "IP Addresses & Bot Spoof Verification",
+      "sectionDescription": "Classify raw IPv4/IPv6 batches or verify claimed bot user agents (e.g. GPTBot, ClaudeBot, OAI-SearchBot) against live official CIDR feeds.",
+      "prefill": ["104.16.0.1"]
     },
     "checks": {
       "title": "IP + Claimed Bot / User-Agent Spoof Checks",
       "type": "array",
-      "description": "Optional list of { ip, claimedBot } objects (e.g. { ip: '1.2.3.4', claimedBot: 'GPTBot' }) to verify whether a crawler IP is genuine or SPOOFED (counts toward the 200/run Free-tier cap).",
-      "editor": "json"
+      "description": "Optional list of { ip, claimedBot } objects (e.g. { ip: '1.2.3.4', claimedBot: 'GPTBot' }) to verify whether a crawler IP is VERIFIED, SPOOFED, or UNVERIFIABLE (counts toward the 200/run Free-tier cap).",
+      "editor": "json",
+      "prefill": [
+        { "ip": "104.210.140.130", "claimedBot": "OAI-SearchBot" },
+        { "ip": "3.4.12.4", "claimedBot": "GPTBot" }
+      ]
     },
     "includeProviders": {
       "title": "Provider Filter (Optional)",
       "type": "array",
-      "description": "Optional subset of providers to load (e.g. ['aws', 'gcp', 'cloudflare', 'openai', 'anthropic', 'perplexity', 'googlebot', 'bingbot']). Loads all official feeds when omitted.",
-      "editor": "stringList"
+      "description": "Optional subset of providers to load (e.g. ['aws', 'gcp', 'cloudflare', 'openai', 'anthropic', 'perplexity', 'googlebot', 'bingbot']). Loads all 21 official feeds when omitted.",
+      "editor": "stringList",
+      "sectionCaption": "Feed Scope (Optional)",
+      "sectionDescription": "Restrict loaded CIDR feeds for targeted checks, or leave empty to query all 21 live feeds."
     }
   }
 }

@@ -1,0 +1,19 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Israel Companies KYB Key-Value Store Schema",
+  "description": "Organizes the free RUN_SUMMARY metadata and SEEN_STATE delta-monitoring baseline stored by the Actor.",
+  "collections": {
+    "runSummary": {
+      "title": "Run Summary",
+      "description": "Free run-level summary with queried registries, emitted entity counts, delta status, and data.gov.il attribution.",
+      "key": "RUN_SUMMARY",
+      "contentTypes": ["application/json"]
+    },
+    "deltaState": {
+      "title": "Delta Monitoring State",
+      "description": "Baseline of previously seen entity fingerprints written for stateful onlyNew incorporation and status-change alerts.",
+      "key": "SEEN_STATE",
+      "contentTypes": ["application/json"]
+    }
+  }
+}

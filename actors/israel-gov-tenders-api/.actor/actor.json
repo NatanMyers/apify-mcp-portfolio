@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "israel-gov-tenders-api",
   "title": "Israel Gov Tenders & Exemptions (מכרזים)",
-  "description": "Monitor and search Israeli government tenders (מכרזים ממשלתיים), central procurement, sole-source exemptions (פטור ממכרז), contract award volumes, and winning suppliers (ח.פ.) with stateful onlyNew delta alerts and zero-PII JSON output.",
+  "description": "Monitor and search Israeli government tenders (מכרזים ממשלתיים), central procurement, sole-source exemptions (פטור ממכרז), contract award volumes, and winning supplier ח.פ. IDs with stateful onlyNew delta alerts.",
   "version": "2.0",
   "minMemoryMbytes": 128,
   "defaultMemoryMbytes": 256,
@@ -13,7 +13,8 @@
   "input": "./input_schema.json",
   "output": "./output_schema.json",
   "storages": {
-    "dataset": "./dataset_schema.json"
+    "dataset": "./dataset_schema.json",
+    "keyValueStore": "./key_value_store_schema.json"
   },
   "changelog": "./CHANGELOG.md",
   "dockerfile": "../Dockerfile"

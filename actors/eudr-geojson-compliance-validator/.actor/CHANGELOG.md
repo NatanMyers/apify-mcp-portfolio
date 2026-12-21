@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21
+- Added `.actor/key_value_store_schema.json` documenting `RUN_SUMMARY` and `FIXED_GEOJSON_*` Key-Value Store collections.
+- Grouped Console inputs into sections with pre-filled sample GeoJSON & CN codes, added How to Use and FAQ sections to README, and aligned Store metadata.
+
 ## 2026-12-16
 - Added Implementing Regulation (EU) 2026/1565 role obligations (`operator`, `micro_small_primary_operator` Simplified Declaration + postal address + `Y141`, `downstream_operator`/`trader` 0-DDS exemption), Art. 8a Statement Grouping, Art. 15a Contingency notes, and duplicate-plot detection.
 - Added HS6 trailing-zero (`210111`) and 4-digit heading (`3401`) Annex I screening under Delegated Regulation (EU) 2026/2102.

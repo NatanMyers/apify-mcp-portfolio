@@ -1,0 +1,19 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "EUDR GeoJSON Validator Key-Value Store Schema",
+  "description": "Organizes the free RUN_SUMMARY audit metadata and any auto-fixed TRACES NT GeoJSON files exported by the Actor.",
+  "collections": {
+    "runSummary": {
+      "title": "Run Summary",
+      "description": "Free run-level summary with counts of validated GeoJSON payloads, auto-fixed files, Annex I CN code checks, warnings, and compliance disclaimer.",
+      "key": "RUN_SUMMARY",
+      "contentTypes": ["application/json"]
+    },
+    "fixedGeoJson": {
+      "title": "Auto-Fixed TRACES GeoJSON Files",
+      "description": "Cleaned RFC 7946 / EC TRACES NT GeoJSON files generated when autoFix is enabled.",
+      "keyPrefix": "FIXED_GEOJSON_",
+      "contentTypes": ["application/json"]
+    }
+  }
+}

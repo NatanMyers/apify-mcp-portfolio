@@ -8,7 +8,10 @@
       "type": "string",
       "description": "Optional Hebrew or English keywords, tender ID, or supplier name (e.g. 'סייבר', 'ענן', 'בינוי', 'AI'). Leave empty to browse latest tenders and exemptions.",
       "editor": "textfield",
-      "default": ""
+      "default": "",
+      "prefill": "סייבר",
+      "sectionCaption": "Search & Procurement Categories",
+      "sectionDescription": "Search Israeli office tenders, central procurement, and sole-source exemptions (פטור ממכרז) with Hebrew or English keywords."
     },
     "tenderTypes": {
       "title": "Procurement Categories (סוגי מכרזים)",
@@ -19,7 +22,8 @@
         "type": "string",
         "enum": ["office", "central", "exemptions"]
       },
-      "default": ["office", "central", "exemptions"]
+      "default": ["office", "central", "exemptions"],
+      "prefill": ["office", "central", "exemptions"]
     },
     "includeExemptions": {
       "title": "Include Sole-Source Exemptions (כלול פטור ממכרז)",
@@ -28,11 +32,23 @@
       "editor": "checkbox",
       "default": true
     },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of normalized tender/exemption records to return (1-500, default 25; capped at 50 per run on Free tier).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25,
+      "prefill": 10
+    },
     "publisher": {
       "title": "Publisher / Ministry Filter (משרד מפרסם)",
       "type": "string",
       "description": "Optional substring filter on publishing ministry or government agency (e.g. 'משרד האוצר', 'משרד הבריאות').",
-      "editor": "textfield"
+      "editor": "textfield",
+      "sectionCaption": "Ministry, Supplier & Volume Filters",
+      "sectionDescription": "Narrow results by publishing ministry, winning supplier ח.פ., open deadline, date, or minimum contract size in ILS."
     },
     "awardeeEntityId": {
       "title": "Winning Supplier ID Filter (ח.פ. ספק זוכה)",
@@ -61,22 +77,14 @@
       "editor": "number",
       "minimum": 0
     },
-    "maxResults": {
-      "title": "Max Results",
-      "type": "integer",
-      "description": "Maximum number of normalized tender/exemption records to return (1-500, default 25; capped at 50 per run on Free tier).",
-      "editor": "number",
-      "minimum": 1,
-      "maximum": 500,
-      "default": 25,
-      "prefill": 25
-    },
     "onlyNew": {
       "title": "Delta Mode: Only New or Updated Notices",
       "type": "boolean",
-      "description": "If true, emits (and bills) only tenders/exemptions whose ID or status/volume/decision changed relative to seenIds or stateStoreName.",
+      "description": "If true, emits (and bills) only tenders/exemptions whose ID or status/volume/decision changed relative to seenIds or stateStoreName. Empty delta runs cost $0.",
       "editor": "checkbox",
-      "default": false
+      "default": false,
+      "sectionCaption": "Delta Monitoring (onlyNew Alerts)",
+      "sectionDescription": "Enable stateful change detection for daily scheduled n8n/Make/Slack bid alerts so you only pay for newly published or updated notices."
     },
     "seenIds": {
       "title": "Previously Seen Notice IDs (for onlyNew)",

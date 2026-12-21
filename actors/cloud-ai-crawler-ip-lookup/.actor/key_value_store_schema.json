@@ -1,0 +1,13 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Cloud & AI Bot IP Lookup Key-Value Store Schema",
+  "description": "Organizes the free RUN_SUMMARY feed-coverage report (strictly zero-PII; caller IP addresses are never stored here).",
+  "collections": {
+    "runSummary": {
+      "title": "Run Summary",
+      "description": "Free run-level feed coverage summary listing loaded CIDR sources, sourcesNotLoaded, and aggregate classification counts without storing any IP addresses.",
+      "key": "RUN_SUMMARY",
+      "contentTypes": ["application/json"]
+    }
+  }
+}

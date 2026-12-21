@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "cloud-ai-crawler-ip-lookup",
   "title": "Cloud, CDN & Verified AI Bot IP Lookup API",
-  "description": "Classify IPv4/IPv6 addresses in bulk against official machine-published Cloud (AWS, GCP, Oracle, DigitalOcean, Linode), CDN (Cloudflare, Fastly), and Verified AI/Search Crawler (OpenAI GPTBot/SearchBot/ChatGPT/AdsBot, Anthropic ClaudeBot, PerplexityBot, Googlebot, Bingbot, Applebot) CIDR ranges to detect spoofed bots and cloud traffic.",
+  "description": "Classify up to 10,000 IPv4/IPv6 addresses live against 21 official Cloud, CDN, and AI/Search crawler CIDR feeds (AWS, GCP, Oracle, Cloudflare, Fastly, OpenAI, Anthropic ClaudeBot, Perplexity, Googlebot, Bingbot) with spoof detection.",
   "version": "1.0",
   "minMemoryMbytes": 128,
   "defaultMemoryMbytes": 256,
@@ -13,7 +13,8 @@
   "input": "./input_schema.json",
   "output": "./output_schema.json",
   "storages": {
-    "dataset": "./dataset_schema.json"
+    "dataset": "./dataset_schema.json",
+    "keyValueStore": "./key_value_store_schema.json"
   },
   "changelog": "./CHANGELOG.md",
   "dockerfile": "../Dockerfile"

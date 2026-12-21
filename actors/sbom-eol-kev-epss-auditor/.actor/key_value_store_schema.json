@@ -1,0 +1,13 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "SBOM EOL & KEV/EPSS Auditor Key-Value Store Schema",
+  "description": "Organizes the free RUN_SUMMARY EU CRA / CISA KEV / EPSS triage summary stored by the Actor.",
+  "collections": {
+    "runSummary": {
+      "title": "Run Summary",
+      "description": "Free run-level audit summary with audited component counts, CISA KEV hits, EU CRA Article 14 alerts, and upstream feed status.",
+      "key": "RUN_SUMMARY",
+      "contentTypes": ["application/json"]
+    }
+  }
+}
