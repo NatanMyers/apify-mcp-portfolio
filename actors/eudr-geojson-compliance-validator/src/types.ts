@@ -85,6 +85,44 @@ export interface CountryRiskEntry {
   featureCount: number;
 }
 
+export interface CoordinateDiffEntry {
+  featureIndex: number;
+  productionPlace: string | null;
+  ringIndex: number | null;
+  vertexIndex: number | null;
+  reason:
+    | 'SWAPPED_LAT_LON'
+    | 'ROUNDED_6_DECIMALS'
+    | 'STRIPPED_ALTITUDE'
+    | 'DUPLICATE_VERTEX_REMOVED'
+    | 'COLLINEAR_VERTEX_SIMPLIFIED'
+    | 'RING_CLOSED';
+  before: number[] | null;
+  after: number[] | null;
+}
+
+export interface AutoFixPropertyChange {
+  featureIndex: number;
+  key: string;
+  action: 'RENAMED' | 'NORMALIZED' | 'INFERRED' | 'DROPPED';
+  before: unknown;
+  after: unknown;
+}
+
+export interface AutoFixSummary {
+  geometryModified: boolean;
+  propertiesModified: boolean;
+  coordinatesSwappedCount: number;
+  coordinatesRoundedCount: number;
+  altitudesStrippedCount: number;
+  duplicateVerticesRemovedCount: number;
+  collinearVerticesSimplifiedCount: number;
+  ringsClosedCount: number;
+  propertyChanges: AutoFixPropertyChange[];
+  totalCoordinateDiffs: number;
+  coordinateDiffsTruncated: boolean;
+}
+
 export interface GeoJsonValidationResult {
   recordType: 'geojson-validation';
   name: string;
@@ -104,6 +142,8 @@ export interface GeoJsonValidationResult {
   fixedIsValid: boolean | null;
   fixedKvKey: string | null;
   fixedGeoJson: Record<string, unknown> | null;
+  autoFixSummary: AutoFixSummary | null;
+  coordinateDiffs: CoordinateDiffEntry[] | null;
   informationSystemNotes: string[];
   verdictReason: string;
 }

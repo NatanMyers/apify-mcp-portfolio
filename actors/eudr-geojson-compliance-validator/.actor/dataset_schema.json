@@ -18,6 +18,8 @@
       "fixedIsValid": { "type": ["boolean", "null"], "title": "Fixed File Valid" },
       "fixedKvKey": { "type": ["string", "null"], "title": "Fixed GeoJSON KV Key" },
       "fixedGeoJson": { "type": ["object", "null"], "title": "Fixed GeoJSON Object" },
+      "autoFixSummary": { "type": ["object", "null"], "title": "Auto-Fix Change Summary" },
+      "coordinateDiffs": { "type": ["array", "null"], "title": "Before/After Coordinate Diffs" },
       "cnCode": { "type": ["string", "null"], "title": "CN / HS Code" },
       "inScope": { "type": ["boolean", "null"], "title": "In EUDR Scope" },
       "scopeStatus": { "type": ["string", "null"], "title": "Annex I Status" },

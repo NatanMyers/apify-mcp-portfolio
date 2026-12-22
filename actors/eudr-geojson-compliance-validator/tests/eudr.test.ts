@@ -157,7 +157,10 @@ describe('eudr-geojson-compliance-validator', () => {
       ],
     };
 
-    const { fixedGeoJson, validationAfterFix } = autoFixGeoJson({ input: fixable, stripAltitude: true });
+    const { fixedGeoJson, validationAfterFix, autoFixSummary, coordinateDiffs } = autoFixGeoJson({
+      input: fixable,
+      stripAltitude: true,
+    });
     expect(fixedGeoJson).not.toBeNull();
     expect(validationAfterFix?.isValid).toBe(true);
     expect(validationAfterFix?.errorCount).toBe(0);
@@ -165,6 +168,20 @@ describe('eudr-geojson-compliance-validator', () => {
     expect(props.ProducerCountry).toBe('GH');
     expect(props.Area).toBe(3.25);
     expect((fixedGeoJson as any).features[0].geometry.coordinates[0][0]).toHaveLength(2);
+    expect(autoFixSummary).toMatchObject({
+      geometryModified: true,
+      propertiesModified: true,
+      coordinatesSwappedCount: 5,
+      altitudesStrippedCount: 5,
+      duplicateVerticesRemovedCount: 1,
+      ringsClosedCount: 1,
+      coordinateDiffsTruncated: false,
+    });
+    expect(coordinateDiffs).not.toBeNull();
+    expect(coordinateDiffs!.some((d) => d.reason === 'SWAPPED_LAT_LON' && d.before?.[0] === 6.68851234 && d.after?.[0] === -1.624412)).toBe(true);
+    expect(coordinateDiffs!.some((d) => d.reason === 'DUPLICATE_VERTEX_REMOVED' && d.after === null)).toBe(true);
+    expect(coordinateDiffs!.some((d) => d.reason === 'RING_CLOSED' && d.before === null && d.after?.[0] === -1.624412)).toBe(true);
+    expect(autoFixSummary!.propertyChanges.some((p) => p.key === 'area -> Area' && p.before === '3.25' && p.after === 3.25)).toBe(true);
   });
 
   it('evaluates Reg. 2026/2102 Annex I rules, removals, 2027 additions, EUTR no-deferral, and 2025/1093 country tiers', () => {

@@ -177,7 +177,7 @@ try {
     }
 
     if (shouldAutoFix && validation.billable && getRemainingChargeableCount('geojson-autofixed') > 0) {
-      const { fixedGeoJson, validationAfterFix } = autoFixGeoJson({
+      const { fixedGeoJson, validationAfterFix, autoFixSummary, coordinateDiffs } = autoFixGeoJson({
         input: item.geoJson,
         name: validation.name,
         variant: item.variant ?? inputObj.variant ?? 'auto',
@@ -193,6 +193,8 @@ try {
         validation.fixedIsValid = validationAfterFix.isValid;
         validation.fixedKvKey = kvKey;
         validation.fixedGeoJson = fixedGeoJson;
+        validation.autoFixSummary = autoFixSummary;
+        validation.coordinateDiffs = coordinateDiffs;
       }
     }
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22
+- Added `autoFixSummary` (`geometryModified`, `propertiesModified`, per-reason counts, `propertyChanges`) and `coordinateDiffs` (bounded before/after coordinate pairs for swapped lat/lon, 6-decimal rounding, stripped altitude, deduplicated vertices, collinear simplification, and closed rings) so compliance teams can review every mutation with suppliers before TRACES upload.
+
 ## 2026-12-21
 - Added `.actor/key_value_store_schema.json` documenting `RUN_SUMMARY` and `FIXED_GEOJSON_*` Key-Value Store collections.
 - Grouped Console inputs into sections with pre-filled sample GeoJSON & CN codes, added How to Use and FAQ sections to README, and aligned Store metadata.

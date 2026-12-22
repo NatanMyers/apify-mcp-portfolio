@@ -247,6 +247,8 @@ export function validateGeoJsonPayload(params: {
         fixedIsValid: null,
         fixedKvKey: null,
         fixedGeoJson: null,
+        autoFixSummary: null,
+        coordinateDiffs: null,
         informationSystemNotes: INFO_SYSTEM_2026_1565_NOTES,
         verdictReason: 'Rejected: exceeds TRACES 25 MB file size limit (split & group via Art. 8a).',
       };
@@ -273,6 +275,8 @@ export function validateGeoJsonPayload(params: {
         fixedIsValid: null,
         fixedKvKey: null,
         fixedGeoJson: null,
+        autoFixSummary: null,
+        coordinateDiffs: null,
         informationSystemNotes: [],
         verdictReason: 'Unparseable JSON syntax (not billed).',
       };
@@ -318,6 +322,8 @@ export function validateGeoJsonPayload(params: {
       fixedIsValid: null,
       fixedKvKey: null,
       fixedGeoJson: null,
+      autoFixSummary: null,
+      coordinateDiffs: null,
       informationSystemNotes: [],
       verdictReason: 'Invalid GeoJSON root object (not billed).',
     };
@@ -916,6 +922,8 @@ export function validateGeoJsonPayload(params: {
     fixedIsValid: null,
     fixedKvKey: null,
     fixedGeoJson: null,
+    autoFixSummary: null,
+    coordinateDiffs: null,
     informationSystemNotes: INFO_SYSTEM_2026_1565_NOTES,
     verdictReason,
   };
