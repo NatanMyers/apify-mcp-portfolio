@@ -213,13 +213,14 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 7px;
+  padding: 9px 14px;
   border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   border: 1px solid var(--line-strong);
   background: var(--bg-surface);
@@ -418,7 +419,7 @@ h1 {
 .endpoint-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   background: var(--bg-code);
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-sm);
@@ -430,15 +431,11 @@ h1 {
   flex: 1;
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--ink-primary);
   white-space: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.endpoint-box code::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .copy-btn {
@@ -473,19 +470,8 @@ h1 {
   align-items: center;
   font-size: 0.85rem;
   font-weight: 600;
-  margin-bottom: 14px;
-}
-
-.glama-badge {
   padding-top: 12px;
   border-top: 1px solid var(--line-subtle);
-}
-
-.glama-badge img {
-  display: block;
-  max-width: 100%;
-  height: 28px;
-  width: auto;
 }
 
 /* Editorial Workflow Table */
@@ -495,6 +481,7 @@ h1 {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xs);
   overflow-x: auto;
+  max-width: 100%;
 }
 
 .data-table {
@@ -520,6 +507,12 @@ h1 {
   padding: 13px 16px;
   border-bottom: 1px solid var(--line-subtle);
   vertical-align: top;
+}
+
+.data-table td:last-child,
+.data-table th:last-child {
+  white-space: nowrap;
+  text-align: right;
 }
 
 .data-table tr:last-child td {
@@ -550,7 +543,7 @@ h1 {
 .workbench {
   margin-top: 28px;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 24px;
   align-items: start;
 }
@@ -692,6 +685,7 @@ textarea.code-input:focus {
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
+  min-width: 0;
 }
 
 .stat-k {
@@ -704,10 +698,13 @@ textarea.code-input:focus {
 
 .stat-v {
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hash-row {
@@ -887,5 +884,11 @@ textarea.code-input:focus {
 
   .header-inner {
     padding: 12px 16px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 10px 12px;
+    font-size: 0.82rem;
   }
 }
