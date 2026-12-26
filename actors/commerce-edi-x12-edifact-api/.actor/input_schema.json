@@ -6,33 +6,39 @@
     "mode": {
       "title": "Operation Mode",
       "type": "string",
-      "description": "Operation mode: 'auto' (detect EDI string vs JSON generation payload), 'parse', 'validate', or 'generate'.",
+      "description": "Operation mode: 'auto' (detect EDI text vs JSON generation payload), 'parse', 'validate', or 'generate'. Leave inputs blank for a built-in X12 850 + 997 demo run.",
       "editor": "select",
       "enum": ["auto", "parse", "validate", "generate"],
-      "default": "auto"
+      "default": "auto",
+      "prefill": "auto",
+      "sectionCaption": "Document Processing Mode & Input",
+      "sectionDescription": "Paste a raw ANSI X12 or UN/EDIFACT document to parse/validate, or supply structured JSON to generate compliant EDI output. Healthcare HIPAA PHI sets are blocked upfront at $0."
     },
     "ediText": {
       "title": "Raw EDI Payload (X12 or EDIFACT)",
       "type": "string",
-      "description": "Raw ANSI X12 (850/855/856/810/997) or UN/EDIFACT (ORDERS/DESADV/INVOIC) document to parse and validate. Healthcare HIPAA sets (837/835/270/271/etc.) are blocked upfront.",
-      "editor": "textarea"
+      "description": "Raw ANSI X12 (850/855/856/810/997) or UN/EDIFACT (ORDERS/ORDRSP/DESADV/INVOIC) document to parse and validate. Healthcare HIPAA sets (837/835/270/271/etc.) are rejected at $0 before storage.",
+      "editor": "textarea",
+      "prefill": "ISA*00*          *00*          *ZZ*ACMEBUYER      *ZZ*SUPPLIER01     *261216*1200*U*00401*000000101*0*P*>~\nGS*PO*ACMEBUYER*SUPPLIER01*20261216*1200*101*X*004010~\nST*850*0001~\nBEG*00*NE*PO-2026-8841**20261216~\nCUR*BY*USD~\nN1*BY*Acme Retail Corp*92*ACME01~\nN1*SE*Global Wholesale Supply*92*SUP01~\nPO1*1*25*EA*48.50**VN*WIDGET-100~\nPID*F****Industrial Sensor Kit~\nCTT*1~\nSE*9*0001~\nGE*1*101~\nIEA*1*000000101~"
     },
     "generatePayload": {
       "title": "Structured JSON to Generate EDI",
       "type": "object",
-      "description": "JSON document specification ({ standard: 'X12'|'EDIFACT', transactionSet: '850'|'855'|'856'|'810'|'997'|'ORDERS'|'DESADV'|'INVOIC', senderId, receiverId, ... }) to serialize into compliant EDI.",
+      "description": "Structured JSON specification ({ standard: 'X12'|'EDIFACT', transactionSet: '850'|'855'|'856'|'810'|'997'|'ORDERS'|'DESADV'|'INVOIC', senderId, receiverId, documentNumber, items, ... }) to serialize into sanitized, compliant EDI.",
       "editor": "json"
     },
     "documents": {
       "title": "Batch of EDI Strings or Generation Payloads",
       "type": "array",
-      "description": "Optional batch array of raw EDI strings or structured generation objects ({ mode, ediText, generatePayload, name }). Free tier processes up to 50 documents per run; paid plans handle larger batches cleanly.",
-      "editor": "json"
+      "description": "Optional batch array of raw EDI strings or structured document objects ({ mode, ediText, generatePayload, name }). Free tier caps batches at 50 valid documents per run; paid plans process up to 500 per run cleanly.",
+      "editor": "json",
+      "sectionCaption": "Batch & Output Options",
+      "sectionDescription": "Process multiple EDI documents in one call and choose compact structured JSON or full raw segment arrays."
     },
     "includeRawSegments": {
       "title": "Include Full Parsed Segment Array",
       "type": "boolean",
-      "description": "When true, attaches the full parsed segments array alongside structured commercial order/invoice/ASN summaries; set false for smaller, faster payloads.",
+      "description": "When true, attaches the full parsed segments[] array alongside structured commercial PO/invoice/ASN summaries; keep false (default) for smaller, faster payloads.",
       "editor": "checkbox",
       "default": false
     }

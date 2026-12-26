@@ -49,7 +49,7 @@ Platform compute and storage are **included** (`apify-actor-start` stays `$0.000
 ## Late-2026 EUDR Rules & EC TRACES Geometry Checks
 
 - **EC TRACES NT GeoJSON Spec (API V4 v1.3 / Aug 2026):** Enforces WGS84 `[longitude, latitude]` coordinate order with swapped lat/lon detection, 6-decimal truncation checks (catching vertices that collapse after TRACES rounds coordinates to 6 decimals), `DUPLICATE_PLOT_DETECTED` checks across features, unclosed rings, forbidden holes/doughnuts, self-intersecting rings, strict 4-property metadata (`ProducerName`, `ProducerCountry`, `ProductionPlace`, `Area`), 4-hectare polygon requirement with explicit **cattle establishment Point exemption**, and `25 MB` / 1,000-plot / 10,000-plot ceilings.
-- **Optional Auto-Fix Mode (`autoFix: true`) with Coordinate Diff Audit Trail:** Rounds coordinates cleanly, swaps inverted `[lat, lon]` pairs, strips Z altitudes (`stripAltitude`), deduplicates collapsed vertices, closes open rings, fixes property casing/numeric `Area`, saves `FIXED_GEOJSON_N.geojson` in Key-Value Store, and returns structured **`autoFixSummary`** + **`coordinateDiffs`** (`before` / `after` coordinates & change reasons) so compliance teams can review mutations with suppliers before TRACES upload.
+- **Optional Auto-Fix Mode (`autoFix: true`) with Immutable Original & Coordinate Diff Audit Trail:** Emits a byte-exact `originalSha256` on every validated payload so verdicts bind to a specific file version. When `autoFix: true` runs, saves the untouched supplier file as `ORIGINAL_GEOJSON_N.geojson` (`originalKvKey`) alongside the repaired `FIXED_GEOJSON_N.geojson` (`fixedKvKey`, `fixedSha256`), plus structured **`autoFixSummary`** and **`coordinateDiffs`** (`before` / `after` coordinates & change reasons) so compliance teams can review mutations with suppliers before TRACES upload.
 - **Amended Annex I & Operator Obligations (`cnCodes`):** Implements **Delegated Regulation (EU) 2026/2102** (September 17, 2026 removal of cattle leather/hides `4104` and addition of new Annex I wood/coffee/oilseed entries) and **Implementing Regulation (EU) 2026/1565** across `operator`, `micro_small_primary_operator` (one-time Simplified Declaration + postal address in low-risk countries + TARIC `Y141`), and `downstream_operator` / `trader` roles alongside **Regulation (EU) 2025/1093** country risk benchmarking (`low`, `standard`, `high`).
 
 ## Input & Storage Quick Reference
@@ -59,14 +59,14 @@ Zero fields are `required` — empty `{}` API or MCP calls validate two built-in
 | Field | Default | Description |
 | --- | --- | --- |
 | `geoJson` / `geoJsonList` / `geoJsonUrls` | Built-in samples on `{}` | GeoJSON object/string, batch list, or up to 50 public HTTPS URLs |
-| `autoFix` | `false` | Repair TRACES precision/ring/winding issues and export `FIXED_GEOJSON_*.geojson` |
+| `autoFix` | `false` | Repair TRACES precision/ring/winding issues and export `FIXED_GEOJSON_*.geojson` alongside immutable `ORIGINAL_GEOJSON_*.geojson` |
 | `stripAltitude` | `true` | Strip Z elevation values from `[lon, lat, z]` vertices during auto-fix |
 | `variant` / `commodity` | `"auto"` | TRACES Type I / Type II rules and commodity context (`cattle`, `cocoa`, `coffee`, `oil_palm`, `rubber`, `soya`, `wood`) |
 | `cnCodes` | `[]` | List of 4–8 digit HS/CN codes (or detailed exemption objects) |
 | `operatorRole` / `operatorSize` | `"operator"` / `"medium_or_large"` | Operator obligation tier under Regulation (EU) 2025/2650 |
 | `producerCountry` / `establishedBefore20241231` | — / `true` | ISO2 country risk context and Dec 31, 2024 SME cutoff eligibility |
 
-- **Key-Value Store Outputs:** Every run writes a free `RUN_SUMMARY` record (`application/json`) plus optional `FIXED_GEOJSON_N.geojson` files when `autoFix: true` repairs an invalid payload.
+- **Key-Value Store Outputs:** Every run writes a free `RUN_SUMMARY` record (`application/json`). When `autoFix: true` repairs an invalid payload, the Actor archives both the untouched supplier file (`ORIGINAL_GEOJSON_N.geojson`) and the repaired file (`FIXED_GEOJSON_N.geojson`) with matching `originalSha256` and `fixedSha256` hashes.
 - **Security & Runtime Specs:** Pure Node.js 22 (`128–512 MB` RAM), `LIMITED_PERMISSIONS`, zero external AI calls, zero PII stored.
 
 ## n8n, Make & MCP Integration

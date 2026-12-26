@@ -3,6 +3,18 @@
   "type": "object",
   "schemaVersion": 1,
   "properties": {
+    "components": {
+      "title": "Software Components / Runtimes Inventory",
+      "type": "array",
+      "description": "Optional list of { name, version, ecosystem, product, purl } objects to audit against endoflife.date v1, OSV.dev, CISA KEV, and FIRST EPSS. Free tier caps audits at 25 valid components per run; leave all inputs empty for built-in sample audit.",
+      "editor": "json",
+      "sectionCaption": "SBOM Document or Component List",
+      "sectionDescription": "Supply a component inventory array, paste a CycloneDX/SPDX SBOM JSON, or point to a public SBOM URL. Leave empty to run the built-in Node.js / Lodash / PostgreSQL stack demo.",
+      "prefill": [
+        { "name": "nodejs", "product": "nodejs", "version": "18.19.0", "ecosystem": "npm" },
+        { "name": "lodash", "version": "4.17.20", "ecosystem": "npm" }
+      ]
+    },
     "sbom": {
       "title": "CycloneDX or SPDX SBOM JSON",
       "type": ["object", "string"],
@@ -15,12 +27,6 @@
       "description": "Optional public HTTPS URL returning a CycloneDX or SPDX JSON document.",
       "editor": "textfield"
     },
-    "components": {
-      "title": "Software Components / Runtimes Inventory",
-      "type": "array",
-      "description": "Optional list of { name, version, ecosystem, product, purl } objects (e.g. [{ name: 'nodejs', product: 'nodejs', version: '18.19.0' }, { name: 'lodash', version: '4.17.20', ecosystem: 'npm' }]). Free tier caps audits at 25 valid components per run.",
-      "editor": "json"
-    },
     "maxVulnLookupsPerComponent": {
       "title": "Max OSV Vuln Detail Lookups per Component",
       "type": "integer",
@@ -29,7 +35,9 @@
       "minimum": 1,
       "maximum": 25,
       "default": 6,
-      "prefill": 6
+      "prefill": 6,
+      "sectionCaption": "Vulnerability Lookup Depth",
+      "sectionDescription": "Control how many OSV vulnerability detail records are fetched per component to balance speed and depth."
     }
   }
 }

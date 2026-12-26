@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Actor, ActorInputError, log } from 'apify';
 import { checkAnnex1CnCode } from './annex1Checker.js';
 import { autoFixGeoJson } from './autofix.js';
@@ -187,11 +188,19 @@ try {
       });
 
       if (fixedGeoJson && validationAfterFix) {
+        const origKvKey = `ORIGINAL_GEOJSON_${idx + 1}.geojson`;
+        const origRawStr = typeof item.geoJson === 'string' ? item.geoJson : JSON.stringify(item.geoJson);
+        await Actor.setValue(origKvKey, origRawStr, { contentType: 'application/json' });
+
         const kvKey = `FIXED_GEOJSON_${idx + 1}.geojson`;
-        await Actor.setValue(kvKey, fixedGeoJson);
+        const fixedJsonStr = JSON.stringify(fixedGeoJson, null, 2);
+        await Actor.setValue(kvKey, fixedJsonStr, { contentType: 'application/json' });
+
+        validation.originalKvKey = origKvKey;
         validation.autoFixed = true;
         validation.fixedIsValid = validationAfterFix.isValid;
         validation.fixedKvKey = kvKey;
+        validation.fixedSha256 = createHash('sha256').update(fixedJsonStr, 'utf8').digest('hex');
         validation.fixedGeoJson = fixedGeoJson;
         validation.autoFixSummary = autoFixSummary;
         validation.coordinateDiffs = coordinateDiffs;

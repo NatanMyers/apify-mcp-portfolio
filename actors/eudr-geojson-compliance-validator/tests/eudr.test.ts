@@ -36,6 +36,10 @@ describe('eudr-geojson-compliance-validator', () => {
     const res = validateGeoJsonPayload({ input: geo });
     expect(res.isValid).toBe(true);
     expect(res.errorCount).toBe(0);
+    expect(res.originalSha256).toMatch(/^[a-f0-9]{64}$/);
+    const rawStr = JSON.stringify(geo);
+    const resFromStr = validateGeoJsonPayload({ input: rawStr });
+    expect(resFromStr.originalSha256).toBe(res.originalSha256);
     expect(res.countryRiskSummary[0]).toMatchObject({
       countryCode: 'BR',
       riskTier: 'standard',

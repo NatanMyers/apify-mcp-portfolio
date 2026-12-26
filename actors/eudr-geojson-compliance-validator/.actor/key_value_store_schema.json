@@ -9,6 +9,12 @@
       "key": "RUN_SUMMARY",
       "contentTypes": ["application/json"]
     },
+    "originalGeoJson": {
+      "title": "Immutable Original Supplier GeoJSON Files",
+      "description": "Untouched original supplier GeoJSON snapshots saved alongside auto-fixed outputs for auditable before/after diff verification.",
+      "keyPrefix": "ORIGINAL_GEOJSON_",
+      "contentTypes": ["application/json"]
+    },
     "fixedGeoJson": {
       "title": "Auto-Fixed TRACES GeoJSON Files",
       "description": "Cleaned RFC 7946 / EC TRACES NT GeoJSON files generated when autoFix is enabled.",

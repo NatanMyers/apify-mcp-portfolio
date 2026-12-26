@@ -15,10 +15,14 @@ This file provides complete context for any fresh Cloud Antigravity session or w
     - **`LIMITED_PERMISSIONS` on every Actor** so x402 / AGI prepaid autonomous-agent payments work without manual account-wide approval.
     - **Draft-07 `.actor/dataset_schema.json` + `views.overview`** on every Actor for Store preview and Task Examples.
     - **Stateful `onlyNew` delta monitoring** on registry/feed Actors (safe under `LIMITED_PERMISSIONS`, never overwriting a clean baseline on partial upstream errors).
-- **Owner Profile, Communication & Autonomy Rules:**
-  - Owner is a CS student in Israel (Apify username: `nathanmyers`, profile: `https://apify.com/nathanmyers`, payout rail: **Wise**, Israeli Osek Patur / Osek Zair tax-aware).
-  - **Communication Preference:** Write concise, plain-English updates from a business-owner perspective—prioritize revenue/growth impact, current status, and anything genuinely needing a manual click; skip technical details unless they directly affect a business decision. Keep final audit replies concise (<10 lines max).
-  - **Full Portfolio Autonomy:** Keep, cut, unpublish, rename, upgrade, build, and publish whatever maximizes recurring Store net revenue autonomously. Only pause for logins/2FA, KYC, or broken secrets.
+- **Owner Profile, Communication & 3-Agent Operating Loop:**
+  - Owner is a CS student in Israel (Apify username: `nathanmyers`, profile: `https://apify.com/nathanmyers`, payout rail: **Wise**; CS Year 2 Semester A exam lockdown **Jan 1 – Feb 22, 2027** — keep portfolio low-maintenance and defer taxes/payout optimization until real recurring revenue arrives).
+  - **3-Agent Loop (backed by shared Google Doc "Apify & MCP Master Hub"):**
+    - **Gemini Web (Consultant, Research & Direct Gmail):** Handles strategy, ROI checks, Hub updates, direct Gmail replies, and passes full verbatim technical/community emails to Cloud Antigravity.
+    - **Cloud Antigravity (Autonomous Code Worker & Technical Handoff Writer):** Owns codebase, tests, GitHub pushes, explicit Apify API rebuilds (max **3 concurrent builds**; no build-on-push webhook), and live verification. Whenever a task also needs logged-in browser actions or community replies (n8n Community, external GitHub PRs like `punkpeye`, Apify Console icon uploads), finish and verify the repo/Actor side first, then emit **one ready-to-paste prompt for Local Antigravity** with exact URLs, grounded reply copy, and clear browser steps.
+    - **Local Antigravity (Logged-in Chrome Helper):** Executes those browser/reply prompts inside the owner's signed-in Chrome.
+  - **Communication Preference ("Boss Mode"):** Concise, plain-English updates focused on revenue/growth impact, what shipped, commit SHA, and live verification status (skip deep code internals unless they affect a business decision; keep summaries under 10 lines).
+  - **Full Portfolio Autonomy:** Keep, cut, unpublish, rename, upgrade, build, and publish whatever maximizes recurring Store net revenue autonomously (keeping the 2 Wave-2 Actors private until the **Jan 15–16, 2027** Store cap unlock, and leaving live `pricingInfos` untouched). Only pause for logins/2FA, KYC, or broken secrets.
 
 ## 2. Repository Architecture & Commands
 - **GitHub Repo:** `https://github.com/NatanMyers/apify-mcp-portfolio` (`main` branch, public MIT companion integration repository; keep Actor source code private on Apify Store).

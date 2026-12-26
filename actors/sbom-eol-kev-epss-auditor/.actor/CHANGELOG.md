@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-26
+- Grouped Console inputs into sections with a pre-filled Node.js / Lodash inventory sample, added How to Use and FAQ sections to README, and documented `RUN_SUMMARY` Key-Value Store output ahead of Store launch.
+
 ## 2026-12-21
 - Added `.actor/key_value_store_schema.json` documenting `RUN_SUMMARY` audit summary output.
 

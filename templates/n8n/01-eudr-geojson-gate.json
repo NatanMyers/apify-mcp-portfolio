@@ -1,57 +1,57 @@
 {
-  "name": "EUDR Supplier GeoJSON & Annex I Pre-Flight Gate (Pure HTTP)",
+  "name": "EUDR Supplier GeoJSON & Annex I Pre-Flight Gate (Pure HTTP, Hash-First)",
   "nodes": [
     {
       "parameters": {
-        "content": "## How it works\nThis workflow pre-validates supplier farm GeoJSON polygons and Combined Nomenclature (CN) codes against EU Deforestation Regulation (EU 2023/1115, Delegated Reg. 2026/2102, and Impl. Reg. 2026/1565) rules before submitting to EU TRACES NT.\n\n1. **Webhook Intake** receives a supplier GeoJSON object (`geoJson`) or public URL (`geoJsonUrl`) plus optional `cnCodes`.\n2. **Configure EUDR Parameters** sets operator role, commodity context, and keeps **`autoFix` OFF by default** so supplier coordinates are never silently mutated unless you opt in.\n3. **Run EUDR Validator (Pure HTTP)** calls [EUDR GeoJSON Validator, Auto-Fixer & Annex I](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) synchronously using n8n's built-in **HTTP Request** node (zero community-node install needed), with **3 automatic retries** and a dedicated **error branch** so failed checks never drop silently.\n4. **Route Compliance Outcome** splits results into **3 distinct compliance paths** (+ API error path):\n   - `TRACES_READY`: Untouched clean file — safe for downstream TRACES DDS filing.\n   - `NEEDS_SUPPLIER_REVIEW`: Auto-fixed file (`autoFix: true`) — routes to human/supplier sign-off with exact before/after `coordinateDiffs` and `autoFixSummary`.\n   - `SUPPLIER_FIX_REQUIRED`: Invalid / unfixable file — alerts supplier with blocking error codes.\n   - `VALIDATION_ERROR`: Apify HTTP call failed after 3 retries — flags unchecked file so nothing slips through.\n\n## Setup steps\n1. Create a standard **Header Auth** credential in n8n named `Apify Bearer Auth` with Name `Authorization` and Value `Bearer <YOUR_APIFY_TOKEN>`.\n2. (Optional) If you prefer the `@apify/n8n-nodes-apify` community node, you can swap the HTTP Request node 1:1.\n3. Connect Slack, Email, or ERP nodes to each of the 4 terminal output branches.\n\n## How to customize\n- Toggle `autoFix` to `true` in **Configure EUDR Parameters** (or pass `\"autoFix\": true` in the webhook body) to generate repaired `FIXED_GEOJSON_*.geojson` files with full before/after `coordinateDiffs` routed to **Route Auto-Fixed Plot for Review**.",
-        "height": 560,
-        "width": 400,
+        "content": "## How it works\nThis workflow pre-validates supplier farm GeoJSON polygons and Combined Nomenclature (CN) codes against EU Deforestation Regulation (EU 2023/1115, Delegated Reg. 2026/2102, and Impl. Reg. 2026/1565) rules before submitting to EU TRACES NT.\n\n1. **Webhook Intake & Snapshot Freeze:** Receives inline `geoJson` or downloads `geoJsonUrl` **once** upfront so a mutable supplier URL cannot change between hashing and validation. Keeps **`autoFix` OFF by default**.\n2. **Hash First & Deduplicate:** Hashes the exact incoming bytes with n8n's built-in **Crypto (SHA-256)** node and checks workflow static data before calling Apify. Repeat submissions of the same byte-for-byte hash route to `DUPLICATE_HASH_SKIPPED` (`$0` billed).\n3. **No Blind Retry on Paid Sync Call:** Calls [EUDR GeoJSON Validator, Auto-Fixer & Annex I](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) via built-in **HTTP Request** with `retryOnFail: false` and an explicit error branch (`VALIDATION_UNKNOWN`, `fileChecked: false`). Because a timeout on a pay-per-event sync call can mean the run already completed and billed, timeouts are surfaced as unknown instead of double-billing.\n4. **Immutable Original + 3-Way Compliance Routing:** Carries `fileSha256` and the untouched `originalSnapshot` through every branch:\n   - `TRACES_READY`: Untouched clean file bound to `originalSha256`.\n   - `NEEDS_SUPPLIER_REVIEW`: Auto-fixed file (`autoFix: true`) paired with `originalSha256`, `fixedSha256`, `originalKvKey` (`ORIGINAL_GEOJSON_*.geojson`), `fixedKvKey` (`FIXED_GEOJSON_*.geojson`), `autoFixSummary`, and `coordinateDiffs`.\n   - `SUPPLIER_FIX_REQUIRED`: Invalid file with blocking TRACES error codes.\n   - `DUPLICATE_HASH_SKIPPED` / `VALIDATION_UNKNOWN` / `SNAPSHOT_FETCH_ERROR`: Safe operational guardrails.\n\n## Setup steps\n1. Create a standard **Header Auth** credential in n8n named `Apify Bearer Auth` with Name `Authorization` and Value `Bearer <YOUR_APIFY_TOKEN>`.\n2. Connect Slack, Email, or ERP nodes to each terminal output branch.\n3. (Optional) Pass `\"autoFix\": true` to generate repaired GeoJSON files routed to `NEEDS_SUPPLIER_REVIEW`, or `\"forceRevalidate\": true` to bypass the duplicate-hash cache.",
+        "height": 620,
+        "width": 440,
         "color": 3
       },
       "id": "sticky-overview-eudr",
       "name": "Overview Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-680, -180]
+      "position": [-960, -240]
     },
     {
       "parameters": {
-        "content": "### 1. Intake & Policy Config\nReceive supplier GeoJSON / URL / CN codes. `autoFix` defaults to `false` (validate-only).",
+        "content": "### 1. Intake & Immutable Snapshot\nFreeze `geoJsonUrl` into a single byte snapshot (safe 2x retry on free GET) before hashing.",
         "height": 140,
-        "width": 440,
+        "width": 700,
         "color": 4
       },
       "id": "sticky-intake-eudr",
       "name": "Intake Section Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-240, -180]
+      "position": [-480, -240]
     },
     {
       "parameters": {
-        "content": "### 2. Pure-HTTP Validation (3x Retry + Error Branch)\nBuilt-in HTTP Request node calling Apify synchronous endpoint; failures route to `VALIDATION_ERROR`.",
+        "content": "### 2. SHA-256 Hash-First Dedup & No-Retry Paid Call\nHash exact bytes first, skip duplicate hashes, and route API timeouts to `VALIDATION_UNKNOWN` without blind retries.",
         "height": 140,
-        "width": 520,
+        "width": 980,
         "color": 5
       },
       "id": "sticky-http-eudr",
       "name": "Validation Section Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [240, -180]
+      "position": [260, -240]
     },
     {
       "parameters": {
-        "content": "### 3. Four-Way Compliance & Safety Outcomes\nSeparates untouched `TRACES_READY` plots from auto-fixed `NEEDS_SUPPLIER_REVIEW` (with coordinate diffs), `SUPPLIER_FIX_REQUIRED`, and `VALIDATION_ERROR`.",
+        "content": "### 3. Auditable Compliance Outcomes\nEvery verdict carries `fileSha256` and immutable original references (`ORIGINAL_GEOJSON_*` + `FIXED_GEOJSON_*` + `coordinateDiffs`).",
         "height": 140,
-        "width": 420,
+        "width": 520,
         "color": 6
       },
       "id": "sticky-outcomes-eudr",
       "name": "Outcomes Section Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [800, -180]
+      "position": [1280, -240]
     },
     {
       "parameters": {
@@ -64,7 +64,7 @@
       "name": "Receive Supplier GeoJSON Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [-200, 60],
+      "position": [-440, 60],
       "webhookId": "eudr-geojson-preflight"
     },
     {
@@ -97,6 +97,12 @@
               "type": "boolean"
             },
             {
+              "id": "eudr-cfg-force",
+              "name": "forceRevalidate",
+              "value": "={{ $json.body?.forceRevalidate ?? false }}",
+              "type": "boolean"
+            },
+            {
               "id": "eudr-cfg-geojson",
               "name": "geoJson",
               "value": "={{ $json.body?.geoJson ?? null }}",
@@ -122,7 +128,225 @@
       "name": "Configure EUDR Parameters",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [40, 60]
+      "position": [-220, 60]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-url",
+              "leftValue": "={{ Boolean($json.geoJsonUrl && !$json.geoJsonUrl.includes('example.com') && !$json.geoJson) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-has-url",
+      "name": "Has Supplier File URL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [0, 60]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.geoJsonUrl }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "downloadedRawGeoJson"
+            }
+          }
+        }
+      },
+      "id": "http-download-snapshot",
+      "name": "Download Immutable File Snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, -40],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eudr-fetch-err-status",
+              "name": "complianceStatus",
+              "value": "SNAPSHOT_FETCH_ERROR",
+              "type": "string"
+            },
+            {
+              "id": "eudr-fetch-err-checked",
+              "name": "fileChecked",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-fetch-err-billed",
+              "name": "billed",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-fetch-err-url",
+              "name": "geoJsonUrl",
+              "value": "={{ $('Configure EUDR Parameters').first().json.geoJsonUrl || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-fetch-err-msg",
+              "name": "errorMessage",
+              "value": "={{ $json.error?.message || $json.message || 'Could not download supplier GeoJSON URL before hashing.' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-fetch-err-action",
+              "name": "actionRequired",
+              "value": "Supplier GeoJSON URL could not be fetched (no Apify validation was called or billed). Verify the URL and resend.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-snapshot-fetch-error",
+      "name": "Handle Snapshot Fetch Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure EUDR Parameters').first().json;\nconst incoming = $input.first()?.json ?? {};\nlet originalSnapshot = '';\nif (typeof incoming.downloadedRawGeoJson === 'string' && incoming.downloadedRawGeoJson.length > 0) {\n  originalSnapshot = incoming.downloadedRawGeoJson;\n} else if (typeof cfg.geoJson === 'string' && cfg.geoJson.length > 0) {\n  originalSnapshot = cfg.geoJson;\n} else if (cfg.geoJson && typeof cfg.geoJson === 'object' && Object.keys(cfg.geoJson).length > 0) {\n  originalSnapshot = JSON.stringify(cfg.geoJson);\n}\nreturn [{\n  json: {\n    ...cfg,\n    originalSnapshot,\n    hasSnapshot: originalSnapshot.length > 0,\n    snapshotSource: typeof incoming.downloadedRawGeoJson === 'string' ? cfg.geoJsonUrl : 'inline-webhook',\n    snapshotCapturedAt: new Date().toISOString(),\n  },\n}];"
+      },
+      "id": "code-prepare-snapshot",
+      "name": "Freeze Immutable Snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 20]
+    },
+    {
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ $json.originalSnapshot || '' }}",
+        "dataPropertyName": "fileSha256",
+        "encoding": "hex"
+      },
+      "id": "crypto-sha256",
+      "name": "Hash Snapshot (SHA-256)",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [640, 20]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenHashes || typeof staticData.seenHashes !== 'object') {\n  staticData.seenHashes = {};\n}\nconst hash = item.hasSnapshot ? item.fileSha256 : '';\nconst priorVerdict = hash && !item.forceRevalidate ? (staticData.seenHashes[hash] ?? null) : null;\nreturn [{\n  json: {\n    ...item,\n    fileSha256: hash,\n    isDuplicateHash: Boolean(priorVerdict),\n    priorVerdict,\n  },\n}];"
+      },
+      "id": "code-check-dup",
+      "name": "Check Duplicate File Hash",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [840, 20]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-is-dup",
+              "leftValue": "={{ $json.isDuplicateHash }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-duplicate-hash",
+      "name": "Is Duplicate File Hash?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1040, 20]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eudr-dup-status",
+              "name": "complianceStatus",
+              "value": "DUPLICATE_HASH_SKIPPED",
+              "type": "string"
+            },
+            {
+              "id": "eudr-dup-checked",
+              "name": "fileChecked",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-dup-billed",
+              "name": "billed",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-dup-hash",
+              "name": "fileSha256",
+              "value": "={{ $json.fileSha256 }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-dup-prior",
+              "name": "priorVerdict",
+              "value": "={{ $json.priorVerdict }}",
+              "type": "object"
+            },
+            {
+              "id": "eudr-dup-reason",
+              "name": "verdictReason",
+              "value": "Exact byte-for-byte GeoJSON SHA-256 hash was already validated. Reused prior verdict without calling or re-billing Apify. Pass forceRevalidate=true to override.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-duplicate-skip",
+      "name": "Skip Duplicate File Hash",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1280, -120]
     },
     {
       "parameters": {
@@ -132,7 +356,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ geoJson: $json.geoJson || undefined, geoJsonUrls: $json.geoJsonUrl && !$json.geoJsonUrl.includes('example.com') ? [$json.geoJsonUrl] : undefined, commodity: $json.commodity, producerCountry: $json.producerCountry, operatorRole: $json.operatorRole, autoFix: $json.autoFix, stripAltitude: true, cnCodes: Array.isArray($json.cnCodes) && $json.cnCodes.length > 0 ? $json.cnCodes : undefined }) }}",
+        "jsonBody": "={{ JSON.stringify({ geoJson: $json.hasSnapshot ? $json.originalSnapshot : undefined, commodity: $json.commodity, producerCountry: $json.producerCountry, operatorRole: $json.operatorRole, autoFix: $json.autoFix, stripAltitude: true, cnCodes: Array.isArray($json.cnCodes) && $json.cnCodes.length > 0 ? $json.cnCodes : undefined }) }}",
         "options": {
           "timeout": 125000,
           "response": {
@@ -143,19 +367,78 @@
         }
       },
       "id": "http-eudr-validator",
-      "name": "Run EUDR Validator (Pure HTTP)",
+      "name": "Run EUDR Validator (Pure HTTP, No Blind Retry)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [300, 60],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
+      "position": [1280, 100],
+      "retryOnFail": false,
       "onError": "continueErrorOutput",
       "credentials": {
         "httpHeaderAuth": {
           "name": "Apify Bearer Auth"
         }
       }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eudr-unk-status",
+              "name": "complianceStatus",
+              "value": "VALIDATION_UNKNOWN",
+              "type": "string"
+            },
+            {
+              "id": "eudr-unk-checked",
+              "name": "fileChecked",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-unk-human",
+              "name": "requiresHumanReview",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "eudr-unk-hash",
+              "name": "fileSha256",
+              "value": "={{ $('Check Duplicate File Hash').first().json.fileSha256 || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-unk-msg",
+              "name": "errorMessage",
+              "value": "={{ $json.error?.message || $json.message || 'Apify sync validation request failed or timed out.' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-unk-action",
+              "name": "actionRequired",
+              "value": "Validation outcome is UNKNOWN. No automatic retry was issued because a timed-out sync call can still complete and bill on Apify. Inspect recent Actor runs for this fileSha256 before re-running.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-eudr-api-unknown",
+      "name": "Handle Unknown / Timed-Out Validation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1520, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Check Duplicate File Hash').first().json;\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenHashes || typeof staticData.seenHashes !== 'object') {\n  staticData.seenHashes = {};\n}\nconst items = $input.all();\nreturn items.map((entry) => {\n  const data = entry.json ?? {};\n  const resolvedSha256 = data.originalSha256 || ctx.fileSha256 || null;\n  if (data.recordType === 'geojson-validation' && resolvedSha256) {\n    const verdictStatus =\n      data.isValid === true && !data.autoFixSummary?.geometryModified && !data.autoFixSummary?.propertiesModified\n        ? 'TRACES_READY'\n        : data.autoFixed === true && data.fixedIsValid === true\n          ? 'NEEDS_SUPPLIER_REVIEW'\n          : 'SUPPLIER_FIX_REQUIRED';\n    staticData.seenHashes[resolvedSha256] = {\n      verdictStatus,\n      validatedAt: new Date().toISOString(),\n      originalKvKey: data.originalKvKey ?? null,\n      fixedKvKey: data.fixedKvKey ?? null,\n      fixedSha256: data.fixedSha256 ?? null,\n      verdictReason: data.verdictReason ?? null,\n    };\n    const keys = Object.keys(staticData.seenHashes);\n    if (keys.length > 500) {\n      delete staticData.seenHashes[keys[0]];\n    }\n  }\n  return {\n    json: {\n      ...data,\n      fileSha256: resolvedSha256,\n      snapshotSource: ctx.snapshotSource,\n      originalSnapshot: ctx.hasSnapshot ? ctx.originalSnapshot : null,\n    },\n  };\n});"
+      },
+      "id": "code-record-hash",
+      "name": "Record Hash & Preserve Original",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1520, 40]
     },
     {
       "parameters": {
@@ -218,7 +501,7 @@
       "name": "Route Compliance Outcome",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
-      "position": [560, 0]
+      "position": [1740, 40]
     },
     {
       "parameters": {
@@ -250,9 +533,21 @@
               "type": "string"
             },
             {
+              "id": "eudr-pass-hash",
+              "name": "fileSha256",
+              "value": "={{ $json.fileSha256 || $json.originalSha256 || '' }}",
+              "type": "string"
+            },
+            {
               "id": "eudr-pass-summary",
               "name": "verdictReason",
               "value": "={{ $json.verdictReason }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-pass-orig",
+              "name": "originalSnapshot",
+              "value": "={{ $json.originalSnapshot || '' }}",
               "type": "string"
             }
           ]
@@ -263,7 +558,7 @@
       "name": "Prepare TRACES-Ready Output",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [860, -80]
+      "position": [2020, -100]
     },
     {
       "parameters": {
@@ -295,16 +590,34 @@
               "type": "string"
             },
             {
-              "id": "eudr-review-geom-mod",
-              "name": "geometryModified",
-              "value": "={{ Boolean($json.autoFixSummary?.geometryModified) }}",
-              "type": "boolean"
+              "id": "eudr-review-orig-hash",
+              "name": "originalSha256",
+              "value": "={{ $json.originalSha256 || $json.fileSha256 || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-review-fixed-hash",
+              "name": "fixedSha256",
+              "value": "={{ $json.fixedSha256 || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "eudr-review-orig-kv",
+              "name": "originalKvKey",
+              "value": "={{ $json.originalKvKey || '' }}",
+              "type": "string"
             },
             {
               "id": "eudr-review-kv",
               "name": "fixedKvKey",
               "value": "={{ $json.fixedKvKey || '' }}",
               "type": "string"
+            },
+            {
+              "id": "eudr-review-geom-mod",
+              "name": "geometryModified",
+              "value": "={{ Boolean($json.autoFixSummary?.geometryModified) }}",
+              "type": "boolean"
             },
             {
               "id": "eudr-review-summary",
@@ -325,9 +638,15 @@
               "type": "array"
             },
             {
+              "id": "eudr-review-orig-snap",
+              "name": "originalSnapshot",
+              "value": "={{ $json.originalSnapshot || '' }}",
+              "type": "string"
+            },
+            {
               "id": "eudr-review-reason",
               "name": "verdictReason",
-              "value": "Auto-fix produced a TRACES-valid file, but supplier coordinates or metadata were modified. Review coordinateDiffs and confirm with the supplier before TRACES submission.",
+              "value": "Auto-fix produced a TRACES-valid file, but supplier coordinates or metadata were modified. Compare originalSnapshot / originalKvKey (originalSha256) against fixedKvKey (fixedSha256) and coordinateDiffs with the supplier before TRACES submission.",
               "type": "string"
             }
           ]
@@ -338,7 +657,7 @@
       "name": "Route Auto-Fixed Plot for Review",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [860, 100]
+      "position": [2020, 80]
     },
     {
       "parameters": {
@@ -370,6 +689,12 @@
               "type": "string"
             },
             {
+              "id": "eudr-fail-hash",
+              "name": "fileSha256",
+              "value": "={{ $json.fileSha256 || $json.originalSha256 || '' }}",
+              "type": "string"
+            },
+            {
               "id": "eudr-fail-errors",
               "name": "blockingErrors",
               "value": "={{ $json.errors || [] }}",
@@ -389,52 +714,7 @@
       "name": "Build Supplier Rejection Alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [860, 280]
-    },
-    {
-      "parameters": {
-        "mode": "manual",
-        "assignments": {
-          "assignments": [
-            {
-              "id": "eudr-err-status",
-              "name": "complianceStatus",
-              "value": "VALIDATION_ERROR",
-              "type": "string"
-            },
-            {
-              "id": "eudr-err-checked",
-              "name": "fileChecked",
-              "value": false,
-              "type": "boolean"
-            },
-            {
-              "id": "eudr-err-human",
-              "name": "requiresHumanReview",
-              "value": true,
-              "type": "boolean"
-            },
-            {
-              "id": "eudr-err-msg",
-              "name": "errorMessage",
-              "value": "={{ $json.error?.message || $json.message || 'Apify validation HTTP request failed after 3 retries.' }}",
-              "type": "string"
-            },
-            {
-              "id": "eudr-err-action",
-              "name": "actionRequired",
-              "value": "File was NOT validated because the API call failed after 3 retries. Do NOT submit to TRACES — inspect Apify credentials/connectivity and re-run.",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "set-eudr-api-error",
-      "name": "Handle Validation API Failure",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [560, 260]
+      "position": [2020, 260]
     }
   ],
   "connections": {
@@ -453,25 +733,123 @@
       "main": [
         [
           {
-            "node": "Run EUDR Validator (Pure HTTP)",
+            "node": "Has Supplier File URL?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Run EUDR Validator (Pure HTTP)": {
+    "Has Supplier File URL?": {
       "main": [
         [
           {
-            "node": "Route Compliance Outcome",
+            "node": "Download Immutable File Snapshot",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Handle Validation API Failure",
+            "node": "Freeze Immutable Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Immutable File Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Freeze Immutable Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Snapshot Fetch Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freeze Immutable Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Hash Snapshot (SHA-256)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Snapshot (SHA-256)": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate File Hash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate File Hash": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate File Hash?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate File Hash?": {
+      "main": [
+        [
+          {
+            "node": "Skip Duplicate File Hash",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run EUDR Validator (Pure HTTP, No Blind Retry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run EUDR Validator (Pure HTTP, No Blind Retry)": {
+      "main": [
+        [
+          {
+            "node": "Record Hash & Preserve Original",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Unknown / Timed-Out Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Hash & Preserve Original": {
+      "main": [
+        [
+          {
+            "node": "Route Compliance Outcome",
             "type": "main",
             "index": 0
           }

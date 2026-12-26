@@ -1,6 +1,13 @@
 Audit **CycloneDX and SPDX SBOMs** or software inventories against four authoritative open feeds — **endoflife.date v1**, **OSV.dev batch**, **CISA Known Exploited Vulnerabilities (KEV)**, and **FIRST EPSS** — with prioritized **EU Cyber Resilience Act (CRA) Article 14** 24h/72h reporting flags (enforced since **September 11, 2026**, carrying penalties up to EUR 15M or 2.5% of global annual turnover).
 
-Built in pure-HTTP, zero-PII Node.js 22 (`128–256 MB` RAM, **`LIMITED_PERMISSIONS`**, no browsers or embedded LLMs) for DevSecOps CI/CD gates, MSP/vCISO compliance monitoring, n8n/Make alerting, and MCP agents.
+Built in pure-HTTP, zero-PII Node.js 22 (`128–256 MB` RAM, **`LIMITED_PERMISSIONS`**, no browsers or embedded LLMs) for DevSecOps CI/CD gates, MSP/vCISO compliance monitoring, n8n/Make alerting, and MCP agents — giving you roughly **625 audited components per month on Apify's free `$5` plan**.
+
+## How to Use
+
+1. Click **Try for free** to open the pre-filled Node.js 18 + Lodash component inventory example.
+2. Edit **Software Components / Runtimes Inventory** (`components`), paste a **CycloneDX or SPDX SBOM JSON** (`sbom`), or point to a public manifest URL (`sbomUrl`).
+3. Leave **Max OSV Vuln Detail Lookups per Component** at `6` for sub-5s CI/CD triage, or raise it up to `25` for deep historical CVE audits.
+4. Click **Start** to inspect KEV-first prioritized findings in the **Dataset** tab, view the free **`RUN_SUMMARY`** in Key-Value Store, or integrate with GitHub Actions, n8n, Make, or MCP.
 
 ## Sample Output
 
@@ -42,16 +49,19 @@ Platform compute and network costs are **included** (`apify-actor-start` stays `
   - **CISA KEV Catalog:** Surfaces active exploitation and ransomware campaign associations (`knownRansomwareCampaignUse`) plus federal remediation due dates.
   - **FIRST EPSS API:** Queries batched 30-day exploitation probability scores within URL query bounds (`<= 1,800` chars per batch) for reliable large-SBOM execution.
 
-## Input Quick Reference
+## Input & Storage Quick Reference
 
 Zero fields are `required` — empty `{}` audits a built-in Node.js / Lodash / PostgreSQL sample stack in ~3 seconds.
 
 | Field | Default | Description |
 | --- | --- | --- |
+| `components` | Sample stack on `{}` | Array of `{ name, version, ecosystem, product, purl, cveIds }` (pass `[]` for `$0` no-op) |
 | `sbom` | — | CycloneDX JSON (`bomFormat: "CycloneDX"`) or SPDX JSON document |
 | `sbomUrl` | — | Public HTTPS URL returning a CycloneDX or SPDX JSON manifest |
-| `components` | Sample stack on `{}` | Array of `{ name, version, ecosystem, product, purl, cveIds }` (pass `[]` for `$0` no-op) |
 | `maxVulnLookupsPerComponent` | `6` | Detail OSV lookups per component (`1–25`; keep `<=6` for fast, low-cost runs) |
+
+- **Key-Value Store Outputs:** Every run writes a free `RUN_SUMMARY` record (`application/json`) summarizing total components audited, KEV/EU CRA Article 14 alert counts, EOL detections, and upstream feed status.
+- **Security & Runtime Specs:** Pure Node.js 22 (`128–256 MB` RAM), `LIMITED_PERMISSIONS`, zero browsers, zero embedded LLMs, zero PII stored.
 
 ## n8n, Make & MCP Integration
 
@@ -64,6 +74,17 @@ curl -X POST "https://api.apify.com/v2/acts/nathanmyers~sbom-eol-kev-epss-audito
   -H "Content-Type: application/json" \
   -d '{"components":[{"name":"nodejs","product":"nodejs","version":"18.19.0","ecosystem":"npm"},{"name":"org.apache.logging.log4j:log4j-core","version":"2.14.1","purl":"pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1"}]}'
 ```
+
+## FAQ & Troubleshooting
+
+### Why are CISA KEV vulnerabilities ranked above high-EPSS CVEs?
+Newly added CISA KEV entries often have `<1%` or missing EPSS scores on listing day even though active exploitation is confirmed in the wild. Under EU CRA Article 14, actively exploited vulnerabilities trigger mandatory 24h early-warning and 72h notification windows, so KEV hits are always sorted to the top with `euCraArticle14Alert: true`.
+
+### Which package ecosystems and SBOM formats are supported?
+CycloneDX JSON, SPDX JSON, and custom `components[]` arrays across `npm` (including scoped `@org/pkg` PURLs), `PyPI`, `Maven`, `Go`, `crates.io`, `NuGet`, `RubyGems`, and `Packagist`, plus runtime EOL tracking for Node.js, Python, PostgreSQL, Nginx, Alpine, Debian, Kubernetes, and more.
+
+### How do I audit an SBOM with more than 25 components?
+Free-tier accounts are capped at 25 components per run without failing the run. Upgrading to any paid Apify plan unlocks full enterprise SBOM manifests while keeping platform compute included.
 
 ## More Zero-PII Compliance & B2B Data APIs
 

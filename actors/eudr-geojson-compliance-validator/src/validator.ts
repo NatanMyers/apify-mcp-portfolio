@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { isPointInsideCountryBounds, VALID_ISO2_COUNTRIES } from './countryBounds.js';
 import { classifyCountryRisk } from './countryRisk.js';
 import type {
@@ -217,6 +218,12 @@ export function validateGeoJsonPayload(params: {
 
   let parsed: unknown = params.input;
   let byteSize = 0;
+  const originalSha256 =
+    typeof params.input === 'string'
+      ? createHash('sha256').update(params.input, 'utf8').digest('hex')
+      : params.input !== null && params.input !== undefined
+        ? createHash('sha256').update(JSON.stringify(params.input), 'utf8').digest('hex')
+        : null;
 
   if (typeof params.input === 'string') {
     const cleanStrInput = params.input.replace(/^\uFEFF/, '');
@@ -230,6 +237,8 @@ export function validateGeoJsonPayload(params: {
         variantChecked: variantReq === 'TypeII' ? 'TypeII' : 'TypeI',
         featureCount: 0,
         byteSize,
+        originalSha256,
+        originalKvKey: null,
         errorCount: 1,
         warningCount: 0,
         errors: [
@@ -246,6 +255,7 @@ export function validateGeoJsonPayload(params: {
         autoFixed: false,
         fixedIsValid: null,
         fixedKvKey: null,
+        fixedSha256: null,
         fixedGeoJson: null,
         autoFixSummary: null,
         coordinateDiffs: null,
@@ -264,6 +274,8 @@ export function validateGeoJsonPayload(params: {
         variantChecked: variantReq === 'TypeII' ? 'TypeII' : 'TypeI',
         featureCount: 0,
         byteSize,
+        originalSha256,
+        originalKvKey: null,
         errorCount: 1,
         warningCount: 0,
         errors: [{ code: 'INVALID_JSON_SYNTAX', severity: 'error', message: `Invalid JSON syntax: ${(err as Error).message}` }],
@@ -274,6 +286,7 @@ export function validateGeoJsonPayload(params: {
         autoFixed: false,
         fixedIsValid: null,
         fixedKvKey: null,
+        fixedSha256: null,
         fixedGeoJson: null,
         autoFixSummary: null,
         coordinateDiffs: null,
@@ -311,6 +324,8 @@ export function validateGeoJsonPayload(params: {
       variantChecked: variantReq === 'TypeII' ? 'TypeII' : 'TypeI',
       featureCount: 0,
       byteSize,
+      originalSha256,
+      originalKvKey: null,
       errorCount: errors.length,
       warningCount: 0,
       errors,
@@ -321,6 +336,7 @@ export function validateGeoJsonPayload(params: {
       autoFixed: false,
       fixedIsValid: null,
       fixedKvKey: null,
+      fixedSha256: null,
       fixedGeoJson: null,
       autoFixSummary: null,
       coordinateDiffs: null,
@@ -911,6 +927,8 @@ export function validateGeoJsonPayload(params: {
     variantChecked,
     featureCount: features.length,
     byteSize,
+    originalSha256,
+    originalKvKey: null,
     errorCount: errors.length,
     warningCount: dedupedWarnings.length,
     errors,
@@ -921,6 +939,7 @@ export function validateGeoJsonPayload(params: {
     autoFixed: false,
     fixedIsValid: null,
     fixedKvKey: null,
+    fixedSha256: null,
     fixedGeoJson: null,
     autoFixSummary: null,
     coordinateDiffs: null,

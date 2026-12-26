@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26
+- Added byte-exact `originalSha256` on every GeoJSON validation record so compliance verdicts always bind to the exact incoming file version.
+- When `autoFix: true` repairs a payload, archived the untouched original supplier file in Key-Value Store (`ORIGINAL_GEOJSON_N.geojson` / `originalKvKey`) alongside the repaired `FIXED_GEOJSON_N.geojson` and its matching `fixedSha256` for end-to-end diff auditability.
+
 ## 2026-12-22
 - Added `autoFixSummary` (`geometryModified`, `propertiesModified`, per-reason counts, `propertyChanges`) and `coordinateDiffs` (bounded before/after coordinate pairs for swapped lat/lon, 6-decimal rounding, stripped altitude, deduplicated vertices, collinear simplification, and closed rings) so compliance teams can review every mutation with suppliers before TRACES upload.
 

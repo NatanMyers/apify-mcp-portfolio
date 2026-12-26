@@ -138,9 +138,12 @@ export interface GeoJsonValidationResult {
   geometryTypes: string[];
   countryRiskSummary: CountryRiskEntry[];
   totalComputedHectares: number;
+  originalSha256: string | null;
+  originalKvKey: string | null;
   autoFixed: boolean;
   fixedIsValid: boolean | null;
   fixedKvKey: string | null;
+  fixedSha256: string | null;
   fixedGeoJson: Record<string, unknown> | null;
   autoFixSummary: AutoFixSummary | null;
   coordinateDiffs: CoordinateDiffEntry[] | null;
