@@ -3,12 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Free EUDR TRACES NT GeoJSON Pre-Flight Validator (Browser Quick-Checker)</title>
+    <title>Free EUDR TRACES NT GeoJSON Pre-Flight Validator — Client-Side Checker</title>
     <meta
       name="description"
-      content="Free 100% browser-side EUDR TRACES NT GeoJSON validator. Check WGS84 [lon, lat] swapped coordinates, 6-decimal truncation collapse, string Area bugs, unclosed rings, self-intersections, holes, and the 4-hectare cattle rule with zero uploads."
+      content="Zero-upload client-side EUDR TRACES NT GeoJSON validator. Check WGS84 [lon, lat] swapped coordinates, text Area values, 6-decimal truncation collapse, unclosed rings, holes, self-intersections, and the 4-hectare cattle rule."
     />
     <link rel="canonical" href="https://natanmyers.github.io/apify-mcp-portfolio/eudr-checker.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -22,302 +29,159 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Zero-upload client-side validator for EU Deforestation Regulation (EU 2023/1115) TRACES NT GeoJSON farm plots. Detects swapped lat/lon, string Area, 6-decimal duplicate vertices, holes, and self-intersecting rings."
+        "description": "Zero-upload browser validator for EU Deforestation Regulation (EU 2023/1115) TRACES NT GeoJSON farm plots."
       }
     </script>
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #0b1020;
-        --card: #121a30;
-        --card-alt: #0f1629;
-        --border: #253358;
-        --text: #e6edf7;
-        --muted: #9eb0cf;
-        --accent: #38bdf8;
-        --accent-strong: #0284c7;
-        --ok: #22c55e;
-        --warn: #f59e0b;
-        --err: #ef4444;
-      }
-      @media (prefers-color-scheme: light) {
-        :root {
-          --bg: #f6f8fc;
-          --card: #ffffff;
-          --card-alt: #f1f5f9;
-          --border: #d7e0ec;
-          --text: #0f172a;
-          --muted: #475569;
-          --accent: #0284c7;
-          --accent-strong: #0369a1;
-          --ok: #15803d;
-          --warn: #b45309;
-          --err: #b91c1c;
-        }
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.55;
-      }
-      main {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 32px 20px 64px;
-      }
-      nav {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 24px;
-        font-size: 0.9rem;
-      }
-      a { color: var(--accent); text-decoration: none; }
-      a:hover { text-decoration: underline; }
-      .pill {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        border: 1px solid var(--border);
-        background: var(--card-alt);
-        color: var(--muted);
-      }
-      h1 { font-size: 1.85rem; margin: 10px 0 8px; line-height: 1.2; }
-      .lead { color: var(--muted); margin: 0 0 22px; max-width: 78ch; }
-      .panel {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 18px;
-      }
-      .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        align-items: center;
-        margin-bottom: 12px;
-      }
-      button, .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 9px 14px;
-        border-radius: 8px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        cursor: pointer;
-        border: 1px solid var(--border);
-        background: var(--card-alt);
-        color: var(--text);
-        text-decoration: none;
-      }
-      button:hover, .btn:hover { border-color: var(--accent); text-decoration: none; }
-      .btn-primary {
-        background: var(--accent-strong);
-        border-color: var(--accent-strong);
-        color: #ffffff;
-      }
-      .btn-primary:hover { opacity: 0.92; }
-      textarea {
-        width: 100%;
-        min-height: 220px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.83rem;
-        padding: 12px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--card-alt);
-        color: var(--text);
-        resize: vertical;
-      }
-      .controls-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 12px;
-      }
-      label.inline {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.88rem;
-        color: var(--muted);
-      }
-      .status-banner {
-        padding: 14px 16px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        margin-bottom: 14px;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-      }
-      .status-ok { border-color: var(--ok); background: rgba(34, 197, 94, 0.1); }
-      .status-err { border-color: var(--err); background: rgba(239, 68, 68, 0.1); }
-      .metrics {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 10px;
-        margin-bottom: 16px;
-      }
-      .metric {
-        background: var(--card-alt);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 10px 12px;
-      }
-      .metric .k { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-      .metric .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; word-break: break-all; }
-      .issue-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-      .issue {
-        padding: 10px 12px;
-        border-radius: 8px;
-        border-left: 4px solid var(--border);
-        background: var(--card-alt);
-        font-size: 0.88rem;
-      }
-      .issue.error { border-left-color: var(--err); }
-      .issue.warning { border-left-color: var(--warn); }
-      .issue code { font-weight: 700; }
-      .cta-box {
-        border: 1px solid var(--accent);
-        background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(2, 132, 199, 0.04));
-        border-radius: 12px;
-        padding: 20px;
-        margin-top: 20px;
-      }
-      .cta-box h2 { margin: 0 0 8px; font-size: 1.15rem; }
-      .cta-box p { margin: 0 0 14px; color: var(--muted); font-size: 0.93rem; }
-      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-      .grid-2 {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-        gap: 14px;
-        margin-top: 18px;
-      }
-      footer {
-        margin-top: 32px;
-        padding-top: 16px;
-        border-top: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 0.85rem;
-      }
-    </style>
   </head>
   <body>
-    <main>
-      <nav>
-        <a href="./">&larr; All Zero-PII MCP &amp; Apify APIs</a>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;">
-          <a href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator">Full Apify API &amp; Auto-Fixer</a>
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/01-eudr-geojson-gate.json">n8n Workflow JSON</a>
-        </div>
-      </nav>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./">
+          <span class="brand-mark">NM</span>
+          <span>Pure-HTTP Compliance &amp; MCP APIs</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./">Overview</a>
+          <a href="./eudr-checker.html" aria-current="page">EUDR Quick-Checker</a>
+          <a href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator">Full Auto-Fix API</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/01-eudr-geojson-gate.json">n8n Workflow</a>
+        </nav>
+      </div>
+    </header>
 
-      <span class="pill">100% Client-Side &middot; Zero Server Uploads &middot; EC TRACES NT Spec</span>
-      <h1>Free EUDR TRACES NT GeoJSON Quick-Checker</h1>
-      <p class="lead">
-        Paste or drop any supplier <code>.geojson</code> file below to pre-flight check WGS84
-        <code>[longitude, latitude]</code> order, string <code>Area</code> bugs, 6-decimal TRACES
-        truncation collapse, unclosed rings, forbidden holes, self-intersections, and the 4-hectare
-        polygon rule before EU Deforestation Regulation (EUDR) submission. Everything runs locally in
-        your browser.
-      </p>
+    <main class="container">
+      <section class="checker-header">
+        <p class="eyebrow">100% Client-Side &middot; Zero Server Uploads &middot; EC TRACES NT Spec</p>
+        <h1>EUDR TRACES NT GeoJSON Pre-Flight Checker</h1>
+        <p class="lead" style="margin-bottom:0;">
+          Paste or drop a supplier <span class="inline-code">.geojson</span> file to inspect WGS84
+          <span class="inline-code">[longitude, latitude]</span> order, text
+          <span class="inline-code">Area</span> fields, 6-decimal truncation collapse, unclosed
+          rings, holes, self-intersections, and the 4-hectare polygon rule locally in your browser.
+        </p>
+      </section>
 
-      <section class="panel">
-        <div class="toolbar">
-          <button type="button" id="btn-sample-bad">Load Messy Cocoa Sample (Swapped + String Area)</button>
-          <button type="button" id="btn-sample-valid">Load Valid Brazil Soy Sample</button>
-          <button type="button" id="btn-sample-bowtie">Load Bowtie + Hole Sample</button>
-          <label class="btn" for="file-input" style="margin-left:auto;">
-            Upload .geojson File
-            <input type="file" id="file-input" accept=".geojson,.json,application/geo+json,application/json" style="display:none;" />
-          </label>
-        </div>
-
-        <textarea id="geojson-input" spellcheck="false" placeholder='Paste a GeoJSON FeatureCollection, Feature, or Geometry here...'></textarea>
-
-        <div class="controls-row">
-          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
-            <label class="inline">
-              <input type="checkbox" id="chk-cattle" />
-              Cattle establishment (allows Point &gt; 4 ha)
+      <section class="workbench" aria-label="GeoJSON validation workbench">
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">1. Supplier GeoJSON Input</h2>
+            <label class="btn btn-sm" for="file-input">
+              Drop or Upload .geojson
+              <input
+                type="file"
+                id="file-input"
+                accept=".geojson,.json,application/geo+json,application/json"
+                style="display:none;"
+              />
             </label>
           </div>
-          <button type="button" class="btn-primary" id="btn-validate">Validate GeoJSON Now</button>
+          <div class="pane-body">
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" id="btn-sample-bad">Swapped + Text Area</button>
+              <button type="button" class="btn btn-sm" id="btn-sample-valid">Valid Brazil Plot</button>
+              <button type="button" class="btn btn-sm" id="btn-sample-bowtie">Bowtie + Hole</button>
+            </div>
+
+            <div class="dropzone" id="dropzone">
+              <textarea
+                id="geojson-input"
+                class="code-input"
+                spellcheck="false"
+                aria-label="Supplier GeoJSON payload"
+                placeholder="Paste a GeoJSON FeatureCollection, Feature, or Geometry — or drag and drop a .geojson file here..."
+              ></textarea>
+            </div>
+
+            <div class="controls-bar">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-cattle" />
+                <span>Cattle establishment (Point allowed &gt; 4 ha)</span>
+              </label>
+              <button type="button" class="btn btn-primary" id="btn-validate">Run Pre-Flight Check</button>
+            </div>
+          </div>
         </div>
-      </section>
 
-      <section id="results" class="panel" style="display:none;">
-        <div id="status-banner" class="status-banner"></div>
-        <div id="metrics" class="metrics"></div>
-        <div id="issues-wrap"></div>
-
-        <div class="cta-box">
-          <h2>Need Auto-Fix, Before/After Coordinate Diffs, CN Code Screening, or n8n Automation?</h2>
-          <p>
-            Our pure-HTTP Apify Actor repairs swapped <code>[lat, lon]</code> pairs, string
-            <code>Area</code> values, open rings, and 6-decimal duplicates automatically — saving
-            both the untouched <code>ORIGINAL_GEOJSON</code> and repaired <code>FIXED_GEOJSON</code>
-            with byte-exact SHA-256 hashes, <code>coordinateDiffs</code>, and Delegated Reg. (EU)
-            2026/2102 Annex I CN-code screening. Includes <strong>~200 free validations/month</strong>
-            on Apify's free $5 tier.
-          </p>
-          <div class="cta-actions">
-            <a class="btn btn-primary" href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator">
-              Try Full Auto-Fix API Free on Apify &rarr;
-            </a>
-            <a class="btn" href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/01-eudr-geojson-gate.json">
-              Import Hash-First n8n Template
-            </a>
-            <a class="btn" href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator/examples/eudr-swapped-lat-lon-autofix-diff">
-              See Live Auto-Fix Diff Example
-            </a>
+        <div class="pane" id="results-pane">
+          <div class="pane-head">
+            <h2 class="pane-title">2. Pre-Flight Verdict &amp; Diagnostics</h2>
+            <button type="button" class="copy-btn" id="btn-copy-report" style="display:none;">
+              Copy JSON Report
+            </button>
+          </div>
+          <div class="pane-body" id="results-body">
+            <div class="empty-state">
+              Click <strong>Run Pre-Flight Check</strong> or choose a sample preset to inspect
+              TRACES NT compliance diagnostics.
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="grid-2">
-        <div class="panel" style="margin:0;">
-          <h2 style="font-size:1.05rem;margin:0 0 8px;">What This Browser Checker Catches</h2>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:0.9rem;">
-            <li>Swapped <code>[lat, lon]</code> coordinates &amp; out-of-range WGS84 values</li>
-            <li><code>Area</code> saved as string (<code>"3.25"</code> instead of numeric <code>3.25</code>)</li>
-            <li>Case-sensitive TRACES property typos (<code>producercountry</code> vs <code>ProducerCountry</code>)</li>
-            <li>Post-truncation duplicate vertices after TRACES rounds to 6 decimals</li>
-            <li>Unclosed polygon rings, forbidden interior holes, and self-intersecting rings</li>
-            <li>Forbidden <code>LineString</code> / <code>GeometryCollection</code> types &amp; &gt;4 ha <code>Point</code> rule</li>
-          </ul>
+      <section class="handoff-panel" aria-label="Production automation upgrade">
+        <div>
+          <h2>Automating supplier batches or need Auto-Fix with Coordinate Diffs?</h2>
+          <p>
+            Our pure-HTTP Apify Actor repairs swapped <span class="inline-code">[lat, lon]</span>
+            coordinates, text <span class="inline-code">Area</span> fields, open rings, and
+            6-decimal duplicates automatically — archiving both the untouched
+            <span class="inline-code">ORIGINAL_GEOJSON</span> and repaired
+            <span class="inline-code">FIXED_GEOJSON</span> with byte-exact SHA-256 hashes,
+            structured <span class="inline-code">coordinateDiffs</span>, and Reg. (EU) 2026/2102
+            Annex I CN code screening (~200 free checks/month on Apify's free tier).
+          </p>
         </div>
-        <div class="panel" style="margin:0;">
-          <h2 style="font-size:1.05rem;margin:0 0 8px;">What the Full API &amp; MCP Server Adds</h2>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:0.9rem;">
-            <li>Deterministic <strong>Auto-Fix</strong> + immutable <code>ORIGINAL_GEOJSON</code> &amp; <code>FIXED_GEOJSON</code> archive</li>
-            <li>Structured before/after <strong><code>coordinateDiffs</code></strong> &amp; <code>autoFixSummary</code> for supplier sign-off</li>
-            <li><strong>Delegated Reg. (EU) 2026/2102</strong> Annex I CN code screening &amp; 2026 vs 2027 deadlines</li>
-            <li><strong>Impl. Reg. (EU) 2026/1565</strong> operator/trader/micro-small roles &amp; country risk tiers</li>
-            <li>Batch URLs/lists, n8n pure-HTTP hash-first webhook gate, and native <strong>MCP</strong> tool calls</li>
-          </ul>
+        <div class="actions">
+          <a
+            class="btn btn-primary"
+            href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator"
+            id="cta-apify-eudr"
+          >
+            Open Auto-Fix API on Apify &rarr;
+          </a>
+          <a
+            class="btn"
+            href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/01-eudr-geojson-gate.json"
+            id="cta-n8n-eudr"
+          >
+            Import n8n Workflow JSON
+          </a>
         </div>
       </section>
 
-      <footer>
-        Technical pre-flight utility only — not legal or regulatory advice. Independent community
-        tool by <a href="https://apify.com/nathanmyers">Nathan Myers</a>, not affiliated with the
-        European Commission or TRACES NT. Always verify final submissions in the official EU TRACES
-        portal.
+      <section class="check-columns">
+        <article class="check-card">
+          <h3>Checked Locally in Your Browser</h3>
+          <ul>
+            <li>Swapped <span class="inline-code">[lat, lon]</span> order &amp; WGS84 range bounds</li>
+            <li><span class="inline-code">Area</span> stored as text instead of a JSON number</li>
+            <li>Case-sensitive TRACES property keys (<span class="inline-code">ProducerCountry</span>, <span class="inline-code">ProductionPlace</span>, <span class="inline-code">Area</span>)</li>
+            <li>Vertices collapsing into duplicates after TRACES 6-decimal truncation</li>
+            <li>Unclosed rings, forbidden polygon holes, and figure-eight self-intersections</li>
+            <li>Forbidden <span class="inline-code">LineString</span> types &amp; &gt;4 ha <span class="inline-code">Point</span> rule</li>
+          </ul>
+        </article>
+        <article class="check-card">
+          <h3>Added by the Full API &amp; MCP Connector</h3>
+          <ul>
+            <li>Deterministic <strong>Auto-Fix</strong> with paired <span class="inline-code">ORIGINAL_GEOJSON</span> + <span class="inline-code">FIXED_GEOJSON</span> files</li>
+            <li>Per-vertex before/after <span class="inline-code">coordinateDiffs</span> for human supplier review</li>
+            <li><strong>Delegated Reg. (EU) 2026/2102</strong> Annex I CN screening &amp; 2026 vs 2027 dates</li>
+            <li><strong>Impl. Reg. (EU) 2026/1565</strong> operator/trader/micro-small DDS rules</li>
+            <li>Batch lists/URLs, hash-first n8n webhook gate, and native MCP tool calls</li>
+          </ul>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div>
+          <a href="./">&larr; Back to All Pure-HTTP APIs</a> &middot; Maintained by
+          <a href="https://apify.com/nathanmyers">Nathan Myers</a>
+        </div>
+        <div>
+          Technical pre-flight utility only; not legal or regulatory advice. Always verify final
+          submissions in official EU TRACES NT.
+        </div>
       </footer>
     </main>
 
@@ -463,7 +327,7 @@
         const o2 = orient(a, b, d);
         const o3 = orient(c, d, a);
         const o4 = orient(c, d, b);
-        return (o1 > 0 && o2 < 0 || o1 < 0 && o2 > 0) && (o3 > 0 && o4 < 0 || o3 < 0 && o4 > 0);
+        return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0));
       }
 
       function hasSelfIntersection(ring) {
@@ -481,9 +345,11 @@
       async function sha256Hex(str) {
         if (typeof crypto !== "undefined" && crypto.subtle) {
           const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          return Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
         }
-        return "unavailable-in-insecure-context";
+        return "unavailable";
       }
 
       function validateGeoJsonText(rawText, isCattle) {
@@ -521,7 +387,7 @@
 
         if (features.length === 0) errors.push({ code: "EMPTY_FEATURES_ARRAY", message: "GeoJSON contains zero features." });
         if (features.length > 10000) errors.push({ code: "EXCEEDS_10000_PLOTS_PER_DDS", message: `Contains ${features.length} plots (max 10,000 per DDS).` });
-        else if (features.length > 1000) warnings.push({ code: "EXCEEDS_1000_PLOTS_PER_LINE", message: `Contains ${features.length} plots (TRACES caps single commodity line at 1,000).` });
+        else if (features.length > 1000) warnings.push({ code: "EXCEEDS_1000_PLOTS_PER_LINE", message: `Contains ${features.length} plots (TRACES caps a single commodity line at 1,000).` });
 
         let totalHa = 0;
         const seenGeom = new Set();
@@ -529,16 +395,15 @@
 
         features.forEach((f, idx) => {
           const prefix = `Feature #${idx + 1}`;
-          const props = (f && typeof f.properties === "object" && f.properties) ? f.properties : {};
+          const props = f && typeof f.properties === "object" && f.properties ? f.properties : {};
           const geom = f && f.geometry;
 
-          // Property casing & types
           let countryCode = null;
           let declaredArea = null;
           for (const k of Object.keys(props)) {
             const match = CANONICAL_PROPS.find((c) => c.toLowerCase() === k.toLowerCase());
             if (match && match !== k) {
-              errors.push({ code: "CASE_SENSITIVE_PROPERTY_KEY", message: `${prefix}: property "${k}" must be exact casing "${match}".` });
+              errors.push({ code: "CASE_SENSITIVE_PROPERTY_KEY", message: `${prefix}: property "${k}" must use exact casing "${match}".` });
             } else if (!match) {
               warnings.push({ code: "UNEXPECTED_PROPERTY_KEY", message: `${prefix}: non-TRACES property "${k}" may be ignored or rejected.` });
             }
@@ -596,7 +461,7 @@
             } else if (countryCode && COUNTRY_BBOX[countryCode]) {
               const bb = COUNTRY_BBOX[countryCode];
               if (!inBbox(lon, lat, bb) && inBbox(lat, lon, bb)) {
-                errors.push({ code: "SWAPPED_LAT_LON_SUSPECTED", message: `${prefix}: [${lon}, ${lat}] falls outside ${countryCode}, but [${lat}, ${lon}] lands inside ${countryCode} (swapped [lat, lon]).` });
+                errors.push({ code: "SWAPPED_LAT_LON_SUSPECTED", message: `${prefix}: [${lon}, ${lat}] falls outside ${countryCode}, while [${lat}, ${lon}] lands inside ${countryCode} (swapped [lat, lon]).` });
               }
             }
           };
@@ -627,16 +492,13 @@
             if (first[0] !== last[0] || first[1] !== last[1]) {
               errors.push({ code: "UNCLOSED_POLYGON_RING", message: `${prefix}${polyLabel}: first vertex does not equal last vertex.` });
             }
-            // Check 6-decimal truncation collapse
             let dup6 = 0;
             for (let i = 1; i < outer.length; i++) {
               const a = outer[i - 1], b = outer[i];
-              if (a[0].toFixed(6) === b[0].toFixed(6) && a[1].toFixed(6) === b[1].toFixed(6)) {
-                dup6++;
-              }
+              if (a[0].toFixed(6) === b[0].toFixed(6) && a[1].toFixed(6) === b[1].toFixed(6)) dup6++;
             }
             if (dup6 > 0) {
-              errors.push({ code: "POST_TRUNCATION_DUPLICATE_VERTEX", message: `${prefix}${polyLabel}: ${dup6} adjacent vertex pair(s) collapse to duplicates when TRACES truncates to 6 decimal places.` });
+              errors.push({ code: "POST_TRUNCATION_DUPLICATE_VERTEX", message: `${prefix}${polyLabel}: ${dup6} adjacent vertex pair(s) collapse into duplicates when TRACES truncates to 6 decimal places.` });
             }
             if (hasSelfIntersection(outer)) {
               errors.push({ code: "POLYGON_SELF_INTERSECTION", message: `${prefix}${polyLabel}: polygon boundary crosses itself (figure-eight / bowtie).` });
@@ -662,7 +524,6 @@
           warnings.push({ code: "MULTI_COUNTRY_SEPARATE_DECLARATION_WARNING", message: `File spans multiple countries (${[...countries].join(", ")}). TRACES FAQ 7.13 requires separate declarations per country.` });
         }
 
-        // Deduplicate repeated altitude warnings
         const seenWarn = new Set();
         const dedupedWarnings = warnings.filter((w) => {
           const key = w.code + "|" + w.message;
@@ -683,10 +544,10 @@
 
       const inputEl = document.getElementById("geojson-input");
       const cattleEl = document.getElementById("chk-cattle");
-      const resultsEl = document.getElementById("results");
-      const bannerEl = document.getElementById("status-banner");
-      const metricsEl = document.getElementById("metrics");
-      const issuesEl = document.getElementById("issues-wrap");
+      const resultsBody = document.getElementById("results-body");
+      const copyReportBtn = document.getElementById("btn-copy-report");
+      const dropzone = document.getElementById("dropzone");
+      let lastReport = null;
 
       function escapeHtml(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -695,28 +556,56 @@
       async function runValidation() {
         const text = inputEl.value.trim();
         if (!text) return;
-        const hash = await sha256Hex(text);
+        const sha256 = await sha256Hex(text);
         const res = validateGeoJsonText(text, cattleEl.checked);
-        resultsEl.style.display = "block";
-        bannerEl.className = "status-banner " + (res.isValid ? "status-ok" : "status-err");
-        bannerEl.innerHTML = res.isValid
-          ? `<strong>PASS — Ready for TRACES NT Pre-Flight</strong><span>${res.warnings.length} warning(s)</span>`
-          : `<strong>FAIL — ${res.errors.length} Blocking TRACES Error(s) Found</strong><span>${res.warnings.length} warning(s)</span>`;
+        lastReport = { sha256, ...res };
+        copyReportBtn.style.display = "inline-block";
 
-        metricsEl.innerHTML = `
-          <div class="metric"><div class="k">Plots Checked</div><div class="v">${res.featureCount}</div></div>
-          <div class="metric"><div class="k">Estimated Area</div><div class="v">${res.totalHa} ha</div></div>
-          <div class="metric"><div class="k">Payload Size</div><div class="v">${(res.byteSize / 1024).toFixed(2)} KB</div></div>
-          <div class="metric"><div class="k">File SHA-256</div><div class="v" style="font-size:0.76rem;font-family:monospace;">${hash.slice(0, 16)}&hellip;</div></div>
+        const verdictHtml = res.isValid
+          ? `<div class="verdict-header verdict-ok"><span class="verdict-title">PASS &mdash; TRACES NT Pre-Flight Clean</span><span class="verdict-sub">${res.warnings.length} warning(s)</span></div>`
+          : `<div class="verdict-header verdict-err"><span class="verdict-title">FAIL &mdash; ${res.errors.length} Blocking Error(s)</span><span class="verdict-sub">${res.warnings.length} warning(s)</span></div>`;
+
+        const statsHtml = `
+          <div class="stat-strip">
+            <div class="stat-cell"><div class="stat-k">Plots</div><div class="stat-v">${res.featureCount}</div></div>
+            <div class="stat-cell"><div class="stat-k">Est. Area</div><div class="stat-v">${res.totalHa} ha</div></div>
+            <div class="stat-cell"><div class="stat-k">Payload</div><div class="stat-v">${(res.byteSize / 1024).toFixed(2)} KB</div></div>
+          </div>
+          <div class="hash-row">
+            <span class="hash-val" title="${escapeHtml(sha256)}">SHA-256: ${escapeHtml(sha256)}</span>
+            <button type="button" class="copy-btn" id="btn-copy-hash">Copy</button>
+          </div>
         `;
 
-        const items = [
-          ...res.errors.map((e) => `<li class="issue error"><code>${escapeHtml(e.code)}</code> &mdash; ${escapeHtml(e.message)}</li>`),
-          ...res.warnings.map((w) => `<li class="issue warning"><code>${escapeHtml(w.code)}</code> &mdash; ${escapeHtml(w.message)}</li>`)
+        const listItems = [
+          ...res.errors.map(
+            (e) =>
+              `<li class="issue-item"><div class="issue-head"><span class="sev-tag sev-error">Error</span><span class="issue-code">${escapeHtml(e.code)}</span></div><div class="issue-msg">${escapeHtml(e.message)}</div></li>`
+          ),
+          ...res.warnings.map(
+            (w) =>
+              `<li class="issue-item"><div class="issue-head"><span class="sev-tag sev-warning">Warning</span><span class="issue-code">${escapeHtml(w.code)}</span></div><div class="issue-msg">${escapeHtml(w.message)}</div></li>`
+          )
         ];
-        issuesEl.innerHTML = items.length
-          ? `<ul class="issue-list">${items.join("")}</ul>`
-          : `<p style="margin:0;color:var(--ok);font-weight:600;">Zero geometry or metadata issues detected.</p>`;
+
+        const issuesHtml = listItems.length
+          ? `<ul class="issue-list">${listItems.join("")}</ul>`
+          : `<p style="margin:0;color:var(--ok-ink);font-weight:600;font-size:0.9rem;">No blocking geometry or property issues detected.</p>`;
+
+        resultsBody.innerHTML = verdictHtml + statsHtml + issuesHtml;
+
+        const copyHashBtn = document.getElementById("btn-copy-hash");
+        if (copyHashBtn) {
+          copyHashBtn.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(sha256);
+            copyHashBtn.textContent = "Copied";
+            copyHashBtn.classList.add("copied");
+            setTimeout(() => {
+              copyHashBtn.textContent = "Copy";
+              copyHashBtn.classList.remove("copied");
+            }, 1500);
+          });
+        }
       }
 
       document.getElementById("btn-validate").addEventListener("click", runValidation);
@@ -732,8 +621,19 @@
         inputEl.value = JSON.stringify(SAMPLES.bowtie, null, 2);
         runValidation();
       });
-      document.getElementById("file-input").addEventListener("change", (ev) => {
-        const file = ev.target.files && ev.target.files[0];
+
+      copyReportBtn.addEventListener("click", async () => {
+        if (!lastReport) return;
+        await navigator.clipboard.writeText(JSON.stringify(lastReport, null, 2));
+        copyReportBtn.textContent = "Copied";
+        copyReportBtn.classList.add("copied");
+        setTimeout(() => {
+          copyReportBtn.textContent = "Copy JSON Report";
+          copyReportBtn.classList.remove("copied");
+        }, 1500);
+      });
+
+      function loadFile(file) {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
@@ -741,10 +641,32 @@
           runValidation();
         };
         reader.readAsText(file);
+      }
+
+      document.getElementById("file-input").addEventListener("change", (ev) => {
+        loadFile(ev.target.files && ev.target.files[0]);
       });
 
-      // Preload messy sample so visitors see instant value on arrival
+      ["dragenter", "dragover"].forEach((evName) => {
+        dropzone.addEventListener(evName, (ev) => {
+          ev.preventDefault();
+          dropzone.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((evName) => {
+        dropzone.addEventListener(evName, (ev) => {
+          ev.preventDefault();
+          dropzone.classList.remove("dragover");
+        });
+      });
+      dropzone.addEventListener("drop", (ev) => {
+        const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        loadFile(file);
+      });
+
+      // Preload and immediately display the messy sample so visitors see real diagnostics on load
       inputEl.value = JSON.stringify(SAMPLES.bad, null, 2);
+      runValidation();
     </script>
   </body>
 </html>

@@ -3,314 +3,380 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Natan Myers — Zero-PII Pure-HTTP MCP Connectors &amp; Apify APIs</title>
+    <title>Natan Myers — Pure-HTTP Compliance APIs &amp; Remote MCP Connectors</title>
     <meta
       name="description"
-      content="Remote Streamable HTTP MCP servers, free browser EUDR TRACES GeoJSON checker, pure-HTTP n8n workflows, and zero-PII Pay-Per-Event Apify APIs for EUDR compliance, Israel Gov Tenders & Companies KYB, EU CTIS clinical trials, and Cloud/AI Bot IP lookup."
+      content="Zero-PII pure-HTTP Pay-Per-Event Apify APIs, Streamable HTTP MCP connectors, pure-HTTP n8n templates, and a free browser EUDR TRACES GeoJSON pre-flight checker."
     />
     <link rel="canonical" href="https://natanmyers.github.io/apify-mcp-portfolio/" />
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #0b1020;
-        --card: #121a30;
-        --border: #253358;
-        --text: #e6edf7;
-        --muted: #9eb0cf;
-        --accent: #60a5fa;
-        --accent-strong: #0284c7;
-      }
-      @media (prefers-color-scheme: light) {
-        :root {
-          --bg: #f7f9fc;
-          --card: #ffffff;
-          --border: #dce3ee;
-          --text: #0f172a;
-          --muted: #475569;
-          --accent: #1d4ed8;
-          --accent-strong: #0369a1;
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Natan Myers Zero-PII Pure-HTTP MCP Connectors & Compliance APIs",
+        "url": "https://natanmyers.github.io/apify-mcp-portfolio/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Cloud / HTTP",
+        "author": {
+          "@type": "Person",
+          "name": "Nathan Myers",
+          "url": "https://apify.com/nathanmyers"
         }
       }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.55;
-      }
-      main {
-        max-width: 980px;
-        margin: 0 auto;
-        padding: 40px 20px 64px;
-      }
-      h1 {
-        font-size: 1.9rem;
-        margin: 0 0 10px;
-      }
-      p.lead {
-        color: var(--muted);
-        margin: 0 0 22px;
-      }
-      .hero-tool {
-        background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(2, 132, 199, 0.05));
-        border: 1px solid var(--accent);
-        border-radius: 12px;
-        padding: 18px 20px;
-        margin-bottom: 24px;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 14px;
-      }
-      .hero-tool h2 {
-        margin: 0 0 4px;
-        font-size: 1.1rem;
-      }
-      .hero-tool p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 0.92rem;
-      }
-      .btn {
-        display: inline-block;
-        padding: 9px 14px;
-        border-radius: 8px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        background: var(--accent-strong);
-        color: #ffffff;
-        text-decoration: none;
-        white-space: nowrap;
-      }
-      .btn:hover {
-        opacity: 0.92;
-        text-decoration: none;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-        gap: 18px;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-      }
-      .card h2 {
-        font-size: 1.15rem;
-        margin: 0 0 8px;
-      }
-      .card p {
-        margin: 0 0 12px;
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-      code {
-        display: block;
-        background: rgba(127, 127, 127, 0.12);
-        padding: 8px 10px;
-        border-radius: 6px;
-        font-size: 0.82rem;
-        overflow-x: auto;
-        margin: 10px 0 14px;
-      }
-      .links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-        font-size: 0.9rem;
-      }
-      a {
-        color: var(--accent);
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
-      .badge {
-        margin-top: 12px;
-      }
-      .badge img {
-        max-width: 100%;
-        height: auto;
-        display: block;
-      }
-      .templates-bar {
-        margin-top: 24px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 18px 20px;
-      }
-      .templates-bar h2 {
-        font-size: 1.08rem;
-        margin: 0 0 8px;
-      }
-      .templates-bar p {
-        margin: 0 0 10px;
-        color: var(--muted);
-        font-size: 0.92rem;
-      }
-      footer {
-        margin-top: 36px;
-        padding-top: 18px;
-        border-top: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 0.88rem;
-      }
-    </style>
+    </script>
   </head>
   <body>
-    <main>
-      <h1>Zero-PII Pure-HTTP MCP Connectors &amp; B2B Compliance APIs</h1>
-      <p class="lead">
-        Remote <strong>Streamable HTTP</strong> Model Context Protocol (MCP) connectors backed by
-        pure-HTTP Node.js 22 Pay-Per-Event Apify Actors (<code>LIMITED_PERMISSIONS</code>, OAuth or
-        Bearer API token, zero browsers, zero PII).
-      </p>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./">
+          <span class="brand-mark">NM</span>
+          <span>Pure-HTTP Compliance &amp; MCP APIs</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./" aria-current="page">Overview</a>
+          <a href="./eudr-checker.html">EUDR Quick-Checker</a>
+          <a href="#connectors">MCP Connectors</a>
+          <a href="#workflows">n8n Workflows</a>
+          <a href="https://apify.com/nathanmyers">Apify Store</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio">GitHub</a>
+        </nav>
+      </div>
+    </header>
 
-      <section class="hero-tool">
+    <main class="container">
+      <section class="hero">
         <div>
-          <h2>Free Browser EUDR TRACES GeoJSON Quick-Checker</h2>
+          <p class="eyebrow">Node.js 22 &middot; Streamable HTTP MCP &middot; Zero-PII</p>
+          <h1>Deterministic compliance and open-data APIs built for agents and workflows.</h1>
+          <p class="lead">
+            Five production Pay-Per-Event Apify Actors exposed natively over Streamable HTTP MCP,
+            x402 / Apify AGI, and standard REST webhooks. Built without headless browsers or proxies
+            for predictable latency, clean schemas, and zero billing on empty runs.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="./eudr-checker.html" id="hero-eudr-checker-btn">
+              Open Free EUDR GeoJSON Checker
+            </a>
+            <a class="btn" href="https://apify.com/nathanmyers" id="hero-store-btn">
+              Browse Apify Store Profile
+            </a>
+            <a class="btn" href="https://github.com/NatanMyers/apify-mcp-portfolio" id="hero-github-btn">
+              View Companion Repo
+            </a>
+          </div>
+        </div>
+
+        <aside class="spec-sheet" aria-label="Technical specifications">
+          <div class="spec-row">
+            <span class="spec-label">Runtime Stack</span>
+            <span class="spec-value">Pure HTTP &middot; Node 22</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Permission Scope</span>
+            <span class="spec-value">LIMITED_PERMISSIONS</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Live Store Portfolio</span>
+            <span class="spec-value">5 Actors &middot; 50 Tasks</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Agent Protocols</span>
+            <span class="spec-value">MCP + x402 / AGI</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Empty / Error Billing</span>
+            <span class="spec-value">$0 Charged</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="spotlight" aria-label="Browser EUDR tool spotlight">
+        <div class="spotlight-copy">
+          <p class="spotlight-tag">Interactive Browser Utility &middot; Zero Uploads</p>
+          <h2>Free EUDR TRACES NT GeoJSON Pre-Flight Checker</h2>
           <p>
-            Test any supplier farm <code>.geojson</code> file 100% locally in your browser before
-            the Dec 30, 2026 EUDR deadline — swapped lat/lon, string Area, 6-decimal collapse,
-            holes, and self-intersections.
+            Validate supplier farm polygons 100% locally in your browser before the December 30,
+            2026 EUDR application date. Detects swapped <span class="inline-code">[lat, lon]</span>
+            coordinates, text <span class="inline-code">Area</span> fields, 6-decimal TRACES
+            truncation collapses, open rings, holes, and self-intersections with instant SHA-256
+            fingerprints.
           </p>
         </div>
-        <a class="btn" href="./eudr-checker.html">Open Free GeoJSON Checker &rarr;</a>
+        <a class="btn btn-primary" href="./eudr-checker.html" id="spotlight-checker-btn">
+          Launch Quick-Checker &rarr;
+        </a>
       </section>
 
-      <section class="grid">
-        <article class="card">
-          <h2>EUDR TRACES GeoJSON Validator &amp; Annex I Checker</h2>
-          <p>
-            Validate and auto-fix EU Deforestation Regulation (EUDR) TRACES NT GeoJSON plots (WGS84,
-            6-decimal precision, 4-ha cattle rule, byte-exact SHA-256 &amp; coordinate diffs) and
-            screen Reg. (EU) 2026/2102 Annex I CN codes.
-          </p>
-          <code>https://mcp.apify.com/?tools=nathanmyers/eudr-geojson-compliance-validator</code>
-          <div class="links">
-            <a href="./eudr-checker.html">Free Browser Checker</a>
-            <a href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator">Apify Store</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eudr-geojson-compliance-mcp"
-              >Glama MCP Connector</a
-            >
+      <section class="section" id="connectors">
+        <div class="section-head">
+          <div>
+            <h2>Remote Streamable HTTP MCP Connectors</h2>
+            <p>
+              Published to the Official MCP Registry (<span class="inline-code">v1.0.1</span>) and
+              indexed on Glama. Authenticate with OAuth or a standard Apify Bearer token.
+            </p>
           </div>
-          <div class="badge">
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eudr-geojson-compliance-mcp">
-              <img
-                src="https://glama.ai/mcp/connectors/io.github.NatanMyers/eudr-geojson-compliance-mcp/badges/score.svg"
-                alt="EUDR TRACES GeoJSON Validator MCP connector on Glama"
-              />
-            </a>
-          </div>
-        </article>
+        </div>
 
-        <article class="card">
-          <h2>Israel Government Tenders &amp; Corporate KYB (ח.פ.)</h2>
-          <p>
-            Monitor Israeli government tenders and sole-source exemptions (מכרזים ופטורים) with
-            <code>onlyNew</code> alerts, and verify Companies (ח.פ.), Amutot (ניהול תקין), and
-            Licensed Contractors KYB via <code>data.gov.il</code>.
-          </p>
-          <code>https://mcp.apify.com/?tools=nathanmyers/israel-gov-tenders-api,nathanmyers/israel-companies-kyb-api</code>
-          <div class="links">
-            <a href="https://apify.com/nathanmyers/israel-gov-tenders-api">Tenders API</a>
-            <a href="https://apify.com/nathanmyers/israel-companies-kyb-api">Companies KYB API</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/israel-tenders-kyb-mcp"
-              >Glama MCP Connector</a
-            >
-          </div>
-          <div class="badge">
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/israel-tenders-kyb-mcp">
-              <img
-                src="https://glama.ai/mcp/connectors/io.github.NatanMyers/israel-tenders-kyb-mcp/badges/score.svg"
-                alt="Israel Government Tenders & Corporate KYB MCP connector on Glama"
-              />
-            </a>
-          </div>
-        </article>
+        <div class="connector-grid">
+          <article class="connector-card">
+            <div class="card-meta">
+              <span>EU Compliance &middot; Geospatial</span>
+              <span>$0.025 / plot</span>
+            </div>
+            <h3>EUDR TRACES GeoJSON Validator &amp; Annex I Checker</h3>
+            <p>
+              Pre-flight validate and auto-fix EC TRACES NT GeoJSON plots (WGS84, 6-decimal rules,
+              4-ha cattle exemption, byte-exact SHA-256 &amp; coordinate diffs) and screen Reg. (EU)
+              2026/2102 Annex I CN codes.
+            </p>
+            <div class="endpoint-box">
+              <code id="ep-eudr">https://mcp.apify.com/?tools=nathanmyers/eudr-geojson-compliance-validator</code>
+              <button type="button" class="copy-btn" data-copy="ep-eudr">Copy</button>
+            </div>
+            <div class="card-links">
+              <a href="./eudr-checker.html">Free Browser Checker</a>
+              <a href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator">Apify Store</a>
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eudr-geojson-compliance-mcp">Glama Connector</a>
+            </div>
+            <div class="glama-badge">
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eudr-geojson-compliance-mcp">
+                <img
+                  src="https://glama.ai/mcp/connectors/io.github.NatanMyers/eudr-geojson-compliance-mcp/badges/score.svg"
+                  alt="EUDR TRACES GeoJSON Validator MCP connector score on Glama"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+          </article>
 
-        <article class="card">
-          <h2>EU CTIS Clinical Trials &amp; Protocol Change Monitor</h2>
-          <p>
-            Search and monitor European Union Clinical Trials Information System (CTIS) protocols,
-            sponsors, member states, and ClinicalTrials.gov NCT join keys with stateful delta diffs.
-          </p>
-          <code>https://mcp.apify.com/?tools=nathanmyers/eu-ctis-clinical-trials</code>
-          <div class="links">
-            <a href="https://apify.com/nathanmyers/eu-ctis-clinical-trials">Apify Store</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eu-ctis-clinical-trials-mcp"
-              >Glama MCP Connector</a
-            >
-          </div>
-          <div class="badge">
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eu-ctis-clinical-trials-mcp">
-              <img
-                src="https://glama.ai/mcp/connectors/io.github.NatanMyers/eu-ctis-clinical-trials-mcp/badges/score.svg"
-                alt="EU CTIS Clinical Trials MCP connector on Glama"
-              />
-            </a>
-          </div>
-        </article>
+          <article class="connector-card">
+            <div class="card-meta">
+              <span>Israel GovCon &amp; KYB</span>
+              <span>$0.004&ndash;$0.010 / rec</span>
+            </div>
+            <h3>Israel Government Tenders &amp; Corporate KYB (&#1495;.&#1508;.)</h3>
+            <p>
+              Monitor Israeli government tenders and sole-source exemptions (&#1502;&#1499;&#1512;&#1494;&#1497;&#1501; &#1493;&#1508;&#1496;&#1493;&#1512;&#1497;&#1501;) with
+              stateful <span class="inline-code">onlyNew</span> delta alerts, and verify Companies,
+              Amutot, and Licensed Contractors via <span class="inline-code">data.gov.il</span>.
+            </p>
+            <div class="endpoint-box">
+              <code id="ep-il">https://mcp.apify.com/?tools=nathanmyers/israel-gov-tenders-api,nathanmyers/israel-companies-kyb-api</code>
+              <button type="button" class="copy-btn" data-copy="ep-il">Copy</button>
+            </div>
+            <div class="card-links">
+              <a href="https://apify.com/nathanmyers/israel-gov-tenders-api">Tenders API</a>
+              <a href="https://apify.com/nathanmyers/israel-companies-kyb-api">Companies KYB API</a>
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/israel-tenders-kyb-mcp">Glama Connector</a>
+            </div>
+            <div class="glama-badge">
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/israel-tenders-kyb-mcp">
+                <img
+                  src="https://glama.ai/mcp/connectors/io.github.NatanMyers/israel-tenders-kyb-mcp/badges/score.svg"
+                  alt="Israel Government Tenders & Corporate KYB MCP connector score on Glama"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+          </article>
 
-        <article class="card">
-          <h2>Cloud, CDN &amp; Verified AI Crawler IP Lookup</h2>
-          <p>
-            Attribute IPv4/IPv6 addresses live across official AWS, GCP, Oracle, Cloudflare, Fastly,
-            OpenAI (GPTBot/SearchBot), Anthropic ClaudeBot, Perplexity, Googlebot, and Bingbot CIDRs.
-          </p>
-          <code>https://mcp.apify.com/?tools=nathanmyers/cloud-ai-crawler-ip-lookup</code>
-          <div class="links">
-            <a href="https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup">Apify Store</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/cloud-ai-crawler-ip-mcp"
-              >Glama MCP Connector</a
-            >
-          </div>
-          <div class="badge">
-            <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/cloud-ai-crawler-ip-mcp">
-              <img
-                src="https://glama.ai/mcp/connectors/io.github.NatanMyers/cloud-ai-crawler-ip-mcp/badges/score.svg"
-                alt="Cloud, CDN & Verified AI Crawler IP Lookup MCP connector on Glama"
-              />
-            </a>
-          </div>
-        </article>
-      </section>
+          <article class="connector-card">
+            <div class="card-meta">
+              <span>Pharma BI &middot; EMA CTIS</span>
+              <span>$0.005 / trial</span>
+            </div>
+            <h3>EU CTIS Clinical Trials &amp; Protocol Monitor</h3>
+            <p>
+              Search and monitor European Union Clinical Trials Information System (CTIS) protocols,
+              sponsors, member states, and ClinicalTrials.gov NCT cross-references with stateful
+              delta tracking.
+            </p>
+            <div class="endpoint-box">
+              <code id="ep-ctis">https://mcp.apify.com/?tools=nathanmyers/eu-ctis-clinical-trials</code>
+              <button type="button" class="copy-btn" data-copy="ep-ctis">Copy</button>
+            </div>
+            <div class="card-links">
+              <a href="https://apify.com/nathanmyers/eu-ctis-clinical-trials">Apify Store</a>
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eu-ctis-clinical-trials-mcp">Glama Connector</a>
+            </div>
+            <div class="glama-badge">
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eu-ctis-clinical-trials-mcp">
+                <img
+                  src="https://glama.ai/mcp/connectors/io.github.NatanMyers/eu-ctis-clinical-trials-mcp/badges/score.svg"
+                  alt="EU CTIS Clinical Trials MCP connector score on Glama"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+          </article>
 
-      <section class="templates-bar">
-        <h2>Zero-Install Pure-HTTP n8n, Make &amp; Clay Workflows</h2>
-        <p>
-          Import ready-to-run pure-HTTP JSON workflows (no community-node installation needed) with
-          explicit error handling and zero-bill delta guardrails:
-        </p>
-        <div class="links">
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/01-eudr-geojson-gate.json">EUDR Hash-First Gate (n8n)</a>
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/03-israel-gov-tenders-digest.json">Israel Tenders Digest (n8n)</a>
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/04-cloud-ai-bot-waf-verifier.json">AI Bot WAF Verifier (n8n)</a>
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/05-eu-ctis-trial-monitor.json">EU CTIS Trial Monitor (n8n)</a>
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/06-israel-companies-kyb-screener.json">Israel KYB Onboarding Gate (n8n)</a>
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/make/README.md">Make Blueprints</a>
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/clay/README.md">Clay Enrichment</a>
+          <article class="connector-card">
+            <div class="card-meta">
+              <span>SecOps &middot; Bot Defense</span>
+              <span>$0.002 / IP</span>
+            </div>
+            <h3>Cloud, CDN &amp; Verified AI Crawler IP Lookup</h3>
+            <p>
+              Attribute IPv4 and IPv6 traffic live against official AWS, GCP, Oracle, Cloudflare,
+              Fastly, OpenAI (GPTBot / SearchBot), Anthropic ClaudeBot, Perplexity, Googlebot, and
+              Bingbot CIDR feeds.
+            </p>
+            <div class="endpoint-box">
+              <code id="ep-ip">https://mcp.apify.com/?tools=nathanmyers/cloud-ai-crawler-ip-lookup</code>
+              <button type="button" class="copy-btn" data-copy="ep-ip">Copy</button>
+            </div>
+            <div class="card-links">
+              <a href="https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup">Apify Store</a>
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/cloud-ai-crawler-ip-mcp">Glama Connector</a>
+            </div>
+            <div class="glama-badge">
+              <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/cloud-ai-crawler-ip-mcp">
+                <img
+                  src="https://glama.ai/mcp/connectors/io.github.NatanMyers/cloud-ai-crawler-ip-mcp/badges/score.svg"
+                  alt="Cloud, CDN & Verified AI Crawler IP Lookup MCP connector score on Glama"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+          </article>
         </div>
       </section>
 
-      <footer>
-        <p>
-          Maintained by <a href="https://apify.com/nathanmyers">Nathan Myers</a> &middot; Source &amp;
-          templates on
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio">GitHub</a> &middot; Technical
-          pre-flight and decision-support tools only; not legal, regulatory, clinical, or
+      <section class="section" id="workflows">
+        <div class="section-head">
+          <div>
+            <h2>Zero-Install Pure-HTTP Automation Templates</h2>
+            <p>
+              Import directly into n8n with built-in HTTP Request nodes (no community-node
+              installation required), explicit error routing, and no blind retries on paid sync
+              endpoints.
+            </p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-sm" href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/make/README.md">
+              Make Blueprints
+            </a>
+            <a class="btn btn-sm" href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/clay/README.md">
+              Clay Recipes
+            </a>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Workflow Template</th>
+                <th>Pattern &amp; Safety Guardrails</th>
+                <th>Import</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>EUDR Hash-First GeoJSON Gate</strong></td>
+                <td>
+                  Freezes URL snapshot, hashes with SHA-256 to skip duplicate bills, routes timeouts
+                  to <span class="inline-code">VALIDATION_UNKNOWN</span>, and separates untouched
+                  clean plots from auto-fixed review plots.
+                </td>
+                <td>
+                  <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/01-eudr-geojson-gate.json">JSON &rarr;</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Israel Gov Tenders Delta Digest</strong></td>
+                <td>
+                  Daily Hebrew/English procurement monitor with stateful
+                  <span class="inline-code">onlyNew</span> skipping unchanged runs at $0 and
+                  exposing winning vendor <span class="inline-code">&#1495;.&#1508;.</span> IDs.
+                </td>
+                <td>
+                  <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/03-israel-gov-tenders-digest.json">JSON &rarr;</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>AI Bot IP Spoofing WAF Verifier</strong></td>
+                <td>
+                  Compares claimed GPTBot, ClaudeBot, PerplexityBot, or Googlebot User-Agents
+                  against live official CIDRs to flag spoofed scrapers.
+                </td>
+                <td>
+                  <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/04-cloud-ai-bot-waf-verifier.json">JSON &rarr;</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>EU CTIS Weekly Trial Monitor</strong></td>
+                <td>
+                  Polls EMA CTIS by therapeutic query and EU member states with quiet-week $0 skip
+                  and ClinicalTrials.gov NCT cross-referencing.
+                </td>
+                <td>
+                  <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/05-eu-ctis-trial-monitor.json">JSON &rarr;</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Israel Corporate KYB Onboarding Gate</strong></td>
+                <td>
+                  Screens Israeli Companies, Amutot, and Licensed Contractors via
+                  <span class="inline-code">data.gov.il</span>, holding breaching or inactive
+                  entities before ERP onboarding.
+                </td>
+                <td>
+                  <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/06-israel-companies-kyb-screener.json">JSON &rarr;</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div>
+          Maintained by <a href="https://apify.com/nathanmyers">Nathan Myers</a> &middot;
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio">MIT Companion Repository</a>
+          &middot;
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/llms-install.md">Agent Install Guide</a>
+        </div>
+        <div>
+          Technical pre-flight and decision-support tools only; not legal, regulatory, clinical, or
           cybersecurity advice.
-        </p>
+        </div>
       </footer>
     </main>
+
+    <script>
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetId = btn.getAttribute("data-copy");
+          const el = targetId && document.getElementById(targetId);
+          if (!el) return;
+          try {
+            await navigator.clipboard.writeText(el.textContent.trim());
+            const prev = btn.textContent;
+            btn.textContent = "Copied";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = prev;
+              btn.classList.remove("copied");
+            }, 1600);
+          } catch {
+            // Fallback select
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        });
+      });
+    </script>
   </body>
 </html>
