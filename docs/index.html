@@ -6,8 +6,9 @@
     <title>Natan Myers — Zero-PII Pure-HTTP MCP Connectors &amp; Apify APIs</title>
     <meta
       name="description"
-      content="Remote Streamable HTTP MCP servers and zero-PII Pay-Per-Event APIs for EUDR TRACES GeoJSON compliance, Israel Gov Tenders & Companies KYB, EU CTIS clinical trials, and Cloud/AI Bot IP lookup."
+      content="Remote Streamable HTTP MCP servers, free browser EUDR TRACES GeoJSON checker, pure-HTTP n8n workflows, and zero-PII Pay-Per-Event Apify APIs for EUDR compliance, Israel Gov Tenders & Companies KYB, EU CTIS clinical trials, and Cloud/AI Bot IP lookup."
     />
+    <link rel="canonical" href="https://natanmyers.github.io/apify-mcp-portfolio/" />
     <style>
       :root {
         color-scheme: light dark;
@@ -17,6 +18,7 @@
         --text: #e6edf7;
         --muted: #9eb0cf;
         --accent: #60a5fa;
+        --accent-strong: #0284c7;
       }
       @media (prefers-color-scheme: light) {
         :root {
@@ -26,6 +28,7 @@
           --text: #0f172a;
           --muted: #475569;
           --accent: #1d4ed8;
+          --accent-strong: #0369a1;
         }
       }
       * {
@@ -39,7 +42,7 @@
         line-height: 1.55;
       }
       main {
-        max-width: 960px;
+        max-width: 980px;
         margin: 0 auto;
         padding: 40px 20px 64px;
       }
@@ -49,7 +52,43 @@
       }
       p.lead {
         color: var(--muted);
-        margin: 0 0 28px;
+        margin: 0 0 22px;
+      }
+      .hero-tool {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(2, 132, 199, 0.05));
+        border: 1px solid var(--accent);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+      }
+      .hero-tool h2 {
+        margin: 0 0 4px;
+        font-size: 1.1rem;
+      }
+      .hero-tool p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .btn {
+        display: inline-block;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        background: var(--accent-strong);
+        color: #ffffff;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        opacity: 0.92;
+        text-decoration: none;
       }
       .grid {
         display: grid;
@@ -102,6 +141,22 @@
         height: auto;
         display: block;
       }
+      .templates-bar {
+        margin-top: 24px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+      .templates-bar h2 {
+        font-size: 1.08rem;
+        margin: 0 0 8px;
+      }
+      .templates-bar p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
       footer {
         margin-top: 36px;
         padding-top: 18px;
@@ -120,15 +175,29 @@
         Bearer API token, zero browsers, zero PII).
       </p>
 
+      <section class="hero-tool">
+        <div>
+          <h2>Free Browser EUDR TRACES GeoJSON Quick-Checker</h2>
+          <p>
+            Test any supplier farm <code>.geojson</code> file 100% locally in your browser before
+            the Dec 30, 2026 EUDR deadline — swapped lat/lon, string Area, 6-decimal collapse,
+            holes, and self-intersections.
+          </p>
+        </div>
+        <a class="btn" href="./eudr-checker.html">Open Free GeoJSON Checker &rarr;</a>
+      </section>
+
       <section class="grid">
         <article class="card">
           <h2>EUDR TRACES GeoJSON Validator &amp; Annex I Checker</h2>
           <p>
             Validate and auto-fix EU Deforestation Regulation (EUDR) TRACES NT GeoJSON plots (WGS84,
-            6-decimal precision, 4-ha cattle rule) and screen Reg. (EU) 2026/2102 Annex I CN codes.
+            6-decimal precision, 4-ha cattle rule, byte-exact SHA-256 &amp; coordinate diffs) and
+            screen Reg. (EU) 2026/2102 Annex I CN codes.
           </p>
           <code>https://mcp.apify.com/?tools=nathanmyers/eudr-geojson-compliance-validator</code>
           <div class="links">
+            <a href="./eudr-checker.html">Free Browser Checker</a>
             <a href="https://apify.com/nathanmyers/eudr-geojson-compliance-validator">Apify Store</a>
             <a href="https://glama.ai/mcp/connectors/io.github.NatanMyers/eudr-geojson-compliance-mcp"
               >Glama MCP Connector</a
@@ -216,11 +285,28 @@
         </article>
       </section>
 
+      <section class="templates-bar">
+        <h2>Zero-Install Pure-HTTP n8n, Make &amp; Clay Workflows</h2>
+        <p>
+          Import ready-to-run pure-HTTP JSON workflows (no community-node installation needed) with
+          explicit error handling and zero-bill delta guardrails:
+        </p>
+        <div class="links">
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/01-eudr-geojson-gate.json">EUDR Hash-First Gate (n8n)</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/03-israel-gov-tenders-digest.json">Israel Tenders Digest (n8n)</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/04-cloud-ai-bot-waf-verifier.json">AI Bot WAF Verifier (n8n)</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/05-eu-ctis-trial-monitor.json">EU CTIS Trial Monitor (n8n)</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/n8n/06-israel-companies-kyb-screener.json">Israel KYB Onboarding Gate (n8n)</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/make/README.md">Make Blueprints</a>
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio/blob/main/templates/clay/README.md">Clay Enrichment</a>
+        </div>
+      </section>
+
       <footer>
         <p>
-          Maintained by <a href="https://apify.com/nathanmyers">Nathan Myers</a> · Source &amp;
+          Maintained by <a href="https://apify.com/nathanmyers">Nathan Myers</a> &middot; Source &amp;
           templates on
-          <a href="https://github.com/NatanMyers/apify-mcp-portfolio">GitHub</a> · Technical
+          <a href="https://github.com/NatanMyers/apify-mcp-portfolio">GitHub</a> &middot; Technical
           pre-flight and decision-support tools only; not legal, regulatory, clinical, or
           cybersecurity advice.
         </p>

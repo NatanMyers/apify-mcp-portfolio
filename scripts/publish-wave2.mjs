@@ -12,20 +12,10 @@ const WAVE2_ACTORS = [
   {
     id: 'fgHpmXVHa3T5Q72f9',
     slug: 'commerce-edi-x12-edifact-api',
-    taskNames: [
-      'edi-x12-850-po-to-json-parser',
-      'edi-x12-997-ack-generator',
-      'edi-edifact-orders-invoic-translator',
-    ],
   },
   {
     id: 'XU5It4kEyP2TNHmFb',
     slug: 'sbom-eol-kev-epss-auditor',
-    taskNames: [
-      'sbom-cyclonedx-kev-epss-cra-audit',
-      'runtime-eol-nodejs-postgres-python-check',
-      'spdx-npm-maven-active-exploit-triage',
-    ],
   },
 ];
 
@@ -49,9 +39,12 @@ async function api(path, method = 'GET', body = undefined) {
 }
 
 const existingTasksRes = await api('/actor-tasks?limit=100');
-const taskByName = new Map(
-  (existingTasksRes.json?.data?.items || []).map((task) => [task.name, task]),
-);
+const tasksByActId = new Map();
+for (const task of existingTasksRes.json?.data?.items || []) {
+  const list = tasksByActId.get(task.actId) || [];
+  list.push(task);
+  tasksByActId.set(task.actId, list);
+}
 
 let capLimited = false;
 let publishedActorCount = 0;
@@ -95,22 +88,17 @@ for (const actor of WAVE2_ACTORS) {
     continue;
   }
 
-  for (const taskName of actor.taskNames) {
-    const task = taskByName.get(taskName);
-    if (!task) {
-      console.log(`TASK NOT FOUND (skipping): ${taskName}`);
-      continue;
-    }
+  for (const task of tasksByActId.get(actor.id) || []) {
     if (task.isPublic) {
-      console.log(`TASK ALREADY PUBLIC: ${taskName} (${task.id})`);
+      console.log(`TASK ALREADY PUBLIC: ${task.name} (${task.id})`);
       continue;
     }
     const taskPubRes = await api(`/actor-tasks/${task.id}`, 'PUT', { isPublic: true });
     if (taskPubRes.ok) {
       publishedTaskCount++;
-      console.log(`TASK PUBLISHED: ${taskName} (${task.id})`);
+      console.log(`TASK PUBLISHED: ${task.name} (${task.id})`);
     } else {
-      console.error(`Failed to publish task ${taskName} (${task.id}): HTTP ${taskPubRes.status}`, taskPubRes.json);
+      console.error(`Failed to publish task ${task.name} (${task.id}): HTTP ${taskPubRes.status}`, taskPubRes.json);
     }
   }
 }

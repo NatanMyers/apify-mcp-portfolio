@@ -1,0 +1,191 @@
+{
+  "name": "EU CTIS Clinical Trials Weekly Protocol Change Monitor (Pure HTTP)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## How it works\nTracks newly authorized or protocol-updated European Union clinical trials from **EMA CTIS** every week using zero-install built-in **HTTP Request** nodes and stateful `onlyNewOrChanged` delta diffs.\n\n1. **Weekly Monday Trigger** polls EMA CTIS by therapeutic keyword and EU member states (`DE`, `FR`, `ES`, `IT`, etc.).\n2. **Poll EU CTIS Trials (Pure HTTP)** calls [EU CTIS Clinical Trials API](https://apify.com/nathanmyers/eu-ctis-clinical-trials) (`$0.005/trial`, `$0` billed on unchanged delta runs) with `retryOnFail: false` and explicit error handling.\n3. **Has New or Changed Trials?** skips quiet weeks silently and outputs clean pharma BI records including `ctNumber`, `sponsorName`, `memberStates`, `trialStatus`, and `nctNumber` (ClinicalTrials.gov join key).\n\n## Setup steps\n1. Create a standard **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer <YOUR_APIFY_TOKEN>`).\n2. Edit `query`, `memberStates`, and `stateStoreName` for your indication or competitor sponsor watchlist.",
+        "height": 420,
+        "width": 420,
+        "color": 3
+      },
+      "id": "sticky-overview-ctis",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-660, -180]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "schedule-ctis",
+      "name": "Weekly EU CTIS Monitor",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-200, 60]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "ctis-q", "name": "query", "value": "oncology", "type": "string" },
+            { "id": "ctis-ms", "name": "memberStates", "value": "={{ ['DE', 'FR'] }}", "type": "array" },
+            { "id": "ctis-max", "name": "maxResults", "value": 20, "type": "number" },
+            { "id": "ctis-delta", "name": "onlyNewOrChanged", "value": true, "type": "boolean" },
+            { "id": "ctis-store", "name": "stateStoreName", "value": "eu-ctis-oncology-state", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ctis-config",
+      "name": "Configure Therapeutic & Country Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [40, 60]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/nathanmyers~eu-ctis-clinical-trials/run-sync-get-dataset-items?memory=256&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.query, memberStates: $json.memberStates, maxResults: $json.maxResults, onlyNewOrChanged: $json.onlyNewOrChanged, stateStoreName: $json.stateStoreName }) }}",
+        "options": {
+          "timeout": 125000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "http-ctis",
+      "name": "Poll EU CTIS Trials (Pure HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [300, 60],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-ctis-found",
+              "leftValue": "={{ Boolean($json.ctNumber) }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-ctis-changes",
+      "name": "Has New or Changed Trials?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [560, 0]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "c-status", "name": "monitorStatus", "value": "TRIAL_UPDATE_FOUND", "type": "string" },
+            { "id": "c-num", "name": "ctNumber", "value": "={{ $json.ctNumber }}", "type": "string" },
+            { "id": "c-nct", "name": "nctNumber", "value": "={{ $json.nctNumber || '' }}", "type": "string" },
+            { "id": "c-title", "name": "title", "value": "={{ $json.title || '' }}", "type": "string" },
+            { "id": "c-spon", "name": "sponsorName", "value": "={{ $json.sponsorName || '' }}", "type": "string" },
+            { "id": "c-st", "name": "trialStatus", "value": "={{ $json.trialStatus || '' }}", "type": "string" },
+            { "id": "c-ms", "name": "memberStates", "value": "={{ $json.memberStates || [] }}", "type": "array" },
+            { "id": "c-url", "name": "ctisUrl", "value": "={{ $json.ctisUrl || '' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ctis-alert",
+      "name": "Format Pharma BI Trial Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [840, -60]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "c-none", "name": "monitorStatus", "value": "NO_TRIAL_CHANGES", "type": "string" },
+            { "id": "c-note", "name": "note", "value": "Zero new or changed EU CTIS trials since last baseline ($0 trial-record charges).", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ctis-none",
+      "name": "Skip Quiet Week ($0 Billed)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [840, 120]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "c-err", "name": "monitorStatus", "value": "POLL_UNKNOWN", "type": "string" },
+            { "id": "c-errmsg", "name": "errorMessage", "value": "={{ $json.error?.message || $json.message || 'EU CTIS poll failed or timed out.' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ctis-err",
+      "name": "Handle CTIS Poll Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [560, 240]
+    }
+  ],
+  "connections": {
+    "Weekly EU CTIS Monitor": {
+      "main": [[{ "node": "Configure Therapeutic & Country Filters", "type": "main", "index": 0 }]]
+    },
+    "Configure Therapeutic & Country Filters": {
+      "main": [[{ "node": "Poll EU CTIS Trials (Pure HTTP)", "type": "main", "index": 0 }]]
+    },
+    "Poll EU CTIS Trials (Pure HTTP)": {
+      "main": [
+        [{ "node": "Has New or Changed Trials?", "type": "main", "index": 0 }],
+        [{ "node": "Handle CTIS Poll Failure", "type": "main", "index": 0 }]
+      ]
+    },
+    "Has New or Changed Trials?": {
+      "main": [
+        [{ "node": "Format Pharma BI Trial Alert", "type": "main", "index": 0 }],
+        [{ "node": "Skip Quiet Week ($0 Billed)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "tags": ["pharma", "eu-ctis", "clinical-trials", "apify", "http"]
+}

@@ -1,0 +1,231 @@
+{
+  "name": "Israel Companies (ח.פ.), Amutot & Contractors KYB Onboarding Gate (Pure HTTP)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## How it works\nAutomates B2B vendor/customer KYB onboarding in Israel via `data.gov.il` open registries (Companies Registrar, Nonprofits/Amutot, and Licensed Contractors) with zero browser automation.\n\n1. **KYB Onboarding Webhook** receives `{ \"entityNumber\": \"510000383\", \"registries\": [\"companies\", \"amutot\", \"contractors\"] }` (or a Hebrew/English `query`).\n2. **Verify Israeli Entity (Pure HTTP)** calls [Israel Companies KYB API](https://apify.com/nathanmyers/israel-companies-kyb-api) (`$0.010/entity`, `$0` billed on unknown IDs) with `retryOnFail: false` and explicit error handling.\n3. **Route KYB Risk Outcome** splits vendors into 3 compliance paths:\n   - `KYB_HOLD_BREACHING_OR_INACTIVE`: Violating/breaching company (**חברה מפרה**), dissolved/liquidation status, or missing nonprofit proper management.\n   - `KYB_ACTIVE_VERIFIED`: Active, compliant Israeli entity ready for CRM/ERP onboarding.\n   - `KYB_NOT_FOUND_MANUAL_CHECK`: Entity not found (`$0` billed) — route to manual analyst review.\n\n## Setup steps\n1. Create a standard **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer <YOUR_APIFY_TOKEN>`).\n2. Connect your onboarding form, CRM, or `03-israel-gov-tenders-digest.json` webhook to `/israel-kyb-screen`.",
+        "height": 460,
+        "width": 430,
+        "color": 3
+      },
+      "id": "sticky-overview-kyb",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-660, -180]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "israel-kyb-screen",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-il-kyb",
+      "name": "Receive Vendor KYB Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-200, 60],
+      "webhookId": "israel-kyb-screen"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "kyb-num", "name": "entityNumber", "value": "={{ $json.body?.entityNumber || '' }}", "type": "string" },
+            { "id": "kyb-q", "name": "query", "value": "={{ $json.body?.query || '' }}", "type": "string" },
+            { "id": "kyb-regs", "name": "registries", "value": "={{ $json.body?.registries || ['companies', 'amutot', 'contractors'] }}", "type": "array" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-kyb-input",
+      "name": "Prepare Israel KYB Lookup",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [20, 60]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/nathanmyers~israel-companies-kyb-api/run-sync-get-dataset-items?memory=256&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ entityNumbers: $json.entityNumber ? [$json.entityNumber] : undefined, query: $json.query || undefined, registries: $json.registries, maxResults: 5 }) }}",
+        "options": {
+          "timeout": 125000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "http-il-kyb",
+      "name": "Verify Israeli Entity (Pure HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 60],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "id": "cond-kyb-hold",
+                    "leftValue": "={{ Boolean($json.entityNumber) && ($json.isViolatingCompany === true || $json.isActive === false) }}",
+                    "rightValue": true,
+                    "operator": { "type": "boolean", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "KYB_HOLD_BREACHING_OR_INACTIVE"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "id": "cond-kyb-ok",
+                    "leftValue": "={{ Boolean($json.entityNumber) && $json.isActive === true && $json.isViolatingCompany !== true }}",
+                    "rightValue": true,
+                    "operator": { "type": "boolean", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "KYB_ACTIVE_VERIFIED"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "KYB_NOT_FOUND_MANUAL_CHECK"
+        }
+      },
+      "id": "switch-kyb-outcome",
+      "name": "Route KYB Risk Outcome",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [540, 0]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "k-h-st", "name": "kybVerdict", "value": "KYB_HOLD_BREACHING_OR_INACTIVE", "type": "string" },
+            { "id": "k-h-id", "name": "entityNumber", "value": "={{ $json.entityNumber }}", "type": "string" },
+            { "id": "k-h-name", "name": "nameHebrew", "value": "={{ $json.nameHebrew || '' }}", "type": "string" },
+            { "id": "k-h-viol", "name": "isViolatingCompany", "value": "={{ Boolean($json.isViolatingCompany) }}", "type": "boolean" },
+            { "id": "k-h-act", "name": "isActive", "value": "={{ Boolean($json.isActive) }}", "type": "boolean" },
+            { "id": "k-h-src", "name": "attribution", "value": "Source: data.gov.il", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-kyb-hold",
+      "name": "Hold Vendor & Alert Compliance",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [820, -100]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "k-ok-st", "name": "kybVerdict", "value": "KYB_ACTIVE_VERIFIED", "type": "string" },
+            { "id": "k-ok-id", "name": "entityNumber", "value": "={{ $json.entityNumber }}", "type": "string" },
+            { "id": "k-ok-he", "name": "nameHebrew", "value": "={{ $json.nameHebrew || '' }}", "type": "string" },
+            { "id": "k-ok-en", "name": "nameEnglish", "value": "={{ $json.nameEnglish || '' }}", "type": "string" },
+            { "id": "k-ok-reg", "name": "registry", "value": "={{ $json.registry || '' }}", "type": "string" },
+            { "id": "k-ok-src", "name": "attribution", "value": "Source: data.gov.il", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-kyb-pass",
+      "name": "Approve Active Entity for Onboarding",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [820, 80]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "k-nf-st", "name": "kybVerdict", "value": "KYB_NOT_FOUND_MANUAL_CHECK", "type": "string" },
+            { "id": "k-nf-note", "name": "note", "value": "No matching Israeli entity found ($0 billed). Verify the 9-digit ח.פ. number manually.", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-kyb-notfound",
+      "name": "Route Unknown Entity to Analyst",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [820, 260]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "k-err-st", "name": "kybVerdict", "value": "KYB_CHECK_UNKNOWN", "type": "string" },
+            { "id": "k-err-msg", "name": "errorMessage", "value": "={{ $json.error?.message || $json.message || 'Israel KYB API check failed or timed out.' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-kyb-error",
+      "name": "Handle KYB Timeout / Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [540, 260]
+    }
+  ],
+  "connections": {
+    "Receive Vendor KYB Webhook": {
+      "main": [[{ "node": "Prepare Israel KYB Lookup", "type": "main", "index": 0 }]]
+    },
+    "Prepare Israel KYB Lookup": {
+      "main": [[{ "node": "Verify Israeli Entity (Pure HTTP)", "type": "main", "index": 0 }]]
+    },
+    "Verify Israeli Entity (Pure HTTP)": {
+      "main": [
+        [{ "node": "Route KYB Risk Outcome", "type": "main", "index": 0 }],
+        [{ "node": "Handle KYB Timeout / Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route KYB Risk Outcome": {
+      "main": [
+        [{ "node": "Hold Vendor & Alert Compliance", "type": "main", "index": 0 }],
+        [{ "node": "Approve Active Entity for Onboarding", "type": "main", "index": 0 }],
+        [{ "node": "Route Unknown Entity to Analyst", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "tags": ["israel", "kyb", "compliance", "apify", "http"]
+}

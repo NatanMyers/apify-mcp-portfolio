@@ -1,0 +1,19 @@
+# Pure-HTTP n8n Workflow Templates (Zero Community-Node Install)
+
+Every workflow below uses n8n's built-in **HTTP Request** node (`n8n-nodes-base.httpRequest`) with a single **Header Auth** credential (`Apify Bearer Auth` -> `Authorization: Bearer <YOUR_APIFY_TOKEN>`), `retryOnFail: false` on paid synchronous runs to prevent timeout double-billing, and explicit error/unknown branches so nothing fails silently.
+
+| Template | Use Case | Target Apify Store Actor | Status |
+| --- | --- | --- | --- |
+| [`01-eudr-geojson-gate.json`](./01-eudr-geojson-gate.json) | Hash-first EUDR TRACES GeoJSON pre-flight gate with URL snapshot freeze, duplicate-hash skip (`$0`), immutable originals, and 3-way review routing | [EUDR GeoJSON Validator, Auto-Fixer & Annex I](https://apify.com/nathanmyers/eudr-geojson-compliance-validator) | **Live** |
+| [`03-israel-gov-tenders-digest.json`](./03-israel-gov-tenders-digest.json) | Daily Hebrew/English Israeli tenders & sole-source exemptions digest with stateful `onlyNew` (`$0` on unchanged runs) | [Israel Gov Tenders & Exemptions (מכרזים)](https://apify.com/nathanmyers/israel-gov-tenders-api) | **Live** |
+| [`04-cloud-ai-bot-waf-verifier.json`](./04-cloud-ai-bot-waf-verifier.json) | Real-time WAF/SIEM webhook verifying GPTBot/ClaudeBot/PerplexityBot/Googlebot IPs to block spoofed scrapers | [Cloud, CDN & Verified AI Bot IP Lookup API](https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup) | **Live** |
+| [`05-eu-ctis-trial-monitor.json`](./05-eu-ctis-trial-monitor.json) | Weekly EU CTIS clinical trial & protocol change monitor with NCT join keys and `$0` quiet-week skipping | [EU CTIS Clinical Trials API & Change Monitor](https://apify.com/nathanmyers/eu-ctis-clinical-trials) | **Live** |
+| [`06-israel-companies-kyb-screener.json`](./06-israel-companies-kyb-screener.json) | Vendor KYB onboarding gate checking Israeli Companies (`ח.פ.`), breaching flags (`חברה מפרה`), Amutot, and Licensed Contractors | [Israel Companies KYB (ח.פ.), Amutot & Builders](https://apify.com/nathanmyers/israel-companies-kyb-api) | **Live** |
+| [`02-eu-cra-sbom-kev-alerts.json`](./02-eu-cra-sbom-kev-alerts.json) | Daily EU CRA Article 14 SBOM / CISA KEV / EPSS / EOL triage workflow | `nathanmyers/sbom-eol-kev-epss-auditor` | **Staged (Wave 2)** |
+
+## Quick Setup in n8n (60 Seconds)
+1. Download any `.json` file above and click **Import from File** in n8n.
+2. Create one **Header Auth** credential named `Apify Bearer Auth`:
+   - **Name:** `Authorization`
+   - **Value:** `Bearer <YOUR_APIFY_TOKEN>`
+3. Connect Slack, Email, Jira, or your ERP/CRM node to the terminal output branches.

@@ -4,7 +4,7 @@ Live Apify Store Actors: https://apify.com/nathanmyers/eudr-geojson-compliance-v
 
 Companion integration blueprints, Official MCP Registry manifests, Gemini CLI extension (`gemini-extension.json`), agent install instructions (`llms-install.md`), and n8n/Make/Clay workflows for five zero-PII, pure-HTTP Pay-Per-Event Apify Actors engineered for **`128–256 MB` RAM**, **`LIMITED_PERMISSIONS`**, and native **Streamable HTTP MCP + x402** agent execution.
 
-- **Docs & Live Connectors:** https://natanmyers.github.io/apify-mcp-portfolio/
+- **Docs & Live Connectors:** https://natanmyers.github.io/apify-mcp-portfolio/ | **Free Browser EUDR GeoJSON Checker:** https://natanmyers.github.io/apify-mcp-portfolio/eudr-checker.html
 - **Agent Install Guide:** [`llms-install.md`](./llms-install.md) | **Gemini CLI Extension:** [`gemini-extension.json`](./gemini-extension.json) | **Glama Maintainer Manifest:** [`glama.json`](./glama.json)
 
 ## Live Portfolio Actors (Pay-Per-Event, No Required Inputs)
@@ -49,7 +49,7 @@ curl -sS -X POST "https://mcp.apify.com/?tools=nathanmyers/eudr-geojson-complian
 
 ## Workflow Integrations & CI
 
-- **n8n Verified Workflows (`templates/n8n/`):** [`01-eudr-geojson-gate.json`](./templates/n8n/01-eudr-geojson-gate.json), [`03-israel-gov-tenders-digest.json`](./templates/n8n/03-israel-gov-tenders-digest.json).
+- **n8n Pure-HTTP Workflows ([`templates/n8n/`](./templates/n8n/README.md)):** [`01-eudr-geojson-gate.json`](./templates/n8n/01-eudr-geojson-gate.json), [`03-israel-gov-tenders-digest.json`](./templates/n8n/03-israel-gov-tenders-digest.json), [`04-cloud-ai-bot-waf-verifier.json`](./templates/n8n/04-cloud-ai-bot-waf-verifier.json), [`05-eu-ctis-trial-monitor.json`](./templates/n8n/05-eu-ctis-trial-monitor.json), [`06-israel-companies-kyb-screener.json`](./templates/n8n/06-israel-companies-kyb-screener.json).
 - **Make.com & Clay.com Recipes:** [`templates/make/README.md`](./templates/make/README.md) and [`templates/clay/README.md`](./templates/clay/README.md).
 - **Daily CI Audit & Health Checks:** Runs daily at `05:00 UTC` (billing settlement + upstream canaries) and `06:00 UTC` (`typecheck:all`, `build:all`, `test:all`, `smoke:all`).
 

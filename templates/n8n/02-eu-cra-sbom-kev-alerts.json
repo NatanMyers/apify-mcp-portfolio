@@ -1,44 +1,18 @@
 {
-  "name": "EU CRA Article 14 Daily SBOM, KEV & EPSS Alert Pipeline",
+  "name": "EU CRA Article 14 SBOM, CISA KEV & EOL Triage Alerts (Pure HTTP)",
   "nodes": [
     {
       "parameters": {
-        "content": "## How it works\nThis daily SecOps workflow audits your CycloneDX or SPDX SBOM manifest against endoflife.date v1, OSV.dev, CISA KEV, and FIRST EPSS to flag active **EU Cyber Resilience Act (CRA) Article 14** 24-hour reporting exposure and end-of-life dependencies.\n\n1. **Daily Vulnerability Schedule** runs once every morning.\n2. **Configure SBOM Audit Settings** sets your public/CI SBOM URL (or sample fallback) and detail lookup cap.\n3. **Run SBOM CRA Auditor** calls [SBOM, End-of-Life & CISA KEV/EPSS CRA Auditor](https://apify.com/nathanmyers/sbom-eol-kev-epss-auditor{{AFFILIATE_FPR}}) via `@apify/n8n-nodes-apify` with CISA KEV hits sorted first.\n4. **Filter Urgent KEV & EOL Risks** routes EU CRA Art. 14 alerts (`euCraArticle14Alert === true`) or EOL risks to **Format CRA 24h Triage Alert**, leaving healthy stacks in **Log Clean Audit Status**.\n\n## Setup steps\n1. Install the verified `@apify/n8n-nodes-apify` community node.\n2. Connect your `Apify API Account` credential.\n3. Replace the placeholder `sbomUrl` in **Configure SBOM Audit Settings** with your CycloneDX/SPDX release URL (or leave empty to test sample components).\n\n## How to customize\n- Append a Slack, Microsoft Teams, or Jira node after **Format CRA 24h Triage Alert** for automated 24h ENISA SRP escalation.",
-        "height": 420,
-        "width": 360,
+        "content": "## How it works\nRuns a scheduled or webhook-triggered **EU Cyber Resilience Act (CRA) Article 14** triage across your software runtimes and CycloneDX/SPDX SBOMs using zero-install built-in **HTTP Request** nodes.\n\n1. **Configure Stack / SBOM** sets your `components` list (or `sbomUrl`) and caps OSV detail lookups for fast sub-5s audits.\n2. **Run SBOM KEV/EPSS/EOL Auditor (Pure HTTP)** calls `nathanmyers/sbom-eol-kev-epss-auditor` synchronously with **`retryOnFail: false`** and an explicit error branch (`AUDIT_UNKNOWN`) so paid sync timeouts never double-bill.\n3. **Route Security Priority** splits components into 3 actionable paths:\n   - `EU_CRA_ART14_URGENT`: Active CISA KEV exploit (`euCraArticle14Alert === true`) — triggers 24h/72h CRA escalation.\n   - `EOL_OR_HIGH_RISK`: End-of-life runtime (`isEol === true`) or high EPSS/priority score — schedules patch ticket.\n   - `LOW_RISK_OK`: Audited clean / low priority.\n\n## Setup steps\n1. Create a standard **Header Auth** credential in n8n named `Apify Bearer Auth` (`Authorization: Bearer <YOUR_APIFY_TOKEN>`).\n2. Replace the sample `components` array with your production runtimes or pass a CycloneDX/SPDX `sbomUrl`.\n3. Connect Slack, PagerDuty, or Jira to each terminal branch.",
+        "height": 440,
+        "width": 420,
         "color": 3
       },
       "id": "sticky-overview-sbom",
       "name": "Overview Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-640, -140]
-    },
-    {
-      "parameters": {
-        "content": "### 1. Daily Trigger & SBOM Target\nSchedule daily vulnerability triage and specify CycloneDX/SPDX source URL.",
-        "height": 140,
-        "width": 440,
-        "color": 4
-      },
-      "id": "sticky-trigger-sbom",
-      "name": "Trigger Section Note",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [-240, -140]
-    },
-    {
-      "parameters": {
-        "content": "### 2. Multi-Feed Audit & EU CRA Routing\nEnrich components live via Apify and separate urgent KEV/EOL hazards from clean findings.",
-        "height": 140,
-        "width": 720,
-        "color": 5
-      },
-      "id": "sticky-audit-sbom",
-      "name": "Audit Section Note",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [240, -140]
+      "position": [-660, -180]
     },
     {
       "parameters": {
@@ -46,13 +20,14 @@
           "interval": [
             {
               "field": "days",
+              "daysInterval": 1,
               "triggerAtHour": 7
             }
           ]
         }
       },
       "id": "schedule-sbom",
-      "name": "Daily Security Schedule",
+      "name": "Daily 07:00 UTC SBOM Check",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [-200, 60]
@@ -63,9 +38,15 @@
         "assignments": {
           "assignments": [
             {
+              "id": "sbom-cfg-components",
+              "name": "components",
+              "value": "={{ [{ name: 'nodejs', product: 'nodejs', version: '18.19.0', ecosystem: 'npm' }, { name: 'postgresql', product: 'postgresql', version: '13.14' }, { name: 'org.apache.logging.log4j:log4j-core', version: '2.14.1', purl: 'pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1' }] }}",
+              "type": "array"
+            },
+            {
               "id": "sbom-cfg-url",
               "name": "sbomUrl",
-              "value": "https://example.com/releases/cyclonedx-bom.json",
+              "value": "",
               "type": "string"
             },
             {
@@ -79,178 +60,205 @@
         "options": {}
       },
       "id": "set-sbom-config",
-      "name": "Configure SBOM Audit Settings",
+      "name": "Configure Stack & SBOM Input",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [40, 60]
     },
     {
       "parameters": {
-        "operation": "runActorAndGetItems",
-        "actorSource": "store",
-        "actorId": "nathanmyers/sbom-eol-kev-epss-auditor",
-        "customBody": "={{ JSON.stringify($json.sbomUrl && !$json.sbomUrl.includes('example.com') ? { sbomUrl: $json.sbomUrl, maxVulnLookupsPerComponent: $json.maxVulnLookupsPerComponent } : { maxVulnLookupsPerComponent: $json.maxVulnLookupsPerComponent }) }}",
-        "memory": 256,
-        "timeout": 120
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/nathanmyers~sbom-eol-kev-epss-auditor/run-sync-get-dataset-items?memory=256&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ components: $json.sbomUrl ? undefined : $json.components, sbomUrl: $json.sbomUrl || undefined, maxVulnLookupsPerComponent: $json.maxVulnLookupsPerComponent }) }}",
+        "options": {
+          "timeout": 125000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
       },
-      "id": "apify-sbom-node",
-      "name": "Run SBOM CRA Auditor",
-      "type": "@apify/n8n-nodes-apify.apify",
-      "typeVersion": 1,
+      "id": "http-sbom-auditor",
+      "name": "Run SBOM KEV/EPSS/EOL Auditor (Pure HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [300, 60],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput",
       "credentials": {
-        "apifyApi": {
-          "name": "Apify API Account"
+        "httpHeaderAuth": {
+          "name": "Apify Bearer Auth"
         }
       }
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
+        "rules": {
+          "values": [
             {
-              "id": "sbom-urgent-kev",
-              "leftValue": "={{ $json.euCraArticle14Alert === true || $json.isEol === true || $json.riskTier === 'CRITICAL' }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "cond-cra-kev",
+                    "leftValue": "={{ $json.euCraArticle14Alert === true || (Array.isArray($json.kevCves) && $json.kevCves.length > 0) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "EU_CRA_ART14_URGENT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "cond-eol-high",
+                    "leftValue": "={{ $json.isEol === true || $json.riskTier === 'HIGH' || $json.riskTier === 'CRITICAL' }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "EOL_OR_HIGH_RISK"
             }
-          ],
-          "combinator": "and"
+          ]
         },
-        "options": {}
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "LOW_RISK_OK"
+        }
       },
-      "id": "if-sbom-urgent",
-      "name": "Filter Urgent KEV & EOL Risks",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [560, 60]
+      "id": "switch-sbom-priority",
+      "name": "Route Security Priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [560, 0]
     },
     {
       "parameters": {
         "mode": "manual",
         "assignments": {
           "assignments": [
-            {
-              "id": "sbom-alert-title",
-              "name": "alertSummary",
-              "value": "={{ '[' + $json.riskTier + '] ' + $json.name + '@' + ($json.version || 'unknown') + ' — CRA Art.14: ' + Boolean($json.euCraArticle14Alert) }}",
-              "type": "string"
-            },
-            {
-              "id": "sbom-alert-kevs",
-              "name": "kevCves",
-              "value": "={{ $json.kevCves || [] }}",
-              "type": "array"
-            },
-            {
-              "id": "sbom-alert-action",
-              "name": "recommendedAction",
-              "value": "={{ $json.recommendedAction }}",
-              "type": "string"
-            }
+            { "id": "sbom-urg-status", "name": "alertStatus", "value": "EU_CRA_ART14_URGENT", "type": "string" },
+            { "id": "sbom-urg-comp", "name": "component", "value": "={{ $json.name + '@' + ($json.version || 'unknown') }}", "type": "string" },
+            { "id": "sbom-urg-kev", "name": "kevCves", "value": "={{ $json.kevCves || [] }}", "type": "array" },
+            { "id": "sbom-urg-epss", "name": "maxEpss", "value": "={{ $json.maxEpss ?? null }}", "type": "number" },
+            { "id": "sbom-urg-action", "name": "recommendedAction", "value": "={{ $json.recommendedAction }}", "type": "string" }
           ]
         },
         "options": {}
       },
-      "id": "set-sbom-alert",
-      "name": "Format CRA 24h Triage Alert",
+      "id": "set-sbom-urgent",
+      "name": "Escalate EU CRA Art. 14 KEV Alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [820, -20]
+      "position": [840, -100]
     },
     {
       "parameters": {
         "mode": "manual",
         "assignments": {
           "assignments": [
-            {
-              "id": "sbom-ok-status",
-              "name": "auditStatus",
-              "value": "NO_ACTIVE_KEV_OR_CRITICAL_RISK",
-              "type": "string"
-            },
-            {
-              "id": "sbom-ok-name",
-              "name": "componentName",
-              "value": "={{ $json.name || 'No components matched' }}",
-              "type": "string"
-            }
+            { "id": "sbom-eol-status", "name": "alertStatus", "value": "EOL_OR_HIGH_RISK", "type": "string" },
+            { "id": "sbom-eol-comp", "name": "component", "value": "={{ $json.name + '@' + ($json.version || 'unknown') }}", "type": "string" },
+            { "id": "sbom-eol-flag", "name": "isEol", "value": "={{ Boolean($json.isEol) }}", "type": "boolean" },
+            { "id": "sbom-eol-tier", "name": "riskTier", "value": "={{ $json.riskTier }}", "type": "string" },
+            { "id": "sbom-eol-action", "name": "recommendedAction", "value": "={{ $json.recommendedAction }}", "type": "string" }
           ]
         },
         "options": {}
       },
-      "id": "set-sbom-clean",
-      "name": "Log Clean Audit Status",
+      "id": "set-sbom-eol",
+      "name": "Create EOL / High-Risk Ticket",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [820, 180]
+      "position": [840, 80]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "sbom-ok-status", "name": "alertStatus", "value": "LOW_RISK_OK", "type": "string" },
+            { "id": "sbom-ok-comp", "name": "component", "value": "={{ $json.name + '@' + ($json.version || 'unknown') }}", "type": "string" },
+            { "id": "sbom-ok-tier", "name": "riskTier", "value": "={{ $json.riskTier || 'LOW' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-sbom-ok",
+      "name": "Log Low-Risk Component",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [840, 260]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "sbom-err-status", "name": "alertStatus", "value": "AUDIT_UNKNOWN", "type": "string" },
+            { "id": "sbom-err-checked", "name": "auditCompleted", "value": false, "type": "boolean" },
+            { "id": "sbom-err-msg", "name": "errorMessage", "value": "={{ $json.error?.message || $json.message || 'SBOM audit sync call failed or timed out.' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-sbom-error",
+      "name": "Handle Audit Timeout / Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [560, 260]
     }
   ],
   "connections": {
-    "Daily Security Schedule": {
+    "Daily 07:00 UTC SBOM Check": {
+      "main": [[{ "node": "Configure Stack & SBOM Input", "type": "main", "index": 0 }]]
+    },
+    "Configure Stack & SBOM Input": {
+      "main": [[{ "node": "Run SBOM KEV/EPSS/EOL Auditor (Pure HTTP)", "type": "main", "index": 0 }]]
+    },
+    "Run SBOM KEV/EPSS/EOL Auditor (Pure HTTP)": {
       "main": [
-        [
-          {
-            "node": "Configure SBOM Audit Settings",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Route Security Priority", "type": "main", "index": 0 }],
+        [{ "node": "Handle Audit Timeout / Failure", "type": "main", "index": 0 }]
       ]
     },
-    "Configure SBOM Audit Settings": {
+    "Route Security Priority": {
       "main": [
-        [
-          {
-            "node": "Run SBOM CRA Auditor",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Run SBOM CRA Auditor": {
-      "main": [
-        [
-          {
-            "node": "Filter Urgent KEV & EOL Risks",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filter Urgent KEV & EOL Risks": {
-      "main": [
-        [
-          {
-            "node": "Format CRA 24h Triage Alert",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Log Clean Audit Status",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Escalate EU CRA Art. 14 KEV Alert", "type": "main", "index": 0 }],
+        [{ "node": "Create EOL / High-Risk Ticket", "type": "main", "index": 0 }],
+        [{ "node": "Log Low-Risk Component", "type": "main", "index": 0 }]
       ]
     }
   },
   "pinData": {},
-  "settings": {
-    "executionOrder": "v1"
-  },
+  "settings": { "executionOrder": "v1" },
   "staticData": null,
-  "tags": ["sbom", "cra", "cisa-kev", "epss", "apify"]
+  "tags": ["sbom", "eu-cra", "kev", "epss", "apify", "http"]
 }

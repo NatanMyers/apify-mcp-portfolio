@@ -1,44 +1,18 @@
 {
-  "name": "Daily Israeli Government Tenders (mr.gov.il) & KYB Enrichment Digest",
+  "name": "Israel Gov Tenders & Exemptions Daily Delta Digest (Pure HTTP)",
   "nodes": [
     {
       "parameters": {
-        "content": "## How it works\nThis daily procurement intelligence workflow tracks new Israeli government tenders, central tenders, and sole-source exemptions (`פטור ממכרז`) without paying for unchanged notices.\n\n1. **Weekday Morning Trigger** runs Sunday–Thursday at 08:00 Israel time.\n2. **Configure Tender Filters** sets search keywords (`סייבר`), delta store name, and result limits.\n3. **Fetch New Tenders (onlyNew)** executes [Israel Gov Tenders & Exemptions](https://apify.com/nathanmyers/israel-gov-tenders-api{{AFFILIATE_FPR}}) via `@apify/n8n-nodes-apify` (`$0` record charge on empty delta days).\n4. **Check New Notices Found** skips empty days gracefully or prepares a clean digest and enriches winning supplier `ח.פ.` numbers via [Israel Companies KYB](https://apify.com/nathanmyers/israel-companies-kyb-api{{AFFILIATE_FPR}}).\n\n## Setup steps\n1. Install `@apify/n8n-nodes-apify` in Settings -> Community Nodes.\n2. Add your `Apify API Account` credential.\n3. Customize keywords (`סייבר`, `ענן`, `בינוי`, `תוכנה`) and connect Slack/Email after **Build Procurement Digest Item**.\n\n## How to customize\n- Set `minVolumeIls` inside **Configure Tender Filters** to watch only major exemptions above e.g. 500,000 ILS.",
-        "height": 420,
-        "width": 360,
+        "content": "## How it works\nMonitors Israeli government tenders and sole-source exemptions (**מכרזים ופטורים**) every morning using zero-install built-in **HTTP Request** nodes and stateful `onlyNew` delta tracking.\n\n1. **Daily 06:30 Trigger** wakes up before the Israeli business day.\n2. **Configure Tender Filters** sets your Hebrew/English keyword query, tender types (`office`, `central`, `exemptions`), and named `stateStoreName` so Apify remembers seen notice IDs.\n3. **Poll Israel Gov Tenders (Pure HTTP)** calls [Israel Gov Tenders & Exemptions API](https://apify.com/nathanmyers/israel-gov-tenders-api) with `onlyNew: true`, `retryOnFail: false`, and an explicit error branch (`POLL_UNKNOWN`). When zero new tenders match, the Actor returns `0` rows and bills **`$0` tender-record events**.\n4. **Has New Tenders?** skips unchanged runs silently and formats new opportunities (with publisher, budget ILS, deadline, and winning supplier `ח.פ.` ID) for Slack/Email/CRM.\n\n## Setup steps\n1. Create a standard **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer <YOUR_APIFY_TOKEN>`).\n2. Customize `query` (e.g. `סייבר`, `ענן`, `תוכנה`, `בנייה`, or leave blank for all active tenders).\n3. Pipe `supplierEntityId` (ח.פ.) straight into `06-israel-companies-kyb-screener.json` to enrich winning vendors.",
+        "height": 460,
+        "width": 420,
         "color": 3
       },
       "id": "sticky-overview-tenders",
       "name": "Overview Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-640, -140]
-    },
-    {
-      "parameters": {
-        "content": "### 1. Trading-Day Schedule & Filters\nSet Hebrew/English keywords and stateful KV store baseline.",
-        "height": 140,
-        "width": 440,
-        "color": 4
-      },
-      "id": "sticky-tenders-input",
-      "name": "Filter Section Note",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [-240, -140]
-    },
-    {
-      "parameters": {
-        "content": "### 2. Delta Tenders Fetch + Supplier KYB Check\nEmit only unseen tenders, enrich winning ח.פ. entities, and skip zero-delta runs at $0.",
-        "height": 140,
-        "width": 940,
-        "color": 5
-      },
-      "id": "sticky-tenders-exec",
-      "name": "Enrichment Section Note",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [240, -140]
+      "position": [-660, -180]
     },
     {
       "parameters": {
@@ -46,13 +20,15 @@
           "interval": [
             {
               "field": "days",
-              "triggerAtHour": 8
+              "daysInterval": 1,
+              "triggerAtHour": 6,
+              "triggerAtMinute": 30
             }
           ]
         }
       },
-      "id": "schedule-tenders",
-      "name": "Weekday Procurement Schedule",
+      "id": "schedule-il-tenders",
+      "name": "Daily Morning Tender Poll",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [-200, 60]
@@ -62,29 +38,16 @@
         "mode": "manual",
         "assignments": {
           "assignments": [
-            {
-              "id": "il-cfg-query",
-              "name": "query",
-              "value": "סייבר",
-              "type": "string"
-            },
-            {
-              "id": "il-cfg-store",
-              "name": "stateStoreName",
-              "value": "n8n-il-tenders-watch",
-              "type": "string"
-            },
-            {
-              "id": "il-cfg-max",
-              "name": "maxResults",
-              "value": 25,
-              "type": "number"
-            }
+            { "id": "il-q", "name": "query", "value": "סייבר", "type": "string" },
+            { "id": "il-types", "name": "tenderTypes", "value": "={{ ['office', 'central', 'exemptions'] }}", "type": "array" },
+            { "id": "il-max", "name": "maxResults", "value": 25, "type": "number" },
+            { "id": "il-onlynew", "name": "onlyNew", "value": true, "type": "boolean" },
+            { "id": "il-store", "name": "stateStoreName", "value": "il-tenders-cyber-state", "type": "string" }
           ]
         },
         "options": {}
       },
-      "id": "set-tenders-config",
+      "id": "set-il-config",
       "name": "Configure Tender Filters",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -92,166 +55,137 @@
     },
     {
       "parameters": {
-        "operation": "runActorAndGetItems",
-        "actorSource": "store",
-        "actorId": "nathanmyers/israel-gov-tenders-api",
-        "customBody": "={{ JSON.stringify({ query: $json.query, tenderTypes: ['office', 'central', 'exemptions'], onlyNew: true, stateStoreName: $json.stateStoreName, maxResults: $json.maxResults }) }}",
-        "memory": 256,
-        "timeout": 120
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/nathanmyers~israel-gov-tenders-api/run-sync-get-dataset-items?memory=256&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.query, tenderTypes: $json.tenderTypes, maxResults: $json.maxResults, onlyNew: $json.onlyNew, stateStoreName: $json.stateStoreName }) }}",
+        "options": {
+          "timeout": 125000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
       },
-      "id": "apify-tenders-node",
-      "name": "Fetch New Tenders (onlyNew)",
-      "type": "@apify/n8n-nodes-apify.apify",
-      "typeVersion": 1,
+      "id": "http-il-tenders",
+      "name": "Poll Israel Gov Tenders (Pure HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [300, 60],
-      "alwaysOutputData": true,
+      "retryOnFail": false,
+      "onError": "continueErrorOutput",
       "credentials": {
-        "apifyApi": {
-          "name": "Apify API Account"
+        "httpHeaderAuth": {
+          "name": "Apify Bearer Auth"
         }
       }
     },
     {
       "parameters": {
         "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
           "conditions": [
             {
-              "id": "il-has-pubid",
-              "leftValue": "={{ Boolean($json.publicationId) }}",
+              "id": "cond-has-tender",
+              "leftValue": "={{ Boolean($json.publicationId || $json.title) }}",
               "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
+              "operator": { "type": "boolean", "operation": "equals" }
             }
           ],
           "combinator": "and"
         },
         "options": {}
       },
-      "id": "if-tenders-found",
-      "name": "Check New Notices Found",
+      "id": "if-new-tenders",
+      "name": "Has New Tenders?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [560, 60]
+      "typeVersion": 2.2,
+      "position": [560, 0]
     },
     {
       "parameters": {
         "mode": "manual",
         "assignments": {
           "assignments": [
-            {
-              "id": "il-digest-title",
-              "name": "tenderSummary",
-              "value": "={{ ($json.tenderTypeHe || $json.tenderType) + ': ' + $json.pageTitle + ' (' + ($json.publisher || 'Government') + ')' }}",
-              "type": "string"
-            },
-            {
-              "id": "il-digest-awardee",
-              "name": "firstAwardeeEntityId",
-              "value": "={{ $json.awardees?.[0]?.entityId || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "il-digest-url",
-              "name": "sourceUrl",
-              "value": "={{ $json.sourceUrl }}",
-              "type": "string"
-            }
+            { "id": "t-status", "name": "digestStatus", "value": "NEW_TENDER_FOUND", "type": "string" },
+            { "id": "t-id", "name": "publicationId", "value": "={{ $json.publicationId || '' }}", "type": "string" },
+            { "id": "t-title", "name": "title", "value": "={{ $json.title || '' }}", "type": "string" },
+            { "id": "t-pub", "name": "publisher", "value": "={{ $json.publisher || '' }}", "type": "string" },
+            { "id": "t-type", "name": "tenderType", "value": "={{ $json.tenderType || '' }}", "type": "string" },
+            { "id": "t-vol", "name": "contractValueIls", "value": "={{ $json.contractValueIls ?? null }}", "type": "number" },
+            { "id": "t-ent", "name": "supplierEntityId", "value": "={{ $json.supplierEntityId || '' }}", "type": "string" },
+            { "id": "t-url", "name": "sourceUrl", "value": "={{ $json.sourceUrl || '' }}", "type": "string" }
           ]
         },
         "options": {}
       },
-      "id": "set-tenders-digest",
-      "name": "Build Procurement Digest Item",
+      "id": "set-tender-alert",
+      "name": "Format Tender Alert for Slack / CRM",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [820, -20]
+      "position": [840, -60]
     },
     {
       "parameters": {
         "mode": "manual",
         "assignments": {
           "assignments": [
-            {
-              "id": "il-empty-status",
-              "name": "digestStatus",
-              "value": "NO_NEW_TENDERS_TODAY_ZERO_RECORD_CHARGE",
-              "type": "string"
-            }
+            { "id": "t-none-status", "name": "digestStatus", "value": "NO_NEW_TENDERS", "type": "string" },
+            { "id": "t-none-note", "name": "note", "value": "No new Israeli tenders matched since the last baseline ($0 tender-record charges).", "type": "string" }
           ]
         },
         "options": {}
       },
-      "id": "set-tenders-empty",
-      "name": "Skip Empty Delta Run",
+      "id": "set-no-tenders",
+      "name": "Skip Unchanged Run ($0 Billed)",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [820, 180]
+      "position": [840, 120]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "t-err-status", "name": "digestStatus", "value": "POLL_UNKNOWN", "type": "string" },
+            { "id": "t-err-msg", "name": "errorMessage", "value": "={{ $json.error?.message || $json.message || 'Israel tenders poll failed or timed out.' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-tender-error",
+      "name": "Handle Poll Timeout / Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [560, 240]
     }
   ],
   "connections": {
-    "Weekday Procurement Schedule": {
-      "main": [
-        [
-          {
-            "node": "Configure Tender Filters",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "Daily Morning Tender Poll": {
+      "main": [[{ "node": "Configure Tender Filters", "type": "main", "index": 0 }]]
     },
     "Configure Tender Filters": {
+      "main": [[{ "node": "Poll Israel Gov Tenders (Pure HTTP)", "type": "main", "index": 0 }]]
+    },
+    "Poll Israel Gov Tenders (Pure HTTP)": {
       "main": [
-        [
-          {
-            "node": "Fetch New Tenders (onlyNew)",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Has New Tenders?", "type": "main", "index": 0 }],
+        [{ "node": "Handle Poll Timeout / Error", "type": "main", "index": 0 }]
       ]
     },
-    "Fetch New Tenders (onlyNew)": {
+    "Has New Tenders?": {
       "main": [
-        [
-          {
-            "node": "Check New Notices Found",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Check New Notices Found": {
-      "main": [
-        [
-          {
-            "node": "Build Procurement Digest Item",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Skip Empty Delta Run",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Format Tender Alert for Slack / CRM", "type": "main", "index": 0 }],
+        [{ "node": "Skip Unchanged Run ($0 Billed)", "type": "main", "index": 0 }]
       ]
     }
   },
   "pinData": {},
-  "settings": {
-    "executionOrder": "v1"
-  },
+  "settings": { "executionOrder": "v1" },
   "staticData": null,
-  "tags": ["israel", "tenders", "procurement", "kyb", "apify"]
+  "tags": ["israel", "tenders", "govcon", "apify", "http"]
 }

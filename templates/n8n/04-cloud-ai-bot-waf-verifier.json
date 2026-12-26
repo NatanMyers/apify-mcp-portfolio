@@ -1,0 +1,240 @@
+{
+  "name": "AI Bot & Cloud IP Spoofing Verifier for WAF / SIEM (Pure HTTP)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## How it works\nVerifies whether a request claiming to be `GPTBot`, `ClaudeBot`, `PerplexityBot`, `Googlebot`, `Bingbot`, or `Applebot` actually originates from that provider's live official CIDR ranges — catching scraper user-agent spoofing automatically.\n\n1. **Receive WAF / SIEM Webhook** accepts `{ \"ip\": \"23.98.142.176\", \"claimedUserAgent\": \"GPTBot/1.0\" }`.\n2. **Verify IP Against Live Official Feeds (Pure HTTP)** calls [Cloud, CDN & Verified AI Bot IP Lookup API](https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup) (`$0.002/IP`, ~2,500 IPs on Apify's free `$5` plan) with `retryOnFail: false` and explicit error routing.\n3. **Detect User-Agent Spoofing** compares the claimed bot name against live matched providers:\n   - `VERIFIED_CRAWLER_ALLOW`: Official crawler IP matches claimed bot.\n   - `SPOOFED_BOT_BLOCK`: Claimed AI/search crawler UA does **not** match official provider CIDRs — route to Cloudflare/WAF blocklist.\n   - `CLOUD_OR_UNATTRIBUTED_REVIEW`: Datacenter/cloud or standard visitor IP for normal rate limiting.\n\n## Setup steps\n1. Create a standard **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer <YOUR_APIFY_TOKEN>`).\n2. Point your WAF alert webhook or SIEM automation at `/ai-bot-ip-verify`.",
+        "height": 460,
+        "width": 430,
+        "color": 3
+      },
+      "id": "sticky-overview-ip",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-660, -180]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-bot-ip-verify",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-ip-verify",
+      "name": "Receive WAF / SIEM Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-200, 60],
+      "webhookId": "ai-bot-ip-verify"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "ip-in", "name": "ip", "value": "={{ $json.body?.ip || '23.98.142.176' }}", "type": "string" },
+            { "id": "ua-in", "name": "claimedUserAgent", "value": "={{ $json.body?.claimedUserAgent || 'GPTBot/1.0' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ip-params",
+      "name": "Extract IP & Claimed User-Agent",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [20, 60]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/nathanmyers~cloud-ai-crawler-ip-lookup/run-sync-get-dataset-items?memory=256&timeout=60",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ips: [$json.ip] }) }}",
+        "options": {
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "http-ip-lookup",
+      "name": "Verify IP Against Live Official Feeds (Pure HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 60],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Extract IP & Claimed User-Agent').first().json;\nconst res = $input.first()?.json ?? {};\nconst ua = String(req.claimedUserAgent || '').toLowerCase();\nconst providers = Array.isArray(res.matches) ? res.matches.map((m) => String(m.provider || '').toLowerCase()) : [];\nconst primary = String(res.primaryProvider || '').toLowerCase();\nconst allProv = [primary, ...providers].join(' ');\n\nconst botChecks = [\n  { pattern: /gptbot|oai-searchbot|chatgpt-user/, expected: 'openai' },\n  { pattern: /claudebot|claude-web|anthropic/, expected: 'anthropic' },\n  { pattern: /perplexity/, expected: 'perplexity' },\n  { pattern: /googlebot|google-extended/, expected: 'google' },\n  { pattern: /bingbot/, expected: 'bing' },\n  { pattern: /applebot/, expected: 'apple' },\n];\n\nconst claimedBot = botChecks.find((b) => b.pattern.test(ua));\nlet verdict = 'CLOUD_OR_UNATTRIBUTED_REVIEW';\nlet isSpoofed = false;\nif (claimedBot) {\n  if (allProv.includes(claimedBot.expected)) {\n    verdict = 'VERIFIED_CRAWLER_ALLOW';\n  } else {\n    verdict = 'SPOOFED_BOT_BLOCK';\n    isSpoofed = true;\n  }\n} else if (res.isVerifiedCrawler) {\n  verdict = 'VERIFIED_CRAWLER_ALLOW';\n}\n\nreturn [{\n  json: {\n    verdict,\n    isSpoofed,\n    ip: req.ip,\n    claimedUserAgent: req.claimedUserAgent,\n    primaryProvider: res.primaryProvider || null,\n    primaryCategory: res.primaryCategory || null,\n    isVerifiedCrawler: Boolean(res.isVerifiedCrawler),\n    matchedCidrs: (res.matches || []).map((m) => m.cidr),\n  },\n}];"
+      },
+      "id": "code-spoof-check",
+      "name": "Evaluate Bot Spoofing Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 0]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "id": "cond-spoofed",
+                    "leftValue": "={{ $json.verdict }}",
+                    "rightValue": "SPOOFED_BOT_BLOCK",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SPOOFED_BOT_BLOCK"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "id": "cond-verified",
+                    "leftValue": "={{ $json.verdict }}",
+                    "rightValue": "VERIFIED_CRAWLER_ALLOW",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "VERIFIED_CRAWLER_ALLOW"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "CLOUD_OR_UNATTRIBUTED_REVIEW"
+        }
+      },
+      "id": "switch-ip-verdict",
+      "name": "Route WAF Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "ip-blk-act", "name": "wafAction", "value": "BLOCK_SPOOFED_BOT", "type": "string" },
+            { "id": "ip-blk-ip", "name": "ip", "value": "={{ $json.ip }}", "type": "string" },
+            { "id": "ip-blk-ua", "name": "claimedUserAgent", "value": "={{ $json.claimedUserAgent }}", "type": "string" },
+            { "id": "ip-blk-prov", "name": "actualProvider", "value": "={{ $json.primaryProvider || 'unattributed' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-spoof-block",
+      "name": "Block Spoofed Bot IP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, -100]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "ip-ok-act", "name": "wafAction", "value": "ALLOW_VERIFIED_CRAWLER", "type": "string" },
+            { "id": "ip-ok-ip", "name": "ip", "value": "={{ $json.ip }}", "type": "string" },
+            { "id": "ip-ok-prov", "name": "verifiedProvider", "value": "={{ $json.primaryProvider || '' }}", "type": "string" },
+            { "id": "ip-ok-cidr", "name": "matchedCidrs", "value": "={{ $json.matchedCidrs }}", "type": "array" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-verified-allow",
+      "name": "Allow Verified Official Crawler",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, 60]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "ip-rev-act", "name": "wafAction", "value": "APPLY_STANDARD_RATE_LIMIT", "type": "string" },
+            { "id": "ip-rev-ip", "name": "ip", "value": "={{ $json.ip }}", "type": "string" },
+            { "id": "ip-rev-prov", "name": "primaryProvider", "value": "={{ $json.primaryProvider || 'unknown' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-cloud-review",
+      "name": "Apply Standard Cloud / Visitor Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, 220]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "ip-err-act", "name": "wafAction", "value": "LOOKUP_UNKNOWN_FAIL_OPEN", "type": "string" },
+            { "id": "ip-err-msg", "name": "errorMessage", "value": "={{ $json.error?.message || $json.message || 'IP verification request timed out.' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ip-error",
+      "name": "Handle IP Lookup Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [500, 240]
+    }
+  ],
+  "connections": {
+    "Receive WAF / SIEM Alert Webhook": {
+      "main": [[{ "node": "Extract IP & Claimed User-Agent", "type": "main", "index": 0 }]]
+    },
+    "Extract IP & Claimed User-Agent": {
+      "main": [[{ "node": "Verify IP Against Live Official Feeds (Pure HTTP)", "type": "main", "index": 0 }]]
+    },
+    "Verify IP Against Live Official Feeds (Pure HTTP)": {
+      "main": [
+        [{ "node": "Evaluate Bot Spoofing Verdict", "type": "main", "index": 0 }],
+        [{ "node": "Handle IP Lookup Failure", "type": "main", "index": 0 }]
+      ]
+    },
+    "Evaluate Bot Spoofing Verdict": {
+      "main": [[{ "node": "Route WAF Action", "type": "main", "index": 0 }]]
+    },
+    "Route WAF Action": {
+      "main": [
+        [{ "node": "Block Spoofed Bot IP", "type": "main", "index": 0 }],
+        [{ "node": "Allow Verified Official Crawler", "type": "main", "index": 0 }],
+        [{ "node": "Apply Standard Cloud / Visitor Policy", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "tags": ["secops", "waf", "ai-bots", "ip-lookup", "apify", "http"]
+}
