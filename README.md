@@ -1,6 +1,8 @@
 Live Apify Store Actors: https://apify.com/nathanmyers/eudr-geojson-compliance-validator | https://apify.com/nathanmyers/israel-gov-tenders-api | https://apify.com/nathanmyers/israel-companies-kyb-api | https://apify.com/nathanmyers/cloud-ai-crawler-ip-lookup | https://apify.com/nathanmyers/eu-ctis-clinical-trials
 
 # Apify Pure-HTTP MCP & B2B Compliance Portfolio
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-natanmyers-apify-mcp-portfolio-2c4f10cd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-natanmyers-apify-mcp-portfolio-2c4f10cd)
+
 
 Companion integration blueprints, Official MCP Registry manifests, Gemini CLI extension (`gemini-extension.json`), agent install instructions (`llms-install.md`), and n8n/Make/Clay workflows for five zero-PII, pure-HTTP Pay-Per-Event Apify Actors engineered for **`128–256 MB` RAM**, **`LIMITED_PERMISSIONS`**, and native **Streamable HTTP MCP + x402** agent execution.
 
