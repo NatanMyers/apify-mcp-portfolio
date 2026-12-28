@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28
+- Fixed `normalizeAmutaRecord` so Public Benefit Companies (חל״צ, `51...`) inside `data.gov.il` `moj-amutot` with status `פעילה` are treated as `isActive: true` alongside `רשומה` (previously `activeOnly: true` + `latestFirst: true` with an empty query filtered out all 200 latest records and returned 0 rows).
+
 ## 2026-12-21
 - Added `.actor/key_value_store_schema.json` documenting `RUN_SUMMARY` and `SEEN_STATE` delta-state collections.
 - Grouped Console inputs into sections with pre-filled registry defaults, added How to Use and FAQ sections to README, and aligned Store metadata.

@@ -213,4 +213,28 @@ describe('israel-companies-kyb-api', () => {
     expect(requested.some((u) => u.includes('package_show?id=ica_companies'))).toBe(true);
     expect(requested.some((u) => u.includes('resource_id=fresh-uuid-2026'))).toBe(true);
   });
+
+  it('marks both רשומה (Amutot) and פעילה (חל״צ) as active in moj-amutot while excluding inactive statuses', () => {
+    const activePbc = normalizeAmutaRecord({
+      'מספר עמותה': '513577742',
+      'שם עמותה בעברית': 'חל״צ לדוגמה',
+      'סטטוס עמותה': 'פעילה',
+    });
+    const activeAmuta = normalizeAmutaRecord({
+      'מספר עמותה': '580000016',
+      'שם עמותה בעברית': 'עמותה לדוגמה',
+      'סטטוס עמותה': 'רשומה',
+    });
+    const inactive = normalizeAmutaRecord({
+      'מספר עמותה': '580000999',
+      'שם עמותה בעברית': 'עמותה מחוקה',
+      'סטטוס עמותה': 'מחוקה',
+    });
+
+    expect(activePbc.isActive).toBe(true);
+    expect(matchesEntityFilters(activePbc, { activeOnly: true })).toBe(true);
+    expect(activeAmuta.isActive).toBe(true);
+    expect(inactive.isActive).toBe(false);
+    expect(matchesEntityFilters(inactive, { activeOnly: true })).toBe(false);
+  });
 });
