@@ -85,7 +85,7 @@ export function normalizeAmutaRecord(
     nameHe: cleanStr(raw['שם עמותה בעברית']) ?? '',
     nameEn: cleanStr(raw['שם עמותה באנגלית']),
     status,
-    isActive: status === 'רשומה',
+    isActive: status === 'רשומה' || status === 'פעילה',
     isViolating: false,
     registrationDate: cleanStr(raw['תאריך רישום עמותה']),
     city: cleanStr(raw['כתובת - ישוב']),
