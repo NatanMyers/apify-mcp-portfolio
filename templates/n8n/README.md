@@ -17,3 +17,30 @@ Every workflow below uses n8n's built-in **HTTP Request** node (`n8n-nodes-base.
    - **Name:** `Authorization`
    - **Value:** `Bearer <YOUR_APIFY_TOKEN>`
 3. Connect Slack, Email, Jira, or your ERP/CRM node to the terminal output branches.
+
+## Production EUDR Hash Audit Log (Postgres DDL)
+
+`01-eudr-geojson-gate.json` uses n8n workflow static data out of the box so you can import and test it in 60 seconds with zero database setup. For multi-supplier production pipelines (surviving workflow edits/re-imports, handling concurrent executions, and persisting `VALIDATION_UNKNOWN` timeouts), swap the static-data lookup/write nodes for a Postgres/Supabase table keyed on `file_sha256`:
+
+```sql
+CREATE TABLE IF NOT EXISTS eudr_validation_audit (
+  file_sha256      CHAR(64) PRIMARY KEY,
+  status           TEXT NOT NULL CHECK (status IN (
+                     'TRACES_READY',
+                     'NEEDS_SUPPLIER_REVIEW',
+                     'SUPPLIER_FIX_REQUIRED',
+                     'VALIDATION_UNKNOWN'
+                   )),
+  first_seen_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  original_sha256  CHAR(64),
+  fixed_sha256     CHAR(64),
+  original_kv_key  TEXT,
+  fixed_kv_key     TEXT,
+  verdict_reason   TEXT
+);
+```
+
+- **Before calling Apify:** `INSERT INTO eudr_validation_audit (file_sha256, status) VALUES ($1, 'VALIDATION_UNKNOWN') ON CONFLICT (file_sha256) DO NOTHING RETURNING file_sha256;` — if `0` rows return, treat as a duplicate hash (or existing `VALIDATION_UNKNOWN` requiring inspection) without billing a second run.
+- **After Apify responds:** `UPDATE eudr_validation_audit SET status = $2, updated_at = NOW(), original_sha256 = $3, fixed_sha256 = $4, original_kv_key = $5, fixed_kv_key = $6, verdict_reason = $7 WHERE file_sha256 = $1;`
+
